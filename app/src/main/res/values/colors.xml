@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    //Main color palette
+    <color name="colorPrimary">#29B8CC</color>
+    <color name="colorPrimaryDark">#239EAF</color>
+    <color name="colorPrimaryLight">#50C0CF</color>
+    <color name="colorPrimaryBackground">#EFFBFF</color>
+    <color name="colorAccent">#FB8C00</color>
+    <color name="colorPrimaryText">#212121</color>
+    <color name="colorSecondaryText">#757575</color>
+    <color name="colorAccentText">#757575</color>
+    <color name="colorDivider">#dadada</color>
+    <color name="colorBackground">#f5f5f5</color>
+
+    //Other colors
+    <color name="colorGrey">#757575</color>
+    <color name="colorGreen">#4ac250</color>
+    <color name="colorRed">#da4d51</color>
+    <color name="colorWhite">#ffffff</color>
+    <color name="colorTransparentWhite">#e6ffffff</color>
+</resources>

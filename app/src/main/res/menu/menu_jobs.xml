@@ -1,0 +1,24 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/mShowAll"
+        android:title="@string/text_show_all_jobs"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/mShowInProgress"
+        android:title="@string/text_show_jobs_in_progress"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/mShowCompleted"
+        android:title="@string/text_show_completed_jobs"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/mHelp"
+        android:title="@string/text_help"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/mLogOut"
+        android:title="@string/text_log_out"
+        app:showAsAction="never" />
+</menu>

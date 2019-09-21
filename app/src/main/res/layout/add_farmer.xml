@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/colorBackground"
+    android:orientation="vertical"
+    tools:ignore="Overdraw">
+
+    <include layout="@layout/toolbar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="32dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginBottom="16dp"
+                android:gravity="center"
+                android:text="@string/text_add_farmer_prompt"
+                android:textColor="@color/colorPrimaryText"
+                android:textSize="16sp" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilFarmerName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginTop="16dp"
+                android:textColorHint="@color/colorAccentText"
+                android:theme="@style/Theme.AppCompat.Light"
+                app:errorTextAppearance="@style/errorTextAppearance"
+                app:hintTextAppearance="@style/textAppearance.App.TextInputLayout">
+
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/etFarmerName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/text_farmer_name"
+                    android:importantForAutofill="noExcludeDescendants"
+                    android:inputType="text"
+                    android:textColor="@color/colorPrimaryText"
+                    android:textSize="16sp"
+                    tools:targetApi="o" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilPhoneNumber"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginTop="16dp"
+                android:textColorHint="@color/colorAccentText"
+                android:theme="@style/Theme.AppCompat.Light"
+                app:errorTextAppearance="@style/errorTextAppearance"
+                app:hintTextAppearance="@style/textAppearance.App.TextInputLayout">
+
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/etPhoneNumber"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/text_farmer_phone_number"
+                    android:importantForAutofill="noExcludeDescendants"
+                    android:inputType="phone"
+                    android:textColor="@color/colorPrimaryText"
+                    android:textSize="16sp"
+                    tools:targetApi="o" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilPhysicalAddress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginTop="16dp"
+                android:textColorHint="@color/colorAccentText"
+                android:theme="@style/Theme.AppCompat.Light"
+                app:errorTextAppearance="@style/errorTextAppearance"
+                app:hintTextAppearance="@style/textAppearance.App.TextInputLayout">
+
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/etPhysicalAddress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/text_physical_address"
+                    android:importantForAutofill="noExcludeDescendants"
+                    android:inputType="text"
+                    android:textColor="@color/colorPrimaryText"
+                    android:textSize="16sp"
+                    tools:targetApi="o" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilNHoseLength"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginTop="16dp"
+                android:textColorHint="@color/colorAccentText"
+                android:theme="@style/Theme.AppCompat.Light"
+                app:errorTextAppearance="@style/errorTextAppearance"
+                app:hintTextAppearance="@style/textAppearance.App.TextInputLayout">
+
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/etHoseLength"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/text_hose_length"
+                    android:importantForAutofill="noExcludeDescendants"
+                    android:inputType="number"
+                    android:textColor="@color/colorPrimaryText"
+                    android:textSize="16sp"
+                    tools:targetApi="o" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilSoilType"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginTop="16dp"
+                android:textColorHint="@color/colorAccentText"
+                android:theme="@style/Theme.AppCompat.Light"
+                app:errorTextAppearance="@style/errorTextAppearance"
+                app:hintTextAppearance="@style/textAppearance.App.TextInputLayout">
+
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/etSoilType"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/text_soil_type"
+                    android:importantForAutofill="noExcludeDescendants"
+                    android:inputType="text"
+                    android:textColor="@color/colorPrimaryText"
+                    android:textSize="16sp"
+                    tools:targetApi="o" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilBarCode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginTop="16dp"
+                android:textColorHint="@color/colorAccentText"
+                android:theme="@style/Theme.AppCompat.Light"
+                app:errorTextAppearance="@style/errorTextAppearance"
+                app:hintTextAppearance="@style/textAppearance.App.TextInputLayout">
+
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/etBarcode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/text_bar_code"
+                    android:importantForAutofill="noExcludeDescendants"
+                    android:inputType="number"
+                    android:textColor="@color/colorPrimaryText"
+                    android:textSize="16sp"
+                    tools:targetApi="o" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <Button
+                android:id="@+id/bAddFarmer"
+                style="@style/roundButtonStyle"
+                android:layout_gravity="center"
+                android:text="@string/text_add_farmer" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

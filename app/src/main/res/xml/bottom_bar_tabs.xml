@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<tabs>
+    <tab
+        activeColor="@color/colorAccent"
+        badgeHidesWhenActive="true"
+        barColorWhenSelected="@color/colorWhite"
+        icon="@drawable/ic_jobs"
+        id="@+id/mJobs"
+        inActiveColor="@color/colorGrey"
+        title="@string/text_jobs" />
+
+    <tab
+        activeColor="@color/colorAccent"
+        badgeHidesWhenActive="true"
+        barColorWhenSelected="@color/colorWhite"
+        icon="@drawable/ic_riders"
+        id="@+id/mRiders"
+        inActiveColor="@color/colorGrey"
+        title="@string/text_riders" />
+</tabs>

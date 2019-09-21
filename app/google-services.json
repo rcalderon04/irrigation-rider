@@ -1,0 +1,69 @@
+{
+  "project_info": {
+    "project_number": "904403732188",
+    "firebase_url": "https://irrigation-4705e.firebaseio.com",
+    "project_id": "irrigation-4705e",
+    "storage_bucket": "irrigation-4705e.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:904403732188:android:e99c317cde59d19ed4d619",
+        "android_client_info": {
+          "package_name": "com.forx.irrigation.manager"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "904403732188-gbtfj33ovq2u5f5ec2pemi5hkd4qqb95.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAJ2ljUkfRiwdqT8Yl-VEakCLCbmaHbqWM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "904403732188-gbtfj33ovq2u5f5ec2pemi5hkd4qqb95.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:904403732188:android:f899e8477f616e86d4d619",
+        "android_client_info": {
+          "package_name": "com.forx.irrigation.rider"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "904403732188-gbtfj33ovq2u5f5ec2pemi5hkd4qqb95.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAJ2ljUkfRiwdqT8Yl-VEakCLCbmaHbqWM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "904403732188-gbtfj33ovq2u5f5ec2pemi5hkd4qqb95.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

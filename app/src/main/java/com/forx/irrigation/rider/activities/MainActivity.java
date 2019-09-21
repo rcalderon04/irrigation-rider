@@ -1,0 +1,84 @@
+package com.forx.irrigation.rider.activities;
+
+import android.content.Context;
+import android.os.Bundle;
+
+import androidx.annotation.IdRes;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+
+import com.forx.irrigation.rider.R;
+import com.forx.irrigation.rider.fragments.Jobs;
+import com.forx.irrigation.rider.fragments.Riders;
+import com.roughike.bottombar.BottomBar;
+import com.roughike.bottombar.OnTabSelectListener;
+
+import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
+
+import static com.forx.irrigation.rider.utils.Utils.setUpStatusBar;
+
+@SuppressWarnings("FieldCanBeLocal")
+public class MainActivity extends AppCompatActivity {
+
+    //Fragments
+    private FragmentManager fragmentManager;
+    private Fragment currentFragment;
+    private Fragment jobsFragment = new Jobs();
+    private Fragment ridersFragment = new Riders();
+
+    //Others
+    private BottomBar bottomBar;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.main_activity);
+
+        createFragments();
+        setUpStatusBar(this);
+        setUpBottomBar();
+    }
+
+    private void createFragments() {
+        fragmentManager = getSupportFragmentManager();
+
+        addHideFragment(ridersFragment, "riders");
+
+        fragmentManager.beginTransaction().add(R.id.container, jobsFragment, "jobs").commit();
+        currentFragment = jobsFragment;
+    }
+
+    private void addHideFragment(Fragment fragment, String tag) {
+        fragmentManager.beginTransaction().add(R.id.container, fragment, tag).hide(fragment).commit();
+        getSupportFragmentManager().executePendingTransactions();
+    }
+
+    private void hideShowFragment(Fragment hide, Fragment show) {
+        fragmentManager.beginTransaction().hide(hide).show(show).commit();
+    }
+
+    private void setUpBottomBar() {
+        bottomBar = findViewById(R.id.bottomBar);
+        bottomBar.setOnTabSelectListener(new OnTabSelectListener() {
+            @Override
+            public void onTabSelected(@IdRes int tabId) {
+                switch (tabId) {
+                    case R.id.mJobs:
+                        hideShowFragment(currentFragment, jobsFragment);
+                        currentFragment = jobsFragment;
+                        break;
+                    case R.id.mRiders:
+                        hideShowFragment(currentFragment, ridersFragment);
+                        currentFragment = ridersFragment;
+                        break;
+                }
+            }
+        });
+    }
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(CalligraphyContextWrapper.wrap(newBase));
+    }
+}

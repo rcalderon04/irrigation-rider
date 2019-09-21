@@ -1,0 +1,149 @@
+package com.forx.irrigation.rider.fragments;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.MenuItem;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.widget.Toolbar;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.forx.irrigation.rider.R;
+import com.forx.irrigation.rider.activities.LandingPage;
+import com.forx.irrigation.rider.activities.SelectFarmer;
+import com.forx.irrigation.rider.activities.ViewJob;
+import com.forx.irrigation.rider.adapters.JobsAdapter;
+import com.forx.irrigation.rider.classes.others.RecyclerViewItemClickListener;
+import com.forx.irrigation.rider.constructors.JobItem;
+import com.forx.irrigation.rider.dialogs.LoadingDialog;
+import com.forx.irrigation.rider.interfaces.JobsQueryListener;
+import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.firebase.auth.FirebaseAuth;
+
+import java.util.ArrayList;
+
+import static com.forx.irrigation.rider.utils.Utils.showLoading;
+
+@SuppressWarnings("FieldCanBeLocal")
+public class Jobs extends Fragment {
+
+    //Views
+    private Toolbar toolbar;
+    private View rootView;
+    private FloatingActionButton fabAddJob;
+    private LinearLayout llNothingFound;
+    private TextView tvNothingFound;
+
+    //RecyclerView
+    private RecyclerView recyclerView;
+    private JobsAdapter adapter;
+    private LinearLayoutManager layoutManager;
+
+    //Lists
+    private final ArrayList<JobItem> jobs = new ArrayList<>();
+
+    //Others
+    private FirebaseUtils firebase;
+    private LoadingDialog loadingDialog;
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        rootView = inflater.inflate(R.layout.fragment_jobs, container, false);
+
+        setUpToolBar();
+        setUp();
+        getFarmers();
+
+        return rootView;
+    }
+
+    private void setUpToolBar() {
+        setHasOptionsMenu(true);
+        toolbar = rootView.findViewById(R.id.toolbar);
+        toolbar.inflateMenu(R.menu.menu_jobs);
+        toolbar.getMenu().findItem(R.id.mLogOut).setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
+            @Override
+            public boolean onMenuItemClick(MenuItem menuItem) {
+                FirebaseAuth.getInstance().signOut();
+                Intent i = new Intent(getActivity(), LandingPage.class);
+                startActivity(i);
+                getActivity().finish();
+                return false;
+            }
+        });
+    }
+
+    private void setUp() {
+        firebase = new FirebaseUtils();
+        loadingDialog = showLoading(getActivity());
+
+        fabAddJob = rootView.findViewById(R.id.fab);
+        llNothingFound = rootView.findViewById(R.id.llNothingFound);
+        tvNothingFound = rootView.findViewById(R.id.tvNothingFound);
+        recyclerView = rootView.findViewById(R.id.recyclerView);
+
+        layoutManager = new LinearLayoutManager(getActivity());
+        adapter = new JobsAdapter(getActivity(), jobs);
+        recyclerView.setLayoutManager(layoutManager);
+        recyclerView.setHasFixedSize(false);
+        recyclerView.setAdapter(adapter);
+        recyclerView.addOnItemTouchListener(new RecyclerViewItemClickListener(getActivity(), new RecyclerViewItemClickListener.OnItemClickListener() {
+            @Override
+            public void onItemClick(View childView, int position) {
+                Intent i = new Intent(getActivity(), ViewJob.class);
+                Bundle b = new Bundle();
+                b.putString("jobKey", jobs.get(position).getKey());
+                i.putExtras(b);
+                startActivity(i);
+            }
+
+            @Override
+            public void onItemLongPress(View childView, int position) {
+                //No-op
+            }
+
+            @Override
+            public void onDoubleTap(View childView, int position) {
+                //No-op
+            }
+        }));
+
+        tvNothingFound.setText(R.string.text_no_jobs);
+        fabAddJob.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                startActivity(new Intent(getActivity(), SelectFarmer.class));
+            }
+        });
+    }
+
+    private void getFarmers() {
+        firebase.getJobs(new JobsQueryListener() {
+            @Override
+            public void onJobsQueryComplete(ArrayList<JobItem> jobsList) {
+                jobs.clear();
+                jobs.addAll(jobsList);
+                processJobs();
+            }
+        });
+    }
+
+    private void processJobs() {
+        if (jobs.size() > 0) {
+            llNothingFound.setVisibility(View.GONE);
+        } else {
+            llNothingFound.setVisibility(View.VISIBLE);
+        }
+
+        adapter.notifyDataSetChanged();
+        loadingDialog.dismiss();
+    }
+}

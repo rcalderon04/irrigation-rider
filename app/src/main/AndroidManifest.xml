@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.forx.irrigation.rider">
+
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:name="com.forx.irrigation.rider.classes.others.IrrigationManagerApplication"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@style/AppTheme"
+        tools:ignore="GoogleAppIndexingWarning"
+        tools:replace="android:icon">
+
+        <activity
+            android:name="com.forx.irrigation.rider.activities.LandingPage"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="com.forx.irrigation.rider.activities.MainActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/app_name"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateHidden" />
+        <activity
+            android:name="com.forx.irrigation.rider.activities.SignUp"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/text_sign_up" />
+        <activity
+            android:name="com.forx.irrigation.rider.activities.LogIn"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/text_log_in"
+            android:windowSoftInputMode="stateHidden" />
+        <activity
+            android:name=".activities.SelectFarmer"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/text_select_farmer" />
+        <activity
+            android:name=".activities.SelectRider"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/text_select_rider" />
+        <activity
+            android:name=".activities.SelectInventory"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/text_select_inventory" />
+        <activity
+            android:name="com.forx.irrigation.rider.activities.JobSummary"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/text_job_summary" />
+        <activity
+            android:name="com.forx.irrigation.rider.activities.AddRider"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/text_add_rider" />
+        <activity
+            android:name="com.forx.irrigation.rider.activities.AddFarmer"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/text_add_farmer" />
+        <activity
+            android:name="com.forx.irrigation.rider.activities.AddInventory"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/text_add_inventory" />
+        <activity
+            android:name="com.forx.irrigation.rider.activities.ViewJob"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/text_view_job" />
+        <activity
+            android:name="com.forx.irrigation.rider.activities.ViewRider"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/text_view_rider" />
+        <activity
+            android:name="com.forx.irrigation.rider.activities.ViewFarmer"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/text_view_farmer" />
+        <activity
+            android:name="com.forx.irrigation.rider.activities.ViewInventory"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="@string/text_view_item" />
+
+        <!-- Services -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_done" />
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/colorAccent" />
+
+        <!-- Meta Data -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyCMhdChHaElzLC4t0JIx6L3BwHRepAITIY" />
+    </application>
+</manifest>
