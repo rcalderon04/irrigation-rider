@@ -1,6 +1,7 @@
 package com.forx.irrigation.rider.utils.firebase;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.forx.irrigation.rider.constructors.FarmerItem;
 import com.forx.irrigation.rider.constructors.InventoryItem;
@@ -281,6 +282,25 @@ public class FirebaseUtils extends FirebaseBase {
                 }
 
                 listener.onInventoryQueryComplete(inventory);
+            }
+        });
+    }
+
+    //Query Data
+    public void getJobsByRider(String riderKey, final JobsQueryListener listener) {
+        queryCollection(COLLECTION_JOBS, "riderKey", riderKey, new EventListener<QuerySnapshot>() {
+            @Override
+            public void onEvent(@Nullable QuerySnapshot queryDocumentSnapshots, @Nullable FirebaseFirestoreException e) {
+                ArrayList<JobItem> jobs = new ArrayList<>();
+                if (queryDocumentSnapshots != null) {
+                    List<DocumentSnapshot> documents = queryDocumentSnapshots.getDocuments();
+                    for (DocumentSnapshot snapshot : documents) {
+                        JobItem job = snapshot.toObject(JobItem.class);
+                        jobs.add(job);
+                    }
+                }
+
+                listener.onJobsQueryComplete(jobs);
             }
         });
     }

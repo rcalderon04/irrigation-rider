@@ -126,7 +126,7 @@ public class Jobs extends Fragment {
     }
 
     private void getFarmers() {
-        firebase.getJobs(new JobsQueryListener() {
+        firebase.getJobsByRider("7eDSEuNJtiZTV0yb2DyP", new JobsQueryListener() {
             @Override
             public void onJobsQueryComplete(ArrayList<JobItem> jobsList) {
                 jobs.clear();

@@ -19,7 +19,6 @@ import com.forx.irrigation.rider.constructors.JobItem;
 import com.forx.irrigation.rider.constructors.RiderItem;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.FarmerQueryListener;
-import com.forx.irrigation.rider.interfaces.InventoryItemQueryListener;
 import com.forx.irrigation.rider.interfaces.JobQueryListener;
 import com.forx.irrigation.rider.interfaces.RiderQueryListener;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
@@ -45,11 +44,6 @@ public class ViewJob extends AppCompatActivity {
     private CircularImageView ivRiderPicture;
     private TextView tvRiderName, tvAmountOwed, tvRiderStatus;
     private RelativeTimeTextView tvLastRiderOrder;
-
-    //Views: Inventory
-    private CardView cvInventory;
-    private TextView tvInventoryName, tvInventoryRiderName, tvInventoryStatus;
-    private RelativeTimeTextView tvInventoryLastTaken;
 
     //Dialogs
     private LoadingDialog loadingDialog;
@@ -100,12 +94,6 @@ public class ViewJob extends AppCompatActivity {
         tvRiderStatus = findViewById(R.id.tvRiderStatus);
         tvLastRiderOrder = findViewById(R.id.tvLastRiderOrder);
 
-        cvInventory = findViewById(R.id.cvInventory);
-        tvInventoryName = findViewById(R.id.tvInventoryName);
-        tvInventoryRiderName = findViewById(R.id.tvInventoryRiderName);
-        tvInventoryStatus = findViewById(R.id.tvInventoryStatus);
-        tvInventoryLastTaken = findViewById(R.id.tvInventoryLastTaken);
-
         cvFarmer.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -127,17 +115,6 @@ public class ViewJob extends AppCompatActivity {
                 startActivity(i);
             }
         });
-
-        cvInventory.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent i = new Intent(getApplicationContext(), ViewInventory.class);
-                Bundle b = new Bundle();
-                b.putString("inventoryItemKey", inventory.getKey());
-                i.putExtras(b);
-                startActivity(i);
-            }
-        });
     }
 
     private void getJob() {
@@ -146,7 +123,6 @@ public class ViewJob extends AppCompatActivity {
             public void onJobQueryComplete(JobItem job) {
                 getFarmer(job);
                 getRider(job);
-                getInventoryItem(job);
             }
         });
     }
@@ -171,16 +147,6 @@ public class ViewJob extends AppCompatActivity {
         });
     }
 
-    private void getInventoryItem(JobItem job) {
-        firebase.getInventoryItem(job.getInventoryKey(), new InventoryItemQueryListener() {
-            @Override
-            public void onInventoryItemQueryComplete(InventoryItem inventoryItem) {
-                inventory = inventoryItem;
-                setInventoryData(inventoryItem);
-            }
-        });
-    }
-
     private void setFarmerData(FarmerItem farmer) {
         tvFarmerName.setText(farmer.getName());
         tvSoilType.setText(farmer.getSoilType());
@@ -194,18 +160,6 @@ public class ViewJob extends AppCompatActivity {
         tvAmountOwed.setText(rider.getAmountOwed());
         tvRiderStatus.setText("Active");
         tvLastRiderOrder.setText("Last order 2 days ago");
-    }
-
-    private void setInventoryData(InventoryItem inventoryItem) {
-        tvInventoryName.setText(inventoryItem.getInventoryName());
-        tvInventoryStatus.setText("Active");
-        tvInventoryLastTaken.setText("Taken 2 hours ago");
-
-        if (inventoryItem.getRiderName() != null && inventoryItem.getRiderName().length() > 0) {
-            tvInventoryRiderName.setText(inventoryItem.getRiderName());
-        } else {
-            tvInventoryRiderName.setText("Available");
-        }
     }
 
     private void createJob() {

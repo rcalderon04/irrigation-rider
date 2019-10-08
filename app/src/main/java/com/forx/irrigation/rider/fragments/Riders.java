@@ -54,11 +54,11 @@ public class Riders extends Fragment {
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        rootView = inflater.inflate(R.layout.fragment_riders, container, false);
+        rootView = inflater.inflate(R.layout.view_rider, container, false);
 
         setUpToolBar();
-        setUp();
-        getRiders();
+//        setUp();
+//        getRiders();
 
         return rootView;
     }

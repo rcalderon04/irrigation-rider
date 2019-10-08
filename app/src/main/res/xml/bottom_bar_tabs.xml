@@ -16,5 +16,5 @@
         icon="@drawable/ic_riders"
         id="@+id/mRiders"
         inActiveColor="@color/colorGrey"
-        title="@string/text_riders" />
+        title="@string/text_profile" />
 </tabs>
