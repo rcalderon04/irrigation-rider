@@ -85,6 +85,10 @@
             android:name="com.forx.irrigation.rider.activities.ViewInventory"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:label="@string/text_view_item" />
+        <activity
+            android:name="com.forx.irrigation.rider.activities.ScanBarCode"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:label="Scan Bar Code" />
 
         <!-- Services -->
         <meta-data

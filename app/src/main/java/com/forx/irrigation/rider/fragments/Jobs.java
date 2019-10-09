@@ -17,7 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.activities.LandingPage;
-import com.forx.irrigation.rider.activities.SelectFarmer;
+import com.forx.irrigation.rider.activities.ScanBarCode;
 import com.forx.irrigation.rider.activities.ViewJob;
 import com.forx.irrigation.rider.adapters.JobsAdapter;
 import com.forx.irrigation.rider.classes.others.RecyclerViewItemClickListener;
@@ -120,7 +120,7 @@ public class Jobs extends Fragment {
         fabAddJob.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                startActivity(new Intent(getActivity(), SelectFarmer.class));
+                startActivity(new Intent(getActivity(), ScanBarCode.class));
             }
         });
     }
