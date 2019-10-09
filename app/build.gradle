@@ -18,8 +18,8 @@ android {
         applicationId "com.forx.irrigation.rider"
         minSdkVersion 16
         targetSdkVersion 28
-        versionCode 7
-        versionName "0.10.28"
+        versionCode 1
+        versionName "0.5.0"
         vectorDrawables.useSupportLibrary = true
         multiDexEnabled true
     }
