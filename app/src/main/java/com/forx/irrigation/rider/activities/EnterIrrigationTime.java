@@ -26,7 +26,7 @@ public class EnterIrrigationTime extends AppCompatActivity {
 
     //Views
     private EditText etIrrigationTime;
-    private Button bStartIrrigation;
+    private Button bContinue;
 
     //Dialogs
     private LoadingDialog loadingDialog;
@@ -43,9 +43,9 @@ public class EnterIrrigationTime extends AppCompatActivity {
 
     private void setUp() {
         etIrrigationTime = findViewById(R.id.etIrrigationTime);
-        bStartIrrigation = findViewById(R.id.bStartIrrigation);
+        bContinue = findViewById(R.id.bContinue);
 
-        bStartIrrigation.setOnClickListener(new View.OnClickListener() {
+        bContinue.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 processIrrigationTime();
@@ -65,7 +65,7 @@ public class EnterIrrigationTime extends AppCompatActivity {
             startActivity(i);
             finish();
         } else {
-            showMessage(getApplicationContext(), R.string.text_generic_form_error);
+            showMessage(getApplicationContext(), R.string.text_error_irrigation_time);
         }
     }
 

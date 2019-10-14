@@ -2,7 +2,10 @@ package com.forx.irrigation.rider.activities;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.os.CountDownTimer;
 import android.view.MenuItem;
+import android.view.View;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -24,6 +27,7 @@ public class Irrigation extends AppCompatActivity {
     //Views
     private TextView tvToolbarText;
     private TextView tvIrrigationTime;
+    private Button bStartIrrigation;
 
     //Integers
     private int irrigationTime;
@@ -32,6 +36,7 @@ public class Irrigation extends AppCompatActivity {
     private FarmerItem farmer;
 
     //Others
+    private Boolean isIrrigating;
     private LoadingDialog loadingDialog;
     private FirebaseUtils firebase;
 
@@ -55,6 +60,37 @@ public class Irrigation extends AppCompatActivity {
         firebase = new FirebaseUtils();
         loadingDialog = showLoading(this);
         tvIrrigationTime = findViewById(R.id.tvIrrigationTime);
+        bStartIrrigation = findViewById(R.id.bStartIrrigation);
+        bStartIrrigation.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if (isIrrigating) {
+                    stopIrrigation();
+                } else {
+                    startIrrigation();
+                }
+            }
+        });
+    }
+
+    private void stopIrrigation() {
+        isIrrigating = false;
+        bStartIrrigation.setText("Stop Irrigation");
+    }
+
+    private void startIrrigation() {
+        isIrrigating = true;
+        bStartIrrigation.setText("Stop Irrigation");
+        new CountDownTimer(irrigationTime * 60 * 1000, 1) {
+
+            public void onTick(long millisUntilFinished) {
+                tvIrrigationTime.setText(millisUntilFinished / 60 / 1000 + " minutes left");
+            }
+
+            public void onFinish() {
+                tvIrrigationTime.setText("Done!");
+            }
+        }.start();
     }
 
     private void setData() {
