@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -44,6 +45,8 @@ public class ViewJob extends AppCompatActivity {
     private CircularImageView ivRiderPicture;
     private TextView tvRiderName, tvAmountOwed, tvRiderStatus;
     private RelativeTimeTextView tvLastRiderOrder;
+
+    private Button bStartIrrigation;
 
     //Dialogs
     private LoadingDialog loadingDialog;
@@ -93,6 +96,15 @@ public class ViewJob extends AppCompatActivity {
         tvAmountOwed = findViewById(R.id.tvAmountOwed);
         tvRiderStatus = findViewById(R.id.tvRiderStatus);
         tvLastRiderOrder = findViewById(R.id.tvLastRiderOrder);
+
+        bStartIrrigation = findViewById(R.id.bStartIrrigation);
+        bStartIrrigation.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent i = new Intent(getApplicationContext(), EnterIrrigationTime.class);
+                startActivity(i);
+            }
+        });
 
         cvFarmer.setOnClickListener(new View.OnClickListener() {
             @Override

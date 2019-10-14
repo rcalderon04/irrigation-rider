@@ -62,5 +62,11 @@
             android:textSize="20sp" />
 
         <include layout="@layout/rider_list_item" />
+
+        <Button
+            android:id="@+id/bStartIrrigation"
+            style="@style/roundButtonStyle"
+            android:layout_gravity="center"
+            android:text="Start Irrigation" />
     </LinearLayout>
 </LinearLayout>
