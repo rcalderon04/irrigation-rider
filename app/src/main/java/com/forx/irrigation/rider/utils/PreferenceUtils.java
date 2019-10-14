@@ -8,17 +8,18 @@ public class PreferenceUtils {
     private final SharedPreferences sharedPreferences;
 
     //Preferences
-    private static final String KEY_FCM_TOKEN = "fcmToken";
+    private static final String KEY_RIDER_ID = "riderKey";
+
     public PreferenceUtils(Context context) {
         sharedPreferences = context.getSharedPreferences(context.getPackageName(), Context.MODE_PRIVATE);
     }
 
     //Shared Preferences
-    public String getFcmToken() {
-        return sharedPreferences.getString(KEY_FCM_TOKEN, null);
+    public String getRiderKey() {
+        return sharedPreferences.getString(KEY_RIDER_ID, null);
     }
 
-    public void setFcmToken(String fcmToken) {
-        sharedPreferences.edit().putString(KEY_FCM_TOKEN, fcmToken).apply();
+    public void setRiderKey(String riderKey) {
+        sharedPreferences.edit().putString(KEY_RIDER_ID, riderKey).apply();
     }
 }

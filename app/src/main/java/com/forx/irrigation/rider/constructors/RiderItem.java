@@ -6,6 +6,7 @@ public class RiderItem {
     private String key;
     private String name;
     private String phoneNumber;
+    private String barcode;
     private String amountOwed;
     private String lastOrder;
 
@@ -43,6 +44,14 @@ public class RiderItem {
         this.phoneNumber = phoneNumber;
     }
 
+    public String getBarcode() {
+        return barcode;
+    }
+
+    public void setBarcode(String barcode) {
+        this.barcode = barcode;
+    }
+
     public String getAmountOwed() {
         return amountOwed;
     }
@@ -58,4 +67,6 @@ public class RiderItem {
     public void setLastOrder(String lastOrder) {
         this.lastOrder = lastOrder;
     }
+
+
 }

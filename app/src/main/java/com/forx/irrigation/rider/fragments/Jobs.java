@@ -16,15 +16,15 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.activities.LandingPage;
+import com.forx.irrigation.rider.activities.ScanBarCodeLogIn;
 import com.forx.irrigation.rider.activities.ViewJob;
 import com.forx.irrigation.rider.adapters.JobsAdapter;
 import com.forx.irrigation.rider.classes.others.RecyclerViewItemClickListener;
 import com.forx.irrigation.rider.constructors.JobItem;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.JobsQueryListener;
+import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.auth.FirebaseAuth;
 
 import java.util.ArrayList;
@@ -37,7 +37,6 @@ public class Jobs extends Fragment {
     //Views
     private Toolbar toolbar;
     private View rootView;
-    private FloatingActionButton fabAddJob;
     private LinearLayout llNothingFound;
     private TextView tvNothingFound;
 
@@ -51,6 +50,7 @@ public class Jobs extends Fragment {
 
     //Others
     private FirebaseUtils firebase;
+    private PreferenceUtils preferences;
     private LoadingDialog loadingDialog;
 
     @Override
@@ -72,7 +72,7 @@ public class Jobs extends Fragment {
             @Override
             public boolean onMenuItemClick(MenuItem menuItem) {
                 FirebaseAuth.getInstance().signOut();
-                Intent i = new Intent(getActivity(), LandingPage.class);
+                Intent i = new Intent(getActivity(), ScanBarCodeLogIn.class);
                 startActivity(i);
                 getActivity().finish();
                 return false;
@@ -82,9 +82,9 @@ public class Jobs extends Fragment {
 
     private void setUp() {
         firebase = new FirebaseUtils();
+        preferences = new PreferenceUtils(getActivity());
         loadingDialog = showLoading(getActivity());
 
-        fabAddJob = rootView.findViewById(R.id.fab);
         llNothingFound = rootView.findViewById(R.id.llNothingFound);
         tvNothingFound = rootView.findViewById(R.id.tvNothingFound);
         recyclerView = rootView.findViewById(R.id.recyclerView);
@@ -116,16 +116,10 @@ public class Jobs extends Fragment {
         }));
 
         tvNothingFound.setText(R.string.text_no_jobs);
-//        fabAddJob.setOnClickListener(new View.OnClickListener() {
-//            @Override
-//            public void onClick(View view) {
-//                startActivity(new Intent(getActivity(), ScanBarCode.class));
-//            }
-//        });
     }
 
     private void getFarmers() {
-        firebase.getJobsByRider("7eDSEuNJtiZTV0yb2DyP", new JobsQueryListener() {
+        firebase.getJobsByRider(preferences.getRiderKey(), new JobsQueryListener() {
             @Override
             public void onJobsQueryComplete(ArrayList<JobItem> jobsList) {
                 jobs.clear();

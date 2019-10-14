@@ -10,7 +10,7 @@ import androidx.fragment.app.FragmentManager;
 
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.fragments.Jobs;
-import com.forx.irrigation.rider.fragments.Riders;
+import com.forx.irrigation.rider.fragments.Rider;
 import com.roughike.bottombar.BottomBar;
 import com.roughike.bottombar.OnTabSelectListener;
 
@@ -25,7 +25,7 @@ public class MainActivity extends AppCompatActivity {
     private FragmentManager fragmentManager;
     private Fragment currentFragment;
     private Fragment jobsFragment = new Jobs();
-    private Fragment ridersFragment = new Riders();
+    private Fragment riderFragment = new Rider();
 
     //Others
     private BottomBar bottomBar;
@@ -43,7 +43,7 @@ public class MainActivity extends AppCompatActivity {
     private void createFragments() {
         fragmentManager = getSupportFragmentManager();
 
-        addHideFragment(ridersFragment, "riders");
+        addHideFragment(riderFragment, "riders");
 
         fragmentManager.beginTransaction().add(R.id.container, jobsFragment, "jobs").commit();
         currentFragment = jobsFragment;
@@ -69,8 +69,8 @@ public class MainActivity extends AppCompatActivity {
                         currentFragment = jobsFragment;
                         break;
                     case R.id.mRiders:
-                        hideShowFragment(currentFragment, ridersFragment);
-                        currentFragment = ridersFragment;
+                        hideShowFragment(currentFragment, riderFragment);
+                        currentFragment = riderFragment;
                         break;
                 }
             }

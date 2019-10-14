@@ -287,6 +287,25 @@ public class FirebaseUtils extends FirebaseBase {
     }
 
     //Query Data
+    public void getRiderByBarCode(String barcode, final RiderQueryListener listener) {
+        queryCollection(COLLECTION_RIDERS, "barcode", barcode, new EventListener<QuerySnapshot>() {
+            @Override
+            public void onEvent(@Nullable QuerySnapshot queryDocumentSnapshots, @Nullable FirebaseFirestoreException e) {
+                RiderItem rider = null;
+
+                if (queryDocumentSnapshots != null) {
+                    List<DocumentSnapshot> documents = queryDocumentSnapshots.getDocuments();
+                    for (DocumentSnapshot snapshot : documents) {
+                        rider = snapshot.toObject(RiderItem.class);
+                        rider.setKey(snapshot.getId());
+                    }
+                }
+
+                listener.onRiderQueryComplete(rider);
+            }
+        });
+    }
+
     public void getJobsByRider(String riderKey, final JobsQueryListener listener) {
         queryCollection(COLLECTION_JOBS, "riderKey", riderKey, new EventListener<QuerySnapshot>() {
             @Override
