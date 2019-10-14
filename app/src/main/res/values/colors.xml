@@ -15,8 +15,6 @@
 
     //Other colors
     <color name="colorGrey">#757575</color>
-    <color name="colorGreen">#4ac250</color>
-    <color name="colorRed">#da4d51</color>
     <color name="colorWhite">#ffffff</color>
     <color name="colorTransparentWhite">#e6ffffff</color>
 </resources>

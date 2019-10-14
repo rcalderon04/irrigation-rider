@@ -104,17 +104,6 @@ public class ViewJob extends AppCompatActivity {
                 startActivity(i);
             }
         });
-
-        cvRider.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent i = new Intent(getApplicationContext(), ViewRider.class);
-                Bundle b = new Bundle();
-                b.putString("riderKey", rider.getKey());
-                i.putExtras(b);
-                startActivity(i);
-            }
-        });
     }
 
     private void getJob() {
@@ -183,8 +172,6 @@ public class ViewJob extends AppCompatActivity {
     @Override
     public void onBackPressed() {
         super.onBackPressed();
-        Intent i = new Intent(getApplicationContext(), LandingPage.class);
-        startActivity(i);
         finish();
     }
 
