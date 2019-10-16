@@ -13,7 +13,6 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.dialogs.LoadingDialog;
 
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
@@ -28,8 +27,8 @@ public class IrrigationTime extends AppCompatActivity {
     private EditText etIrrigationTime;
     private Button bContinue;
 
-    //Dialogs
-    private LoadingDialog loadingDialog;
+    //Others
+    private String jobKey;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -38,7 +37,13 @@ public class IrrigationTime extends AppCompatActivity {
         setContentView(R.layout.irrigation_time);
 
         setUpToolbar(this);
+        getBundle();
         setUp();
+    }
+
+    private void getBundle() {
+        Bundle b = getIntent().getExtras();
+        jobKey = b.getString("jobKey");
     }
 
     private void setUp() {
@@ -60,6 +65,7 @@ public class IrrigationTime extends AppCompatActivity {
             etIrrigationTime.setEnabled(false);
             Intent i = new Intent(getApplicationContext(), Irrigation.class);
             Bundle b = new Bundle();
+            b.putString("jobKey", jobKey);
             b.putInt("time", irrigationTime);
             i.putExtras(b);
             startActivity(i);

@@ -1,7 +1,5 @@
 package com.forx.irrigation.rider.constructors;
 
-import static com.forx.irrigation.rider.utils.Utils.generateTimestamp;
-
 @SuppressWarnings("unused")
 public class JobItem {
 
@@ -14,24 +12,11 @@ public class JobItem {
     private String location;
     private String inventoryKey;
     private String inventoryName;
-    private String status;
+    private int status;
     private String time;
 
     public JobItem() {
         //No-op
-    }
-
-    public JobItem(FarmerItem farmer, RiderItem rider, InventoryItem inventory) {
-        this.riderKey = rider.getKey();
-        this.riderName = rider.getName();
-        this.farmerKey = farmer.getKey();
-        this.farmerName = farmer.getName();
-        this.soilType = farmer.getSoilType();
-        this.location = farmer.getPhysicalAddress();
-        this.inventoryKey = inventory.getKey();
-        this.inventoryName = inventory.getInventoryName();
-        this.status = "In Progress";
-        this.time = generateTimestamp();
     }
 
     public String getKey() {
@@ -106,11 +91,11 @@ public class JobItem {
         this.inventoryName = inventoryName;
     }
 
-    public String getStatus() {
+    public int getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(int status) {
         this.status = status;
     }
 

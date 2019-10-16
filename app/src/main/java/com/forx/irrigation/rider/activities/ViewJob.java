@@ -37,7 +37,7 @@ public class ViewJob extends AppCompatActivity {
     //Views: Farmer
     private CardView cvFarmer;
     private CircularImageView ivFarmerPicture;
-    private TextView tvFarmerName, tvSoilType, tvLocation, tvFarmerStatus;
+    private TextView tvJobStatus, tvFarmerName, tvSoilType, tvLocation, tvFarmerStatus;
     private RelativeTimeTextView tvLastFarmerOrder;
 
     //Views: Rider
@@ -82,6 +82,7 @@ public class ViewJob extends AppCompatActivity {
         auth = FirebaseAuth.getInstance();
         firebase = new FirebaseUtils();
 
+        tvJobStatus = findViewById(R.id.tvJobStatus);
         cvFarmer = findViewById(R.id.cvFarmer);
         ivFarmerPicture = findViewById(R.id.ivFarmerPicture);
         tvFarmerName = findViewById(R.id.tvFarmerName);
@@ -102,6 +103,9 @@ public class ViewJob extends AppCompatActivity {
             @Override
             public void onClick(View view) {
                 Intent i = new Intent(getApplicationContext(), IrrigationTime.class);
+                Bundle b = new Bundle();
+                b.putString("jobKey", jobKey);
+                i.putExtras(b);
                 startActivity(i);
             }
         });
@@ -124,6 +128,7 @@ public class ViewJob extends AppCompatActivity {
             public void onJobQueryComplete(JobItem job) {
                 getFarmer(job);
                 getRider(job);
+                setStatus(job);
             }
         });
     }
@@ -148,6 +153,30 @@ public class ViewJob extends AppCompatActivity {
         });
     }
 
+    private void setStatus(JobItem job) {
+        switch (job.getStatus()) {
+            case 2:
+                tvJobStatus.setText("Assigned");
+                break;
+            case 3:
+                tvJobStatus.setText("Active");
+                break;
+            case 4:
+                tvJobStatus.setText("Completed");
+                bStartIrrigation.setVisibility(View.INVISIBLE);
+                break;
+            case 5:
+                tvJobStatus.setText("Paid");
+                bStartIrrigation.setVisibility(View.INVISIBLE);
+                break;
+            case 6:
+                tvJobStatus.setText("Force Closed");
+                bStartIrrigation.setVisibility(View.INVISIBLE);
+                break;
+        }
+    }
+
+
     private void setFarmerData(FarmerItem farmer) {
         tvFarmerName.setText(farmer.getName());
         tvSoilType.setText(farmer.getSoilType());
@@ -161,12 +190,6 @@ public class ViewJob extends AppCompatActivity {
         tvAmountOwed.setText(rider.getAmountOwed());
         tvRiderStatus.setText("Active");
         tvLastRiderOrder.setText("Last order 2 days ago");
-    }
-
-    private void createJob() {
-        JobItem job = new JobItem(farmer, rider, inventory);
-        firebase.addJob(job);
-        finish();
     }
 
     @Override

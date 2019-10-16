@@ -46,7 +46,7 @@
     <string name="text_last_order">Last Order</string>
     <string name="text_amount_owed">Amount Owed</string>
     <string name="text_view_job">View Job</string>
-    <string name="text_view_farmer">View Rider</string>
+    <string name="text_view_farmer">View Farmer</string>
     <string name="text_profile">Profile</string>
     <string name="text_error_irrigation_time">Please enter the irrigation time</string>
     <string name="text_barcode_error">Rider not found</string>

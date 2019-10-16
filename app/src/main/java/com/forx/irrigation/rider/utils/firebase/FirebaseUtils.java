@@ -98,11 +98,11 @@ public class FirebaseUtils extends FirebaseBase {
     }
 
     //Merge Data
-    public void updateManager(String managerKey, ManagerItem manager) {
+    private void updateManager(String managerKey, ManagerItem manager) {
         mergeDataToDocument(COLLECTION_MANAGERS, managerKey, manager);
     }
 
-    private void updateJob(String jobKey, JobItem job) {
+    public void updateJob(String jobKey, JobItem job) {
         mergeDataToDocument(COLLECTION_JOBS, jobKey, job);
     }
 

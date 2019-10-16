@@ -15,13 +15,16 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.constructors.FarmerItem;
+import com.forx.irrigation.rider.constructors.JobItem;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
+import com.forx.irrigation.rider.interfaces.JobQueryListener;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 
 import me.itangqi.waveloadingview.WaveLoadingView;
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
+import static com.forx.irrigation.rider.classes.api.Constants.JOB_STATUS_ACTIVE;
+import static com.forx.irrigation.rider.classes.api.Constants.JOB_STATUS_COMPLETED;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
 
@@ -34,6 +37,9 @@ public class Irrigation extends AppCompatActivity {
     private TextView tvIrrigationTime, tvSecondsLeftTitle;
     private Button bStartIrrigation, bStopIrrigation;
 
+    //Strings
+    private String jobKey;
+
     //Integers
     private int irrigationTime;
 
@@ -42,7 +48,7 @@ public class Irrigation extends AppCompatActivity {
     private Boolean isPaused = false;
 
     //Others
-    private FarmerItem farmer;
+    private JobItem job;
     private CountDownTimer irrigationTimer;
     private LoadingDialog loadingDialog;
     private FirebaseUtils firebase;
@@ -56,11 +62,13 @@ public class Irrigation extends AppCompatActivity {
         setUpToolbar(this);
         getBundle();
         setUp();
+        getJob();
         setData();
     }
 
     private void getBundle() {
         Bundle b = getIntent().getExtras();
+        jobKey = b.getString("jobKey");
         irrigationTime = b.getInt("time");
     }
 
@@ -97,6 +105,20 @@ public class Irrigation extends AppCompatActivity {
         setUpTimer(irrigationTime * 60 * 1000);
     }
 
+    private void getJob() {
+        firebase.getJob(jobKey, new JobQueryListener() {
+            @Override
+            public void onJobQueryComplete(JobItem jobItem) {
+                job = jobItem;
+            }
+        });
+    }
+
+    private void setData() {
+        tvIrrigationTime.setText(String.valueOf(irrigationTime * 60));
+        loadingDialog.dismiss();
+    }
+
     private void showStopIrrigationDialog() {
         pauseIrrigation();
         new AlertDialog.Builder(Irrigation.this)
@@ -131,13 +153,14 @@ public class Irrigation extends AppCompatActivity {
             }
 
             public void onFinish() {
-                viewIrrigationSummary();
+                stopIrrigation();
             }
         };
     }
 
     private void startIrrigation() {
         if (!isPaused) {
+            updateJobStatus(JOB_STATUS_ACTIVE);
             isIrrigating = true;
             bStartIrrigation.setText(R.string.text_pause_irrigation);
             tvSecondsLeftTitle.setVisibility(View.VISIBLE);
@@ -162,18 +185,19 @@ public class Irrigation extends AppCompatActivity {
         tvSecondsLeftTitle.setVisibility(View.INVISIBLE);
         bStopIrrigation.setVisibility(View.INVISIBLE);
         irrigationTimer.cancel();
+        updateJobStatus(JOB_STATUS_COMPLETED);
         viewIrrigationSummary();
+    }
+
+    private void updateJobStatus(int jobStatus) {
+        job.setStatus(jobStatus);
+        firebase.updateJob(jobKey, job);
     }
 
     private void viewIrrigationSummary() {
         Intent i = new Intent(getApplicationContext(), IrrigationSummary.class);
         startActivity(i);
         finish();
-    }
-
-    private void setData() {
-        tvIrrigationTime.setText(String.valueOf(irrigationTime * 60));
-        loadingDialog.dismiss();
     }
 
     @Override
