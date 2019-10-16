@@ -2,6 +2,7 @@ package com.forx.irrigation.rider.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.MenuItem;
 
 import androidx.annotation.Nullable;
@@ -33,23 +34,15 @@ public class ScanBarCodeLogIn extends AppCompatActivity implements ZXingScannerV
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
+        mScannerView = new ZXingScannerView(ScanBarCodeLogIn.this);
+        setContentView(mScannerView);
+        Log.d("YAYA", "Create");
         setUp();
-        checkRider();
     }
 
     private void setUp() {
-        mScannerView = new ZXingScannerView(this);
-        setContentView(mScannerView);
-
         firebase = new FirebaseUtils();
         preferences = new PreferenceUtils(getApplicationContext());
-    }
-
-    private void checkRider() {
-        if (preferences.getRiderKey() != null) {
-            goToMainActivity();
-        }
     }
 
     private void getRider(String riderBarCode) {
@@ -59,7 +52,9 @@ public class ScanBarCodeLogIn extends AppCompatActivity implements ZXingScannerV
                 isSearching = false;
                 if (rider != null) {
                     preferences.setRiderKey(rider.getKey());
-                    goToMainActivity();
+                    Intent i = new Intent(getApplicationContext(), MainActivity.class);
+                    startActivity(i);
+                    finish();
                 } else {
                     showMessage(getApplicationContext(), R.string.text_barcode_error);
                 }
@@ -67,27 +62,24 @@ public class ScanBarCodeLogIn extends AppCompatActivity implements ZXingScannerV
         });
     }
 
-    private void goToMainActivity() {
-        Intent i = new Intent(getApplicationContext(), MainActivity.class);
-        startActivity(i);
-        finish();
-    }
-
     @Override
     public void onResume() {
         super.onResume();
         mScannerView.setResultHandler(this);
         mScannerView.startCamera();
+        Log.d("YAYA", "Resume");
     }
 
     @Override
     public void onPause() {
         super.onPause();
         mScannerView.stopCamera();
+        Log.d("YAYA", "Pause");
     }
 
     @Override
     public void handleResult(Result rawResult) {
+        Log.d("YAYA", "Result");
         if (!isSearching) {
             getRider(rawResult.getText());
         } else {

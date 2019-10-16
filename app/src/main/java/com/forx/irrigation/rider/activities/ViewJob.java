@@ -155,21 +155,21 @@ public class ViewJob extends AppCompatActivity {
 
     private void setStatus(JobItem job) {
         switch (job.getStatus()) {
-            case 2:
+            case 1:
                 tvJobStatus.setText("Assigned");
                 break;
-            case 3:
+            case 2:
                 tvJobStatus.setText("Active");
                 break;
-            case 4:
+            case 3:
                 tvJobStatus.setText("Completed");
                 bStartIrrigation.setVisibility(View.INVISIBLE);
                 break;
-            case 5:
+            case 4:
                 tvJobStatus.setText("Paid");
                 bStartIrrigation.setVisibility(View.INVISIBLE);
                 break;
-            case 6:
+            case 5:
                 tvJobStatus.setText("Force Closed");
                 bStartIrrigation.setVisibility(View.INVISIBLE);
                 break;

@@ -4,24 +4,25 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
-import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
 
-import com.google.firebase.auth.FirebaseAuth;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+
 import com.forx.irrigation.rider.R;
+import com.forx.irrigation.rider.utils.PreferenceUtils;
 
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
 public class LandingPage extends AppCompatActivity implements View.OnClickListener {
 
     //Views
-    private Button bSignUp, bLogIn;
+    private Button bLogIn;
 
     //Others
-    private FirebaseAuth auth;
+    private PreferenceUtils preferences;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -38,17 +39,13 @@ public class LandingPage extends AppCompatActivity implements View.OnClickListen
     }
 
     private void setUp() {
-        auth = FirebaseAuth.getInstance();
-
-        bSignUp = findViewById(R.id.bSignUp);
+        preferences = new PreferenceUtils(getApplicationContext());
         bLogIn = findViewById(R.id.bLogIn);
-
-        bSignUp.setOnClickListener(this);
         bLogIn.setOnClickListener(this);
     }
 
     private void authenticateUser() {
-        if (auth.getCurrentUser() != null) {
+        if (preferences.getRiderKey() != null) {
             Intent i = new Intent(getApplicationContext(), MainActivity.class);
             startActivity(i);
             finish();
@@ -58,13 +55,8 @@ public class LandingPage extends AppCompatActivity implements View.OnClickListen
     @Override
     public void onClick(View v) {
         switch (v.getId()) {
-            case R.id.bSignUp:
-                startActivity(new Intent(getApplicationContext(), SignUp.class));
-                finish();
-                break;
             case R.id.bLogIn:
-                startActivity(new Intent(getApplicationContext(), LogIn.class));
-                finish();
+                startActivity(new Intent(getApplicationContext(), ScanBarCodeLogIn.class));
                 break;
         }
     }
