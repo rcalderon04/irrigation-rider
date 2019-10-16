@@ -46,9 +46,9 @@ public class IrrigationSummary extends AppCompatActivity {
         setContentView(R.layout.view_farmer);
 
         setUpToolbar(this);
-        getBundle();
-        setUp();
-        getFarmer();
+//        getBundle();
+//        setUp();
+//        getFarmer();
     }
 
     private void getBundle() {

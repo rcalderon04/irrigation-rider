@@ -61,6 +61,7 @@ dependencies {
     implementation 'com.google.firebase:firebase-messaging:20.0.0'
 
     //User interface libraries
+    implementation 'me.itangqi.waveloadingview:library:0.3.5'
     implementation 'jp.wasabeef:recyclerview-animators:2.2.6'
     implementation 'com.joooonho:selectableroundedimageview:1.0.1'
     implementation 'com.wang.avi:library:2.1.3'

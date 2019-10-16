@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -23,14 +24,42 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:gravity="center"
-            android:text="0"
             android:textColor="@color/colorPrimaryText"
-            android:textSize="48sp" />
+            android:textSize="36sp" />
+
+        <TextView
+            android:id="@+id/tvSecondsLeftTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:text="@string/text_seconds_left"
+            android:textColor="@color/colorPrimaryText"
+            android:textSize="16sp" />
 
         <Button
             android:id="@+id/bStartIrrigation"
             style="@style/roundButtonStyle"
             android:layout_gravity="center"
-            android:text="Start Irrigation" />
+            android:text="@string/text_start_irrigation" />
+
+        <Button
+            android:id="@+id/bStopIrrigation"
+            style="@style/stopRoundButtonStyle"
+            android:layout_gravity="center"
+            android:text="@string/text_finish_irrigation"
+            android:visibility="invisible" />
+
+        <me.itangqi.waveloadingview.WaveLoadingView
+            android:id="@+id/waveLoadingView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginBottom="-56dp"
+            app:wlv_progressValue="80"
+            app:wlv_round_rectangle="true"
+            app:wlv_shapeType="square"
+            app:wlv_triangle_direction="north"
+            app:wlv_waveAmplitude="56"
+            app:wlv_waveColor="@color/colorPrimary" />
     </LinearLayout>
 </LinearLayout>

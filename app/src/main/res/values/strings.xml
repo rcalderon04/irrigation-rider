@@ -50,5 +50,12 @@
     <string name="text_profile">Profile</string>
     <string name="text_error_irrigation_time">Please enter the irrigation time</string>
     <string name="text_barcode_error">Rider not found</string>
+    <string name="text_done">Done</string>
+    <string name="text_pause_irrigation">Pause Irrigation</string>
+    <string name="text_seconds_left">seconds left</string>
+    <string name="text_start_irrigation">Start Irrigation</string>
+    <string name="text_finish_irrigation">Finish Irrigation</string>
+    <string name="text_finish_irrigation_title">Finish Irrigation?</string>
+    <string name="text_finish_irrigation_message">This will complete the irrigation process and calculate the costs for the farmer.</string>
 
 </resources>
