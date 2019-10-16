@@ -2,11 +2,7 @@ package com.forx.irrigation.rider.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
-import android.util.SparseArray;
 import android.view.MenuItem;
-import android.view.WindowManager;
-import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -16,83 +12,88 @@ import com.forx.irrigation.rider.constructors.RiderItem;
 import com.forx.irrigation.rider.interfaces.RiderQueryListener;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
-import com.google.android.gms.vision.barcode.Barcode;
+import com.google.zxing.Result;
 
-import java.util.List;
+import me.dm7.barcodescanner.zxing.ZXingScannerView;
 
-import info.androidhive.barcode.BarcodeReader;
-
-import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
 
-public class ScanBarCodeLogIn extends AppCompatActivity implements BarcodeReader.BarcodeReaderListener {
+public class ScanBarCodeLogIn extends AppCompatActivity implements ZXingScannerView.ResultHandler {
 
     //Views
-    private BarcodeReader barcodeReader;
+    private ZXingScannerView mScannerView;
+
+    //Boolean
+    private Boolean isSearching = false;
+
+    //Others
     private FirebaseUtils firebase;
     private PreferenceUtils preferences;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        setContentView(R.layout.scan_bar_code);
 
-
-        setUpToolbar(this);
         setUp();
-        getRider("11056");
+        checkRider();
     }
 
-
     private void setUp() {
+        mScannerView = new ZXingScannerView(this);
+        setContentView(mScannerView);
+
         firebase = new FirebaseUtils();
         preferences = new PreferenceUtils(getApplicationContext());
-        barcodeReader = (BarcodeReader) getSupportFragmentManager().findFragmentById(R.id.barcode_fragment);
+    }
+
+    private void checkRider() {
+        if (preferences.getRiderKey() != null) {
+            goToMainActivity();
+        }
     }
 
     private void getRider(String riderBarCode) {
         firebase.getRiderByBarCode(riderBarCode, new RiderQueryListener() {
             @Override
             public void onRiderQueryComplete(RiderItem rider) {
+                isSearching = false;
                 if (rider != null) {
                     preferences.setRiderKey(rider.getKey());
-                    Intent i = new Intent(getApplicationContext(), MainActivity.class);
-                    startActivity(i);
+                    goToMainActivity();
                 } else {
-                    showMessage(getApplicationContext(), R.string.barcode_error);
+                    showMessage(getApplicationContext(), R.string.text_barcode_error);
                 }
             }
         });
     }
 
-    @Override
-    public void onScanned(Barcode barcode) {
-        barcodeReader.playBeep();
-        Toast.makeText(getApplicationContext(), "Code: " + barcode.rawValue, Toast.LENGTH_SHORT).show();
-        Log.d("YAYA", "Code: " + barcode.rawValue);
-//        getRider(barcode.rawValue);
-        getRider("11056");
+    private void goToMainActivity() {
+        Intent i = new Intent(getApplicationContext(), MainActivity.class);
+        startActivity(i);
+        finish();
     }
 
     @Override
-    public void onScannedMultiple(List<Barcode> barcodes) {
-
+    public void onResume() {
+        super.onResume();
+        mScannerView.setResultHandler(this);
+        mScannerView.startCamera();
     }
 
     @Override
-    public void onBitmapScanned(SparseArray<Barcode> sparseArray) {
-
+    public void onPause() {
+        super.onPause();
+        mScannerView.stopCamera();
     }
 
     @Override
-    public void onScanError(String errorMessage) {
-        Log.d("YAYA", "Error: " + errorMessage);
-    }
-
-    @Override
-    public void onCameraPermissionDenied() {
-
+    public void handleResult(Result rawResult) {
+        if (!isSearching) {
+            getRider(rawResult.getText());
+        } else {
+            isSearching = true;
+            mScannerView.resumeCameraPreview(this);
+        }
     }
 
     @Override
@@ -104,5 +105,4 @@ public class ScanBarCodeLogIn extends AppCompatActivity implements BarcodeReader
         }
         return super.onOptionsItemSelected(item);
     }
-
 }

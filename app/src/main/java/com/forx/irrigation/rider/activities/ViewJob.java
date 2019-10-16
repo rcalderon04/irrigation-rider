@@ -101,7 +101,7 @@ public class ViewJob extends AppCompatActivity {
         bStartIrrigation.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent i = new Intent(getApplicationContext(), EnterIrrigationTime.class);
+                Intent i = new Intent(getApplicationContext(), IrrigationTime.class);
                 startActivity(i);
             }
         });
