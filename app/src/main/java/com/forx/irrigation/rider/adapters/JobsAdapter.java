@@ -42,8 +42,28 @@ public class JobsAdapter extends RecyclerView.Adapter<JobsAdapter.ViewHolder> {
         holder.tvFarmerName.setText(job.getFarmerName());
         holder.tvSoilType.setText(job.getSoilType());
         holder.tvLocation.setText(job.getLocation());
-        holder.tvStatus.setText(job.getStatus());
         holder.tvTime.setText("32 minutes ago");
+
+        switch (job.getStatus()) {
+            case 0:
+                holder.tvStatus.setText("Unassigned");
+                break;
+            case 1:
+                holder.tvStatus.setText("Assigned");
+                break;
+            case 2:
+                holder.tvStatus.setText("Active");
+                break;
+            case 3:
+                holder.tvStatus.setText("Completed");
+                break;
+            case 4:
+                holder.tvStatus.setText("Paid");
+                break;
+            case 5:
+                holder.tvStatus.setText("Closed");
+                break;
+        }
     }
 
     @Override

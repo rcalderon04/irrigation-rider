@@ -59,17 +59,21 @@ public class IrrigationTime extends AppCompatActivity {
     }
 
     private void processIrrigationTime() {
-        int irrigationTime = Integer.parseInt(etIrrigationTime.getText().toString().trim());
-
-        if (irrigationTime > 1) {
-            etIrrigationTime.setEnabled(false);
-            Intent i = new Intent(getApplicationContext(), Irrigation.class);
-            Bundle b = new Bundle();
-            b.putString("jobKey", jobKey);
-            b.putInt("time", irrigationTime);
-            i.putExtras(b);
-            startActivity(i);
-            finish();
+        String time = etIrrigationTime.getText().toString().trim();
+        if (time.length() > 0) {
+            int irrigationTime = Integer.parseInt(etIrrigationTime.getText().toString().trim());
+            if (irrigationTime > 1) {
+                etIrrigationTime.setEnabled(false);
+                Intent i = new Intent(getApplicationContext(), Irrigation.class);
+                Bundle b = new Bundle();
+                b.putString("jobKey", jobKey);
+                b.putInt("time", irrigationTime);
+                i.putExtras(b);
+                startActivity(i);
+                finish();
+            } else {
+                showMessage(getApplicationContext(), R.string.text_error_irrigation_time);
+            }
         } else {
             showMessage(getApplicationContext(), R.string.text_error_irrigation_time);
         }

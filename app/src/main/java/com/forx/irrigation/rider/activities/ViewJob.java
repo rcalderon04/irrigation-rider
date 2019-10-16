@@ -126,9 +126,11 @@ public class ViewJob extends AppCompatActivity {
         firebase.getJob(jobKey, new JobQueryListener() {
             @Override
             public void onJobQueryComplete(JobItem job) {
-                getFarmer(job);
-                getRider(job);
-                setStatus(job);
+                if (job != null) {
+                    getFarmer(job);
+                    getRider(job);
+                    setStatus(job);
+                }
             }
         });
     }

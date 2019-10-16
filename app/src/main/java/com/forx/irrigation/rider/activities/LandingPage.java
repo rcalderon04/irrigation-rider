@@ -8,6 +8,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -15,6 +16,10 @@ import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
+
+import static com.forx.irrigation.rider.utils.PermissionUtils.REQUEST_CODE_PERMISSIONS;
+import static com.forx.irrigation.rider.utils.PermissionUtils.cameraPermissionGranted;
+import static com.forx.irrigation.rider.utils.PermissionUtils.requestCameraPermission;
 
 public class LandingPage extends AppCompatActivity implements View.OnClickListener {
 
@@ -52,11 +57,29 @@ public class LandingPage extends AppCompatActivity implements View.OnClickListen
         }
     }
 
+    private void requestForPermissions() {
+        if (!cameraPermissionGranted(this)) {
+            requestCameraPermission(this, REQUEST_CODE_PERMISSIONS);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        switch (requestCode) {
+            case REQUEST_CODE_PERMISSIONS:
+                if (cameraPermissionGranted(this)) {
+                    startActivity(new Intent(getApplicationContext(), ScanBarCodeLogIn.class));
+                }
+                break;
+        }
+    }
+
     @Override
     public void onClick(View v) {
         switch (v.getId()) {
             case R.id.bLogIn:
-                startActivity(new Intent(getApplicationContext(), ScanBarCodeLogIn.class));
+                requestForPermissions();
                 break;
         }
     }

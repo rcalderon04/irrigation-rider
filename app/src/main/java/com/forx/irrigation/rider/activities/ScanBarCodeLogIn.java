@@ -2,7 +2,6 @@ package com.forx.irrigation.rider.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.MenuItem;
 
 import androidx.annotation.Nullable;
@@ -36,7 +35,7 @@ public class ScanBarCodeLogIn extends AppCompatActivity implements ZXingScannerV
         super.onCreate(savedInstanceState);
         mScannerView = new ZXingScannerView(ScanBarCodeLogIn.this);
         setContentView(mScannerView);
-        Log.d("YAYA", "Create");
+
         setUp();
     }
 
@@ -67,19 +66,16 @@ public class ScanBarCodeLogIn extends AppCompatActivity implements ZXingScannerV
         super.onResume();
         mScannerView.setResultHandler(this);
         mScannerView.startCamera();
-        Log.d("YAYA", "Resume");
     }
 
     @Override
     public void onPause() {
         super.onPause();
         mScannerView.stopCamera();
-        Log.d("YAYA", "Pause");
     }
 
     @Override
     public void handleResult(Result rawResult) {
-        Log.d("YAYA", "Result");
         if (!isSearching) {
             getRider(rawResult.getText());
         } else {

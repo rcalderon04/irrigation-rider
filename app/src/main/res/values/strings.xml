@@ -57,5 +57,6 @@
     <string name="text_finish_irrigation">Finish Irrigation</string>
     <string name="text_finish_irrigation_title">Finish Irrigation?</string>
     <string name="text_finish_irrigation_message">This will complete the irrigation process and calculate the costs for the farmer.</string>
+    <string name="text_summary">Summary</string>
 
 </resources>

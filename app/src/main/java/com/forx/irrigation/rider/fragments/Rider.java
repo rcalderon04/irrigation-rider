@@ -13,6 +13,7 @@ import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.constructors.RiderItem;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.RiderQueryListener;
+import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 import com.github.curioustechizen.ago.RelativeTimeTextView;
 import com.mikhaellopez.circularimageview.CircularImageView;
@@ -37,28 +38,23 @@ public class Rider extends Fragment {
 
     //Others
     private LoadingDialog loadingDialog;
+    private PreferenceUtils preferences;
     private FirebaseUtils firebase;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         rootView = inflater.inflate(R.layout.view_rider, container, false);
 
-        getBundle();
         setUp();
         getRider();
 
         return rootView;
     }
 
-    private void getBundle() {
-//        riderKey = b.getString("riderKey");
-        riderKey = "7eDSEuNJtiZTV0yb2DyP";
-    }
-
     private void setUp() {
         firebase = new FirebaseUtils();
+        preferences = new PreferenceUtils(getActivity());
         loadingDialog = showLoading(getActivity());
-
 
         ivRiderPicture = rootView.findViewById(R.id.ivRiderPicture);
         tvRiderName = rootView.findViewById(R.id.tvRiderName);
@@ -69,7 +65,7 @@ public class Rider extends Fragment {
     }
 
     private void getRider() {
-        firebase.getRider(riderKey, new RiderQueryListener() {
+        firebase.getRider(preferences.getRiderKey(), new RiderQueryListener() {
             @Override
             public void onRiderQueryComplete(RiderItem riderItem) {
                 rider = riderItem;
