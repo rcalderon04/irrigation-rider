@@ -11,34 +11,35 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.constructors.FarmerItem;
+import com.forx.irrigation.rider.constructors.JobItem;
+import com.forx.irrigation.rider.constructors.PriceModelItem;
+import com.forx.irrigation.rider.constructors.RiderItem;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
-import com.forx.irrigation.rider.interfaces.FarmerQueryListener;
+import com.forx.irrigation.rider.interfaces.JobQueryListener;
+import com.forx.irrigation.rider.interfaces.PriceModelQueryListener;
+import com.forx.irrigation.rider.interfaces.RiderQueryListener;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
-import com.github.curioustechizen.ago.RelativeTimeTextView;
-import com.mikhaellopez.circularimageview.CircularImageView;
 
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
+import static com.forx.irrigation.rider.classes.Constants.JOB_STATUS_PAID;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
+import static com.forx.irrigation.rider.utils.Utils.showLoading;
 
 @SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
 public class Summary extends AppCompatActivity {
 
     //Views
-    private TextView tvToolbarText;
-    private CircularImageView ivFarmerPicture;
-    private TextView tvFarmerName, tvSoilType, tvLocation, tvFarmerStatus;
-    private RelativeTimeTextView tvLastFarmerOrder;
+    private TextView tvTotalCost;
     private Button bFinish;
 
     //Strings
-    private String farmerKey;
-
-    //Products
-    private FarmerItem farmer;
+    private String jobKey;
 
     //Others
+    private PriceModelItem priceModel;
+    private JobItem job;
+    private RiderItem rider;
     private LoadingDialog loadingDialog;
     private FirebaseUtils firebase;
 
@@ -48,65 +49,79 @@ public class Summary extends AppCompatActivity {
         setContentView(R.layout.summary);
 
         setUpToolbar(this);
-//        getBundle();
+        getBundle();
         setUp();
-//        getFarmer();
+        getPriceModel();
+        getJob();
     }
 
     private void getBundle() {
         Bundle b = getIntent().getExtras();
-        farmerKey = b.getString("farmerKey");
+        if (b != null) {
+            jobKey = b.getString("jobKey");
+        }
     }
 
     private void setUp() {
-//        firebase = new FirebaseUtils();
-//        loadingDialog = showLoading(this);
-//
-//        ivFarmerPicture = findViewById(R.id.ivFarmerPicture);
-//        tvFarmerName = findViewById(R.id.tvFarmerName);
-//        tvSoilType = findViewById(R.id.tvSoilType);
-//        tvLocation = findViewById(R.id.tvLocation);
-//        tvFarmerStatus = findViewById(R.id.tvFarmerStatus);
-//        tvLastFarmerOrder = findViewById(R.id.tvLastFarmerOrder);
+        firebase = new FirebaseUtils();
+        loadingDialog = showLoading(this);
 
+        tvTotalCost = findViewById(R.id.tvTotalCost);
         bFinish = findViewById(R.id.bFinish);
         bFinish.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                //set to paid
-                //add cash to rider
+                setOrderPaid();
+                setRiderOwed();
                 finish();
             }
         });
     }
 
-    private void getFarmer() {
-        firebase.getFarmer(farmerKey, new FarmerQueryListener() {
+    private void getPriceModel() {
+        firebase.getPriceModel(new PriceModelQueryListener() {
             @Override
-            public void onFarmerQueryComplete(FarmerItem farmerItem) {
-                farmer = farmerItem;
-                if (farmer != null) {
-                    setData();
-                }
+            public void onPriceModelQueryComplete(PriceModelItem priceModelItem) {
+                priceModel = priceModelItem;
             }
         });
     }
 
-    private void setData() {
-        tvFarmerName.setText(farmer.getName());
-        tvSoilType.setText(farmer.getSoilType());
-        tvLocation.setText(farmer.getPhysicalAddress());
-        tvFarmerStatus.setText("Active");
-        tvLastFarmerOrder.setText("Last order 2 days ago");
-        loadingDialog.dismiss();
+
+    private void getJob() {
+        firebase.getJob(jobKey, new JobQueryListener() {
+            @Override
+            public void onJobQueryComplete(JobItem jobItem) {
+                job = jobItem;
+                getRider();
+            }
+        });
+    }
+
+    private void getRider() {
+        firebase.getRider(job.getRiderKey(), new RiderQueryListener() {
+            @Override
+            public void onRiderQueryComplete(RiderItem riderItem) {
+                rider = riderItem;
+                loadingDialog.dismiss();
+            }
+        });
+    }
+
+    private void setOrderPaid() {
+        job.setStatus(JOB_STATUS_PAID);
+        firebase.updateJob(jobKey, job);
+    }
+
+    private void setRiderOwed() {
+        rider.setAmountOwed(3676);
+        firebase.updateRider(job.getRiderKey(), rider);
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                finish();
-                break;
+        if (item.getItemId() == android.R.id.home) {
+            finish();
         }
         return super.onOptionsItemSelected(item);
     }

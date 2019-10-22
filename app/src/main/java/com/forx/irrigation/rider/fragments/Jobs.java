@@ -19,7 +19,7 @@ import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.activities.ScanLogIn;
 import com.forx.irrigation.rider.activities.ViewJob;
 import com.forx.irrigation.rider.adapters.JobsAdapter;
-import com.forx.irrigation.rider.classes.others.RecyclerViewItemClickListener;
+import com.forx.irrigation.rider.classes.RecyclerViewItemClickListener;
 import com.forx.irrigation.rider.constructors.JobItem;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.JobsQueryListener;

@@ -7,6 +7,7 @@ import com.forx.irrigation.rider.constructors.FarmerItem;
 import com.forx.irrigation.rider.constructors.InventoryItem;
 import com.forx.irrigation.rider.constructors.JobItem;
 import com.forx.irrigation.rider.constructors.ManagerItem;
+import com.forx.irrigation.rider.constructors.PriceModelItem;
 import com.forx.irrigation.rider.constructors.RiderItem;
 import com.forx.irrigation.rider.interfaces.FarmerQueryListener;
 import com.forx.irrigation.rider.interfaces.FarmersQueryListener;
@@ -15,6 +16,7 @@ import com.forx.irrigation.rider.interfaces.InventoryQueryListener;
 import com.forx.irrigation.rider.interfaces.JobQueryListener;
 import com.forx.irrigation.rider.interfaces.JobsQueryListener;
 import com.forx.irrigation.rider.interfaces.ManagerQueryListener;
+import com.forx.irrigation.rider.interfaces.PriceModelQueryListener;
 import com.forx.irrigation.rider.interfaces.RiderQueryListener;
 import com.forx.irrigation.rider.interfaces.RidersQueryListener;
 import com.google.android.gms.tasks.OnCompleteListener;
@@ -28,7 +30,7 @@ import com.google.firebase.firestore.QuerySnapshot;
 import java.util.ArrayList;
 import java.util.List;
 
-@SuppressWarnings("FieldCanBeLocal")
+@SuppressWarnings({"FieldCanBeLocal", "unused"})
 public class FirebaseUtils extends FirebaseBase {
 
     private static String COLLECTION_MANAGERS = "managers";
@@ -106,7 +108,7 @@ public class FirebaseUtils extends FirebaseBase {
         mergeDataToDocument(COLLECTION_JOBS, jobKey, job);
     }
 
-    private void updateRider(String riderKey, RiderItem rider) {
+    public void updateRider(String riderKey, RiderItem rider) {
         mergeDataToDocument(COLLECTION_RIDERS, riderKey, rider);
     }
 
@@ -119,6 +121,24 @@ public class FirebaseUtils extends FirebaseBase {
     }
 
     //Get Data
+    public void getPriceModel(final PriceModelQueryListener listener) {
+        queryCollection(COLLECTION_JOBS, "version", 0, new EventListener<QuerySnapshot>() {
+            @Override
+            public void onEvent(QuerySnapshot querySnapshot, FirebaseFirestoreException e) {
+                PriceModelItem priceModel = null;
+
+                if (querySnapshot != null) {
+                    List<DocumentSnapshot> documents = querySnapshot.getDocuments();
+                    for (DocumentSnapshot snapshot : documents) {
+                        priceModel = snapshot.toObject(PriceModelItem.class);
+                    }
+                }
+
+                listener.onPriceModelQueryComplete(priceModel);
+            }
+        });
+    }
+
     public void getManager(String managerKey, final ManagerQueryListener listener) {
         queryCollection(COLLECTION_MANAGERS, "key", managerKey, new EventListener<QuerySnapshot>() {
             @Override

@@ -1,4 +1,4 @@
-package com.forx.irrigation.rider.classes.others;
+package com.forx.irrigation.rider.classes;
 
 import android.app.Application;
 import android.content.Context;

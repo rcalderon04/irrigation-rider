@@ -17,6 +17,8 @@ import com.mikhaellopez.circularimageview.CircularImageView;
 
 import java.util.List;
 
+import static com.forx.irrigation.rider.utils.Utils.formatTime;
+
 public class JobsAdapter extends RecyclerView.Adapter<JobsAdapter.ViewHolder> {
 
     private final Activity activity;
@@ -42,26 +44,26 @@ public class JobsAdapter extends RecyclerView.Adapter<JobsAdapter.ViewHolder> {
         holder.tvFarmerName.setText(job.getFarmerName());
         holder.tvSoilType.setText(job.getSoilType());
         holder.tvLocation.setText(job.getLocation());
-        holder.tvTime.setText("32 minutes ago");
+        holder.tvTime.setReferenceTime(formatTime(job.getTime()).getTime());
 
         switch (job.getStatus()) {
             case 0:
-                holder.tvStatus.setText("Unassigned");
+                holder.tvStatus.setText(R.string.text_unassigned);
                 break;
             case 1:
-                holder.tvStatus.setText("Assigned");
+                holder.tvStatus.setText(R.string.text_assigned);
                 break;
             case 2:
-                holder.tvStatus.setText("Active");
+                holder.tvStatus.setText(R.string.text_active);
                 break;
             case 3:
-                holder.tvStatus.setText("Completed");
+                holder.tvStatus.setText(R.string.text_completed);
                 break;
             case 4:
-                holder.tvStatus.setText("Paid");
+                holder.tvStatus.setText(R.string.text_paid);
                 break;
             case 5:
-                holder.tvStatus.setText("Closed");
+                holder.tvStatus.setText(R.string.text_closed);
                 break;
         }
     }
@@ -71,6 +73,7 @@ public class JobsAdapter extends RecyclerView.Adapter<JobsAdapter.ViewHolder> {
         return jobs.size();
     }
 
+    @SuppressWarnings("FieldCanBeLocal")
     class ViewHolder extends RecyclerView.ViewHolder {
 
         private CircularImageView ivRiderPicture;

@@ -6,8 +6,6 @@
     <string name="font">fonts/rubik.ttf</string>
 
     //Translatable
-    <string name="text_already_have_account">Already have an account?</string>
-    <string name="text_create_account">Create Account</string>
     <string name="text_error_email">Please enter a valid email address</string>
     <string name="text_error_length">Please enter more than 3 characters</string>
     <string name="text_error_password">Please enter a password with more than 6 characters</string>
@@ -36,9 +34,7 @@
     <string name="text_show_all_jobs">Show All Jobs</string>
     <string name="text_show_jobs_in_progress">Show Jobs In Progress</string>
     <string name="text_show_completed_jobs">Show Completed Jobs</string>
-    <string name="text_all">All</string>
     <string name="text_active">Active</string>
-    <string name="text_inactive">Inactive</string>
     <string name="text_help">Help</string>
     <string name="text_log_out">Log Out</string>
     <string name="text_farmer">Farmer</string>
@@ -48,15 +44,21 @@
     <string name="text_view_job">View Job</string>
     <string name="text_view_farmer">View Farmer</string>
     <string name="text_profile">Profile</string>
-    <string name="text_error_irrigation_time">Please enter the irrigation time</string>
     <string name="text_barcode_error">Rider not found</string>
-    <string name="text_done">Done</string>
     <string name="text_pause_irrigation">Pause Irrigation</string>
     <string name="text_seconds_left">seconds left</string>
     <string name="text_start_irrigation">Start Irrigation</string>
     <string name="text_finish_irrigation">Finish Irrigation</string>
     <string name="text_finish_irrigation_title">Finish Irrigation?</string>
     <string name="text_finish_irrigation_message">This will complete the irrigation process and calculate the costs for the farmer.</string>
-    <string name="text_summary">Summary</string>
+    <string name="text_total">Total</string>
+    <string name="text_ugx">UGX</string>
+    <string name="text_negotiated_price">Negotiated Price</string>
+    <string name="text_finish">Finish</string>
+    <string name="text_assigned">Assigned</string>
+    <string name="text_completed">Completed</string>
+    <string name="text_paid">Paid</string>
+    <string name="text_closed">Closed</string>
+    <string name="text_unassigned">Unassigned</string>
 
 </resources>

@@ -21,6 +21,7 @@ import static com.forx.irrigation.rider.utils.PermissionUtils.REQUEST_CODE_PERMI
 import static com.forx.irrigation.rider.utils.PermissionUtils.cameraPermissionGranted;
 import static com.forx.irrigation.rider.utils.PermissionUtils.requestCameraPermission;
 
+@SuppressWarnings("FieldCanBeLocal")
 public class LandingPage extends AppCompatActivity implements View.OnClickListener {
 
     //Views
@@ -66,21 +67,17 @@ public class LandingPage extends AppCompatActivity implements View.OnClickListen
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        switch (requestCode) {
-            case REQUEST_CODE_PERMISSIONS:
-                if (cameraPermissionGranted(this)) {
-                    startActivity(new Intent(getApplicationContext(), ScanLogIn.class));
-                }
-                break;
+        if (requestCode == REQUEST_CODE_PERMISSIONS) {
+            if (cameraPermissionGranted(this)) {
+                startActivity(new Intent(getApplicationContext(), ScanLogIn.class));
+            }
         }
     }
 
     @Override
     public void onClick(View v) {
-        switch (v.getId()) {
-            case R.id.bLogIn:
-                requestForPermissions();
-                break;
+        if (v.getId() == R.id.bLogIn) {
+            requestForPermissions();
         }
     }
 

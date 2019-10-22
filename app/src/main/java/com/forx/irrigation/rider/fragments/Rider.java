@@ -18,6 +18,9 @@ import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 import com.github.curioustechizen.ago.RelativeTimeTextView;
 import com.mikhaellopez.circularimageview.CircularImageView;
 
+import java.util.Locale;
+
+import static com.forx.irrigation.rider.utils.Utils.formatTime;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
 
 @SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
@@ -79,9 +82,9 @@ public class Rider extends Fragment {
     private void setData() {
         tvRiderName.setText(rider.getName());
         tvRiderPhoneNumber.setText(rider.getPhoneNumber());
-        tvAmountOwed.setText(rider.getAmountOwed());
-        tvRiderStatus.setText("Active");
-        tvLastRiderOrder.setText("Last order 2 days ago");
+        tvAmountOwed.setText(String.format(Locale.getDefault(), "UGX%d", rider.getAmountOwed()));
+        tvRiderStatus.setText(R.string.text_active);
+        tvLastRiderOrder.setReferenceTime(formatTime(rider.getLastOrder()).getTime());
         loadingDialog.dismiss();
     }
 }

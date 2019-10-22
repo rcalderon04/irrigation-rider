@@ -1,6 +1,6 @@
-package com.forx.irrigation.rider.classes.api;
+package com.forx.irrigation.rider.classes;
 
-@SuppressWarnings("CanBeFinal")
+@SuppressWarnings({"CanBeFinal", "unused"})
 public class Constants {
 
     //Job Status

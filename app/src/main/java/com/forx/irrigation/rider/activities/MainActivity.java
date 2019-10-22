@@ -49,6 +49,7 @@ public class MainActivity extends AppCompatActivity {
         currentFragment = jobsFragment;
     }
 
+    @SuppressWarnings("SameParameterValue")
     private void addHideFragment(Fragment fragment, String tag) {
         fragmentManager.beginTransaction().add(R.id.container, fragment, tag).hide(fragment).commit();
         getSupportFragmentManager().executePendingTransactions();

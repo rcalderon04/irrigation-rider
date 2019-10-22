@@ -18,6 +18,7 @@ import com.mikhaellopez.circularimageview.CircularImageView;
 
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
+import static com.forx.irrigation.rider.utils.Utils.formatTime;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
 
@@ -53,7 +54,9 @@ public class ViewFarmer extends AppCompatActivity {
 
     private void getBundle() {
         Bundle b = getIntent().getExtras();
-        farmerKey = b.getString("farmerKey");
+        if (b != null) {
+            farmerKey = b.getString("farmerKey");
+        }
     }
 
     private void setUp() {
@@ -83,18 +86,16 @@ public class ViewFarmer extends AppCompatActivity {
     private void setData() {
         tvFarmerName.setText(farmer.getName());
         tvSoilType.setText(farmer.getSoilType());
-        tvLocation.setText(farmer.getPhysicalAddress());
-        tvFarmerStatus.setText("Active");
-        tvLastFarmerOrder.setText("Last order 2 days ago");
+        tvLocation.setText(farmer.getPlotAddress());
+        tvFarmerStatus.setText(R.string.text_active);
+        tvLastFarmerOrder.setReferenceTime(formatTime(farmer.getLastService()).getTime());
         loadingDialog.dismiss();
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                finish();
-                break;
+        if (item.getItemId() == android.R.id.home) {
+            finish();
         }
         return super.onOptionsItemSelected(item);
     }

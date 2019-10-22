@@ -27,8 +27,11 @@ import com.github.curioustechizen.ago.RelativeTimeTextView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.mikhaellopez.circularimageview.CircularImageView;
 
+import java.util.Locale;
+
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
+import static com.forx.irrigation.rider.utils.Utils.formatTime;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 
 @SuppressWarnings({"FieldCanBeLocal", "unused"})
@@ -75,7 +78,9 @@ public class ViewJob extends AppCompatActivity {
 
     private void getBundle() {
         Bundle b = getIntent().getExtras();
-        jobKey = b.getString("jobKey");
+        if (b != null) {
+            jobKey = b.getString("jobKey");
+        }
     }
 
     private void setUp() {
@@ -131,7 +136,7 @@ public class ViewJob extends AppCompatActivity {
                 if (job != null) {
                     getFarmer(job);
                     getRider(job);
-//                    setStatus(job);
+                    setStatus(job);
                 }
             }
         });
@@ -160,21 +165,21 @@ public class ViewJob extends AppCompatActivity {
     private void setStatus(JobItem job) {
         switch (job.getStatus()) {
             case 1:
-                tvJobStatus.setText("Assigned");
+                tvJobStatus.setText(R.string.text_assigned);
                 break;
             case 2:
-                tvJobStatus.setText("Active");
+                tvJobStatus.setText(R.string.text_active);
                 break;
             case 3:
-                tvJobStatus.setText("Completed");
+                tvJobStatus.setText(R.string.text_completed);
                 bStartIrrigation.setVisibility(View.INVISIBLE);
                 break;
             case 4:
-                tvJobStatus.setText("Paid");
+                tvJobStatus.setText(R.string.text_paid);
                 bStartIrrigation.setVisibility(View.INVISIBLE);
                 break;
             case 5:
-                tvJobStatus.setText("Force Closed");
+                tvJobStatus.setText(R.string.text_closed);
                 bStartIrrigation.setVisibility(View.INVISIBLE);
                 break;
         }
@@ -184,24 +189,22 @@ public class ViewJob extends AppCompatActivity {
     private void setFarmerData(FarmerItem farmer) {
         tvFarmerName.setText(farmer.getName());
         tvSoilType.setText(farmer.getSoilType());
-        tvLocation.setText(farmer.getPhysicalAddress());
-        tvFarmerStatus.setText("Active");
-        tvLastFarmerOrder.setText("Last order 2 days ago");
+        tvLocation.setText(farmer.getPlotAddress());
+        tvFarmerStatus.setText(R.string.text_active);
+        tvLastFarmerOrder.setReferenceTime(formatTime(farmer.getLastService()).getTime());
     }
 
     private void setRiderData(RiderItem rider) {
         tvRiderName.setText(rider.getName());
-        tvAmountOwed.setText(rider.getAmountOwed());
-        tvRiderStatus.setText("Active");
-        tvLastRiderOrder.setText("Last order 2 days ago");
+        tvAmountOwed.setText(String.format(Locale.getDefault(), "UGX%d", rider.getAmountOwed()));
+        tvRiderStatus.setText(R.string.text_active);
+        tvLastRiderOrder.setReferenceTime(formatTime(rider.getLastOrder()).getTime());
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                finish();
-                break;
+        if (item.getItemId() == android.R.id.home) {
+            finish();
         }
         return super.onOptionsItemSelected(item);
     }

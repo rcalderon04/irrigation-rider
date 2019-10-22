@@ -1,11 +1,12 @@
-package com.forx.irrigation.rider.classes.others;
+package com.forx.irrigation.rider.classes;
 
 import android.content.Context;
-import androidx.annotation.Nullable;
-import androidx.recyclerview.widget.RecyclerView;
 import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.View;
+
+import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.RecyclerView;
 
 public class RecyclerViewItemClickListener implements RecyclerView.OnItemTouchListener {
 

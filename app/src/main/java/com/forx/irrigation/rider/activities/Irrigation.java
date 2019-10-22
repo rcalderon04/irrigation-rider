@@ -23,8 +23,8 @@ import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 import me.itangqi.waveloadingview.WaveLoadingView;
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
-import static com.forx.irrigation.rider.classes.api.Constants.JOB_STATUS_ACTIVE;
-import static com.forx.irrigation.rider.classes.api.Constants.JOB_STATUS_COMPLETED;
+import static com.forx.irrigation.rider.classes.Constants.JOB_STATUS_ACTIVE;
+import static com.forx.irrigation.rider.classes.Constants.JOB_STATUS_COMPLETED;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
 
@@ -68,8 +68,10 @@ public class Irrigation extends AppCompatActivity {
 
     private void getBundle() {
         Bundle b = getIntent().getExtras();
-        jobKey = b.getString("jobKey");
-        irrigationTime = b.getInt("time");
+        if (b != null) {
+            jobKey = b.getString("jobKey");
+            irrigationTime = b.getInt("time");
+        }
     }
 
     private void setUp() {
@@ -196,16 +198,16 @@ public class Irrigation extends AppCompatActivity {
 
     private void viewIrrigationSummary() {
         Intent i = new Intent(getApplicationContext(), Summary.class);
+        Bundle b = new Bundle();
+        b.putString("jobKey", jobKey);
+        i.putExtras(b);
         startActivity(i);
-        finish();
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                finish();
-                break;
+        if (item.getItemId() == android.R.id.home) {
+            finish();
         }
         return super.onOptionsItemSelected(item);
     }

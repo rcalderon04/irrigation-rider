@@ -10,6 +10,7 @@ import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.SetOptions;
 
+@SuppressWarnings("unused")
 class FirebaseBase {
 
     private FirebaseFirestore database;
