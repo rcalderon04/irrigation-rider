@@ -19,7 +19,7 @@ public class FarmerItem {
     private int numberOfHoses;
     private int serviceTime;
     private String soilType;
-    private int barCode;
+    private String barCode;
 
     public FarmerItem() {
         //No-op
@@ -153,11 +153,11 @@ public class FarmerItem {
         this.soilType = soilType;
     }
 
-    public int getBarCode() {
+    public String getBarCode() {
         return barCode;
     }
 
-    public void setBarCode(int barCode) {
+    public void setBarCode(String barCode) {
         this.barCode = barCode;
     }
 }

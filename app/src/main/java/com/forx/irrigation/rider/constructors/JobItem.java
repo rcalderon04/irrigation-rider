@@ -1,5 +1,7 @@
 package com.forx.irrigation.rider.constructors;
 
+import static com.forx.irrigation.rider.utils.Utils.generateTimestamp;
+
 @SuppressWarnings("unused")
 public class JobItem {
 
@@ -21,6 +23,17 @@ public class JobItem {
 
     public JobItem() {
         //No-op
+    }
+
+    public JobItem(FarmerItem farmer, RiderItem rider) {
+        this.riderKey = rider.getKey();
+        this.riderName = rider.getName();
+        this.farmerKey = farmer.getKey();
+        this.farmerName = farmer.getName();
+        this.soilType = farmer.getSoilType();
+        this.location = farmer.getPlotAddress();
+        this.status = 1;
+        this.time = generateTimestamp();
     }
 
     public String getKey() {

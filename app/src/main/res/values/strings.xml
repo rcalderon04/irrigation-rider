@@ -45,6 +45,7 @@
     <string name="text_view_farmer">View Farmer</string>
     <string name="text_profile">Profile</string>
     <string name="text_barcode_error">Rider not found</string>
+    <string name="text_barcode_error_farmer">Farmer not found</string>
     <string name="text_pause_irrigation">Pause Irrigation</string>
     <string name="text_seconds_left">seconds left</string>
     <string name="text_start_irrigation">Start Irrigation</string>

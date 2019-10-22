@@ -58,7 +58,6 @@ public class Summary extends AppCompatActivity {
         getBundle();
         setUp();
         getPriceModel();
-        getJob();
     }
 
     private void getBundle() {
@@ -91,6 +90,7 @@ public class Summary extends AppCompatActivity {
             @Override
             public void onPriceModelQueryComplete(PriceModelItem priceModelItem) {
                 priceModel = priceModelItem;
+                getJob();
             }
         });
     }

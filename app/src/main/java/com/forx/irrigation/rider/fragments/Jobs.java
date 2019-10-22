@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.forx.irrigation.rider.R;
+import com.forx.irrigation.rider.activities.ScanFarmer;
 import com.forx.irrigation.rider.activities.ScanLogIn;
 import com.forx.irrigation.rider.activities.ViewJob;
 import com.forx.irrigation.rider.adapters.JobsAdapter;
@@ -25,6 +26,7 @@ import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.JobsQueryListener;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.auth.FirebaseAuth;
 
 import java.util.ArrayList;
@@ -40,6 +42,7 @@ public class Jobs extends Fragment {
     private View rootView;
     private LinearLayout llNothingFound;
     private TextView tvNothingFound;
+    private FloatingActionButton fabScanFarmer;
 
     //RecyclerView
     private RecyclerView recyclerView;
@@ -89,6 +92,7 @@ public class Jobs extends Fragment {
         llNothingFound = rootView.findViewById(R.id.llNothingFound);
         tvNothingFound = rootView.findViewById(R.id.tvNothingFound);
         recyclerView = rootView.findViewById(R.id.recyclerView);
+        fabScanFarmer = rootView.findViewById(R.id.fab);
 
         layoutManager = new LinearLayoutManager(getActivity());
         adapter = new JobsAdapter(getActivity(), jobs);
@@ -115,6 +119,13 @@ public class Jobs extends Fragment {
                 //No-op
             }
         }));
+
+        fabScanFarmer.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                startActivity(new Intent(getActivity(), ScanFarmer.class));
+            }
+        });
 
         tvNothingFound.setText(R.string.text_no_jobs);
     }

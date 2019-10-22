@@ -77,7 +77,11 @@ public class LandingPage extends AppCompatActivity implements View.OnClickListen
     @Override
     public void onClick(View v) {
         if (v.getId() == R.id.bLogIn) {
-            requestForPermissions();
+            if (cameraPermissionGranted(this)) {
+                startActivity(new Intent(getApplicationContext(), ScanLogIn.class));
+            } else {
+                requestForPermissions();
+            }
         }
     }
 

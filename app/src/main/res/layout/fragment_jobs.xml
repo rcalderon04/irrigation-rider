@@ -10,5 +10,15 @@
 
     <include layout="@layout/toolbar_jobs" />
 
-    <include layout="@layout/list" />
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <include
+            layout="@layout/list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <include layout="@layout/page_footer" />
+    </FrameLayout>
 </LinearLayout>
