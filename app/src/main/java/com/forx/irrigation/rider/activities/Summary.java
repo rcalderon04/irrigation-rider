@@ -23,6 +23,7 @@ import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
 import static com.forx.irrigation.rider.classes.Constants.JOB_STATUS_PAID;
+import static com.forx.irrigation.rider.utils.Utils.formatNumber;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
 
@@ -35,6 +36,9 @@ public class Summary extends AppCompatActivity {
 
     //Strings
     private String jobKey;
+
+    //Integers
+    private float totalCost;
 
     //Others
     private PriceModelItem priceModel;
@@ -93,9 +97,15 @@ public class Summary extends AppCompatActivity {
             @Override
             public void onJobQueryComplete(JobItem jobItem) {
                 job = jobItem;
+                calculateCost();
                 getRider();
             }
         });
+    }
+
+    private void calculateCost() {
+        totalCost = priceModel.getRpmFuelConversion() * priceModel.getFuelCostConversion() * priceModel.getTimeCostConversion();
+        tvTotalCost.setText(formatNumber(totalCost));
     }
 
     private void getRider() {
@@ -114,7 +124,7 @@ public class Summary extends AppCompatActivity {
     }
 
     private void setRiderOwed() {
-        rider.setAmountOwed(3676);
+        rider.setAmountOwed((int) totalCost);
         firebase.updateRider(job.getRiderKey(), rider);
     }
 
