@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -32,6 +33,7 @@ public class Summary extends AppCompatActivity {
 
     //Views
     private TextView tvTotalCost;
+    private EditText etNegotiatedPrice;
     private Button bFinish;
 
     //Strings
@@ -71,6 +73,8 @@ public class Summary extends AppCompatActivity {
         loadingDialog = showLoading(this);
 
         tvTotalCost = findViewById(R.id.tvTotalCost);
+        etNegotiatedPrice = findViewById(R.id.etNegotiatedPrice);
+
         bFinish = findViewById(R.id.bFinish);
         bFinish.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -120,6 +124,12 @@ public class Summary extends AppCompatActivity {
 
     private void setOrderPaid() {
         job.setStatus(JOB_STATUS_PAID);
+        String negotiatedPriceString = etNegotiatedPrice.getText().toString().trim();
+        if (negotiatedPriceString.length() > 0) {
+            int negotiatedPrice = Integer.parseInt(negotiatedPriceString);
+            job.setAgreedOnPrice(negotiatedPrice);
+        }
+
         firebase.updateJob(jobKey, job);
     }
 
