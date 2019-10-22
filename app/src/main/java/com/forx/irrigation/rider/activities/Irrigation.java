@@ -195,7 +195,7 @@ public class Irrigation extends AppCompatActivity {
     }
 
     private void viewIrrigationSummary() {
-        Intent i = new Intent(getApplicationContext(), IrrigationSummary.class);
+        Intent i = new Intent(getApplicationContext(), Summary.class);
         startActivity(i);
         finish();
     }

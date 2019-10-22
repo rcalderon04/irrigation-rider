@@ -18,7 +18,7 @@ import me.dm7.barcodescanner.zxing.ZXingScannerView;
 
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
 
-public class ScanBarCodeLogIn extends AppCompatActivity implements ZXingScannerView.ResultHandler {
+public class ScanLogIn extends AppCompatActivity implements ZXingScannerView.ResultHandler {
 
     //Views
     private ZXingScannerView mScannerView;
@@ -33,7 +33,7 @@ public class ScanBarCodeLogIn extends AppCompatActivity implements ZXingScannerV
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        mScannerView = new ZXingScannerView(ScanBarCodeLogIn.this);
+        mScannerView = new ZXingScannerView(ScanLogIn.this);
         setContentView(mScannerView);
 
         setUp();

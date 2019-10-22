@@ -69,7 +69,7 @@ public class LandingPage extends AppCompatActivity implements View.OnClickListen
         switch (requestCode) {
             case REQUEST_CODE_PERMISSIONS:
                 if (cameraPermissionGranted(this)) {
-                    startActivity(new Intent(getApplicationContext(), ScanBarCodeLogIn.class));
+                    startActivity(new Intent(getApplicationContext(), ScanLogIn.class));
                 }
                 break;
         }

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/colorWhite"
+    android:orientation="vertical"
+    tools:ignore="Overdraw">
+
+    <include layout="@layout/toolbar" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="UGX"
+            android:textColor="@color/colorSecondaryText"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/tvFarmerName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginBottom="8dp"
+            android:gravity="center"
+            android:text="3578"
+            android:textColor="@color/colorPrimaryText"
+            android:textSize="56sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="64dp"
+            android:layout_marginBottom="16dp"
+            android:gravity="center"
+            android:text="Negociated Price"
+            android:textColor="@color/colorSecondaryText"
+            android:textSize="16sp" />
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/etNegociatedPrice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginLeft="32dp"
+            android:layout_marginRight="32dp"
+            android:layout_marginBottom="48dp"
+            android:background="@drawable/edit_text_background_outline"
+            android:gravity="center"
+            android:importantForAutofill="noExcludeDescendants"
+            android:inputType="number"
+            android:padding="16dp"
+            android:textColor="@color/colorPrimaryText"
+            android:textSize="24sp"
+            tools:targetApi="o" />
+
+        <Button
+            android:id="@+id/bFinish"
+            style="@style/roundButtonStyle"
+            android:layout_gravity="center"
+            android:text="Finish" />
+    </LinearLayout>
+</LinearLayout>

@@ -102,11 +102,13 @@ public class ViewJob extends AppCompatActivity {
         bStartIrrigation.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent i = new Intent(getApplicationContext(), IrrigationTime.class);
+                Intent i = new Intent(getApplicationContext(), Irrigation.class);
                 Bundle b = new Bundle();
                 b.putString("jobKey", jobKey);
+                b.putInt("time", 300);
                 i.putExtras(b);
                 startActivity(i);
+                finish();
             }
         });
 
@@ -129,7 +131,7 @@ public class ViewJob extends AppCompatActivity {
                 if (job != null) {
                     getFarmer(job);
                     getRider(job);
-                    setStatus(job);
+//                    setStatus(job);
                 }
             }
         });

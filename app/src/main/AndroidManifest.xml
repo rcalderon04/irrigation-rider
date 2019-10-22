@@ -34,7 +34,7 @@
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
         <activity
-            android:name="com.forx.irrigation.rider.activities.ScanBarCodeLogIn"
+            android:name="com.forx.irrigation.rider.activities.ScanLogIn"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:label="@string/app_name" />
         <activity
@@ -55,17 +55,13 @@
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:label="@string/text_view_farmer" />
         <activity
-            android:name="com.forx.irrigation.rider.activities.IrrigationTime"
-            android:configChanges="keyboardHidden|orientation|screenSize"
-            android:label="@string/app_name" />
-        <activity
             android:name="com.forx.irrigation.rider.activities.Irrigation"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:label="@string/app_name" />
         <activity
-            android:name="com.forx.irrigation.rider.activities.IrrigationSummary"
+            android:name="com.forx.irrigation.rider.activities.Summary"
             android:configChanges="keyboardHidden|orientation|screenSize"
-            android:label="@string/text_summary" />
+            android:label="Total" />
 
 
         <!-- Services -->
