@@ -38,6 +38,7 @@ public class FirebaseUtils extends FirebaseBase {
     private static String COLLECTION_RIDERS = "riders";
     private static String COLLECTION_FARMERS = "farmers";
     private static String COLLECTION_INVENTORY = "inventory";
+    private static String COLLECTION_PRICE_MODEL = "priceModel";
 
     public FirebaseUtils() {
         //No-op
@@ -122,7 +123,7 @@ public class FirebaseUtils extends FirebaseBase {
 
     //Get Data
     public void getPriceModel(final PriceModelQueryListener listener) {
-        queryCollection(COLLECTION_JOBS, "version", 0, new EventListener<QuerySnapshot>() {
+        queryCollection(COLLECTION_PRICE_MODEL, "version", 0, new EventListener<QuerySnapshot>() {
             @Override
             public void onEvent(QuerySnapshot querySnapshot, FirebaseFirestoreException e) {
                 PriceModelItem priceModel = null;

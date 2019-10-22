@@ -30,6 +30,7 @@ import androidx.core.content.ContextCompat;
 
 import com.bumptech.glide.Glide;
 import com.forx.irrigation.rider.R;
+import com.forx.irrigation.rider.constructors.JobItem;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.google.android.gms.maps.CameraUpdate;
 import com.google.android.gms.maps.CameraUpdateFactory;
@@ -47,6 +48,9 @@ import org.joda.time.format.DateTimeFormatter;
 import java.security.SecureRandom;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -54,6 +58,7 @@ import java.util.UUID;
 
 import io.codetail.animation.ViewAnimationUtils;
 
+@SuppressWarnings("unused")
 public class Utils {
 
     public static TextView setUpToolbar(AppCompatActivity activity) {
@@ -375,5 +380,14 @@ public class Utils {
 
     public static String generateRandomId() {
         return UUID.randomUUID().toString();
+    }
+
+    public static void sortJobsChronologically(ArrayList<JobItem> jobs) {
+        Collections.sort(jobs, new Comparator<JobItem>() {
+            @Override
+            public int compare(JobItem job1, JobItem job2) {
+                return Double.compare(formatTime(job2.getTime()).getTime(), formatTime(job1.getTime()).getTime());
+            }
+        });
     }
 }

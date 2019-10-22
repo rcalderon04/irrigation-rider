@@ -202,6 +202,7 @@ public class Irrigation extends AppCompatActivity {
         b.putString("jobKey", jobKey);
         i.putExtras(b);
         startActivity(i);
+        finish();
     }
 
     @Override

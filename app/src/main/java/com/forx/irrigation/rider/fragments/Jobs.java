@@ -30,6 +30,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import java.util.ArrayList;
 
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
+import static com.forx.irrigation.rider.utils.Utils.sortJobsChronologically;
 
 @SuppressWarnings("FieldCanBeLocal")
 public class Jobs extends Fragment {
@@ -130,6 +131,8 @@ public class Jobs extends Fragment {
     }
 
     private void processJobs() {
+        sortJobsChronologically(jobs);
+
         if (jobs.size() > 0) {
             llNothingFound.setVisibility(View.GONE);
         } else {

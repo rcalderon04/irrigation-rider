@@ -33,6 +33,7 @@ import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
 import static com.forx.irrigation.rider.utils.Utils.formatTime;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
+import static com.forx.irrigation.rider.utils.Utils.showLoading;
 
 @SuppressWarnings({"FieldCanBeLocal", "unused"})
 public class ViewJob extends AppCompatActivity {
@@ -86,6 +87,7 @@ public class ViewJob extends AppCompatActivity {
     private void setUp() {
         auth = FirebaseAuth.getInstance();
         firebase = new FirebaseUtils();
+        loadingDialog = showLoading(this);
 
         tvJobStatus = findViewById(R.id.tvJobStatus);
         cvFarmer = findViewById(R.id.cvFarmer);
@@ -172,7 +174,18 @@ public class ViewJob extends AppCompatActivity {
                 break;
             case 3:
                 tvJobStatus.setText(R.string.text_completed);
-                bStartIrrigation.setVisibility(View.INVISIBLE);
+                bStartIrrigation.setText(R.string.text_continue);
+                bStartIrrigation.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View view) {
+                        Intent i = new Intent(getApplicationContext(), Summary.class);
+                        Bundle b = new Bundle();
+                        b.putString("jobKey", jobKey);
+                        i.putExtras(b);
+                        startActivity(i);
+                        finish();
+                    }
+                });
                 break;
             case 4:
                 tvJobStatus.setText(R.string.text_paid);
@@ -199,6 +212,7 @@ public class ViewJob extends AppCompatActivity {
         tvAmountOwed.setText(String.format(Locale.getDefault(), "UGX%d", rider.getAmountOwed()));
         tvRiderStatus.setText(R.string.text_active);
         tvLastRiderOrder.setReferenceTime(formatTime(rider.getLastOrder()).getTime());
+        loadingDialog.dismiss();
     }
 
     @Override

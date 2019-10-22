@@ -60,5 +60,6 @@
     <string name="text_paid">Paid</string>
     <string name="text_closed">Closed</string>
     <string name="text_unassigned">Unassigned</string>
+    <string name="text_continue">Continue</string>
 
 </resources>

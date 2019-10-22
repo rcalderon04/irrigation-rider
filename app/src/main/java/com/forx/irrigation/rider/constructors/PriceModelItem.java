@@ -3,7 +3,7 @@ package com.forx.irrigation.rider.constructors;
 @SuppressWarnings({"unused", "FieldCanBeLocal"})
 public class PriceModelItem {
 
-    private String version;
+    private int version;
     private float fuelCostConversion;
     private float rpmFuelConversion;
     private float timeCostConversion;
@@ -12,11 +12,11 @@ public class PriceModelItem {
         //No-op
     }
 
-    public String getVersion() {
+    public int getVersion() {
         return version;
     }
 
-    public void setVersion(String version) {
+    public void setVersion(int version) {
         this.version = version;
     }
 
