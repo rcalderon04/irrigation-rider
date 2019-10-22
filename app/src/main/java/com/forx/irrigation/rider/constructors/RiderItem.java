@@ -7,7 +7,7 @@ public class RiderItem {
     private String name;
     private String phoneNumber;
     private String barcode;
-    private String amountOwed;
+    private int amountOwed;
     private String lastOrder;
 
     public RiderItem() {
@@ -17,7 +17,7 @@ public class RiderItem {
     public RiderItem(String name, String phoneNumber) {
         this.name = name;
         this.phoneNumber = phoneNumber;
-        this.amountOwed = "UGX 3,481";
+        this.amountOwed = 0;
     }
 
     public String getKey() {
@@ -52,11 +52,11 @@ public class RiderItem {
         this.barcode = barcode;
     }
 
-    public String getAmountOwed() {
+    public int getAmountOwed() {
         return amountOwed;
     }
 
-    public void setAmountOwed(String amountOwed) {
+    public void setAmountOwed(int amountOwed) {
         this.amountOwed = amountOwed;
     }
 

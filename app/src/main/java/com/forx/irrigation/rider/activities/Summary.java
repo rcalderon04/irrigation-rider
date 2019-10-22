@@ -73,6 +73,8 @@ public class Summary extends AppCompatActivity {
         bFinish.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                //set to paid
+                //add cash to rider
                 finish();
             }
         });

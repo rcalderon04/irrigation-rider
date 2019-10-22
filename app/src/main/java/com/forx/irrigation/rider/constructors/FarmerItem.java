@@ -7,29 +7,22 @@ public class FarmerItem {
     private String name;
     private String phoneNumber;
     private String picture;
-    private String physicalAddress;
+    private int groupId;
+    private String plotAddress;
     private LocationItem farmLocation;
     private LocationItem waterSourceLocation;
+    private int waterSourceType;
+    private int plotSize;
     private boolean active;
     private String lastService;
     private int hoseLength;
+    private int numberOfHoses;
+    private int serviceTime;
     private String soilType;
     private int barCode;
 
     public FarmerItem() {
         //No-op
-    }
-
-    public FarmerItem(String name, String phoneNumber, String physicalAddress, LocationItem farmLocation, LocationItem waterSourceLocation, int hoseLength, String soilType, int barCode) {
-        this.name = name;
-        this.phoneNumber = phoneNumber;
-        this.physicalAddress = physicalAddress;
-        this.farmLocation = farmLocation;
-        this.waterSourceLocation = waterSourceLocation;
-        this.active = true;
-        this.hoseLength = hoseLength;
-        this.soilType = soilType;
-        this.barCode = barCode;
     }
 
     public String getKey() {
@@ -64,12 +57,20 @@ public class FarmerItem {
         this.picture = picture;
     }
 
-    public String getPhysicalAddress() {
-        return physicalAddress;
+    public int getGroupId() {
+        return groupId;
     }
 
-    public void setPhysicalAddress(String physicalAddress) {
-        this.physicalAddress = physicalAddress;
+    public void setGroupId(int groupId) {
+        this.groupId = groupId;
+    }
+
+    public String getPlotAddress() {
+        return plotAddress;
+    }
+
+    public void setPlotAddress(String plotAddress) {
+        this.plotAddress = plotAddress;
     }
 
     public LocationItem getFarmLocation() {
@@ -86,6 +87,22 @@ public class FarmerItem {
 
     public void setWaterSourceLocation(LocationItem waterSourceLocation) {
         this.waterSourceLocation = waterSourceLocation;
+    }
+
+    public int getWaterSourceType() {
+        return waterSourceType;
+    }
+
+    public void setWaterSourceType(int waterSourceType) {
+        this.waterSourceType = waterSourceType;
+    }
+
+    public int getPlotSize() {
+        return plotSize;
+    }
+
+    public void setPlotSize(int plotSize) {
+        this.plotSize = plotSize;
     }
 
     public boolean isActive() {
@@ -110,6 +127,22 @@ public class FarmerItem {
 
     public void setHoseLength(int hoseLength) {
         this.hoseLength = hoseLength;
+    }
+
+    public int getNumberOfHoses() {
+        return numberOfHoses;
+    }
+
+    public void setNumberOfHoses(int numberOfHoses) {
+        this.numberOfHoses = numberOfHoses;
+    }
+
+    public int getServiceTime() {
+        return serviceTime;
+    }
+
+    public void setServiceTime(int serviceTime) {
+        this.serviceTime = serviceTime;
     }
 
     public String getSoilType() {

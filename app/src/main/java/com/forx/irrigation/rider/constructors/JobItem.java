@@ -10,8 +10,12 @@ public class JobItem {
     private String farmerName;
     private String soilType;
     private String location;
-    private String inventoryKey;
-    private String inventoryName;
+    private String irrigationStart;
+    private String irrigationStop;
+    private int totalCost;
+    private int agreedOnPrice;
+    private int moneyOwedToRider;
+    private String hardwareTimeSeries;
     private int status;
     private String time;
 
@@ -75,20 +79,52 @@ public class JobItem {
         this.location = location;
     }
 
-    public String getInventoryKey() {
-        return inventoryKey;
+    public String getIrrigationStart() {
+        return irrigationStart;
     }
 
-    public void setInventoryKey(String inventoryKey) {
-        this.inventoryKey = inventoryKey;
+    public void setIrrigationStart(String irrigationStart) {
+        this.irrigationStart = irrigationStart;
     }
 
-    public String getInventoryName() {
-        return inventoryName;
+    public String getIrrigationStop() {
+        return irrigationStop;
     }
 
-    public void setInventoryName(String inventoryName) {
-        this.inventoryName = inventoryName;
+    public void setIrrigationStop(String irrigationStop) {
+        this.irrigationStop = irrigationStop;
+    }
+
+    public int getTotalCost() {
+        return totalCost;
+    }
+
+    public void setTotalCost(int totalCost) {
+        this.totalCost = totalCost;
+    }
+
+    public int getAgreedOnPrice() {
+        return agreedOnPrice;
+    }
+
+    public void setAgreedOnPrice(int agreedOnPrice) {
+        this.agreedOnPrice = agreedOnPrice;
+    }
+
+    public int getMoneyOwedToRider() {
+        return moneyOwedToRider;
+    }
+
+    public void setMoneyOwedToRider(int moneyOwedToRider) {
+        this.moneyOwedToRider = moneyOwedToRider;
+    }
+
+    public String getHardwareTimeSeries() {
+        return hardwareTimeSeries;
+    }
+
+    public void setHardwareTimeSeries(String hardwareTimeSeries) {
+        this.hardwareTimeSeries = hardwareTimeSeries;
     }
 
     public int getStatus() {
