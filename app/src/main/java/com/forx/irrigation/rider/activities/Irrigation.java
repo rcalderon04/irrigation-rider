@@ -1,10 +1,16 @@
 package com.forx.irrigation.rider.activities;
 
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothProfile;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
@@ -20,6 +26,8 @@ import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.JobQueryListener;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 
+import java.util.Set;
+
 import me.itangqi.waveloadingview.WaveLoadingView;
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
@@ -27,6 +35,7 @@ import static com.forx.irrigation.rider.classes.Constants.JOB_STATUS_ACTIVE;
 import static com.forx.irrigation.rider.classes.Constants.JOB_STATUS_COMPLETED;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
+import static com.forx.irrigation.rider.utils.Utils.showMessage;
 
 @SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
 public class Irrigation extends AppCompatActivity {
@@ -42,10 +51,16 @@ public class Irrigation extends AppCompatActivity {
 
     //Integers
     private int irrigationTime;
+    private int REQUEST_ENABLE_BLUETOOTH = 1001;
 
     //Boolean
     private Boolean isIrrigating = false;
     private Boolean isPaused = false;
+
+    //Bluetooth
+    private BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
+    private BluetoothProfile.ServiceListener profileListener;
+    private BroadcastReceiver receiver;
 
     //Others
     private JobItem job;
@@ -104,6 +119,8 @@ public class Irrigation extends AppCompatActivity {
             }
         });
 
+
+        setUpBluetooth();
         setUpTimer(irrigationTime * 60 * 1000);
     }
 
@@ -140,6 +157,54 @@ public class Irrigation extends AppCompatActivity {
                 })
                 .setIcon(android.R.drawable.ic_dialog_alert)
                 .show();
+    }
+
+    private void setUpBluetooth() {
+        if (bluetoothAdapter != null) {
+            if (!bluetoothAdapter.isEnabled()) {
+                Intent enableBtIntent = new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE);
+                startActivityForResult(enableBtIntent, REQUEST_ENABLE_BLUETOOTH);
+            }
+        }
+
+        listenForBluetoothDevice();
+        getBluetoothIrrigationDevice();
+    }
+
+    private void listenForBluetoothDevice() {
+        receiver = new BroadcastReceiver() {
+            public void onReceive(Context context, Intent intent) {
+                String action = intent.getAction();
+                if (BluetoothDevice.ACTION_FOUND.equals(action)) {
+                    BluetoothDevice device = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
+                    String deviceName = device.getName();
+                    String deviceHardwareAddress = device.getAddress();
+
+                    Log.d("YAYA", "Device Connected: " + device.getName());
+                }
+            }
+        };
+
+        IntentFilter filter = new IntentFilter(BluetoothDevice.ACTION_FOUND);
+        registerReceiver(receiver, filter);
+    }
+
+    private void getBluetoothIrrigationDevice() {
+        Set<BluetoothDevice> pairedDevices = bluetoothAdapter.getBondedDevices();
+        if (pairedDevices.size() > 0) {
+            for (BluetoothDevice device : pairedDevices) {
+                String deviceName = device.getName();
+                String deviceHardwareAddress = device.getAddress(); // MAC address
+
+                if (deviceName.contains("H2GO")) {
+                    processIrrigationDevice(device);
+                }
+            }
+        }
+    }
+
+    private void processIrrigationDevice(BluetoothDevice device) {
+        Log.d("YAYA", "Device: " + device.getName());
     }
 
     private void setUpTimer(long time) {
@@ -206,11 +271,29 @@ public class Irrigation extends AppCompatActivity {
     }
 
     @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_ENABLE_BLUETOOTH) {
+            if (resultCode == RESULT_OK) {
+                getBluetoothIrrigationDevice();
+            } else {
+                showMessage(this, R.string.text_bluetooth_error);
+            }
+        }
+    }
+
+    @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
             finish();
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        unregisterReceiver(receiver);
     }
 
     @Override
