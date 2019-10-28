@@ -125,8 +125,18 @@ public class ScanLogIn extends AppCompatActivity implements ZXingScannerView.Res
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
+            Intent i = new Intent(getApplicationContext(), LandingPage.class);
+            startActivity(i);
             finish();
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    public void onBackPressed() {
+        super.onBackPressed();
+        Intent i = new Intent(getApplicationContext(), LandingPage.class);
+        startActivity(i);
+        finish();
     }
 }

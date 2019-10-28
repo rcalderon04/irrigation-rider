@@ -20,6 +20,7 @@ import com.mikhaellopez.circularimageview.CircularImageView;
 
 import java.util.Locale;
 
+import static com.forx.irrigation.rider.utils.Utils.formatNumber;
 import static com.forx.irrigation.rider.utils.Utils.formatTime;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
 
@@ -82,7 +83,7 @@ public class Rider extends Fragment {
     private void setData() {
         tvRiderName.setText(rider.getName());
         tvRiderPhoneNumber.setText(rider.getPhoneNumber());
-        tvAmountOwed.setText(String.format(Locale.getDefault(), "UGX%d", rider.getAmountOwed()));
+        tvAmountOwed.setText(String.format(Locale.getDefault(), "UGX %s", formatNumber(rider.getAmountOwed())));
         tvRiderStatus.setText(R.string.text_active);
         tvLastRiderOrder.setReferenceTime(formatTime(rider.getLastOrder()).getTime());
         loadingDialog.dismiss();

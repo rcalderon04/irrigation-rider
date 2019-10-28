@@ -70,6 +70,7 @@ public class LandingPage extends AppCompatActivity implements View.OnClickListen
         if (requestCode == REQUEST_CODE_PERMISSIONS) {
             if (cameraPermissionGranted(this)) {
                 startActivity(new Intent(getApplicationContext(), ScanLogIn.class));
+                finish();
             }
         }
     }
@@ -79,6 +80,7 @@ public class LandingPage extends AppCompatActivity implements View.OnClickListen
         if (v.getId() == R.id.bLogIn) {
             if (cameraPermissionGranted(this)) {
                 startActivity(new Intent(getApplicationContext(), ScanLogIn.class));
+                finish();
             } else {
                 requestForPermissions();
             }
