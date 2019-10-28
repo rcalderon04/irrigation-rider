@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -50,7 +49,7 @@ public class ViewJob extends AppCompatActivity {
     private TextView tvRiderName, tvAmountOwed, tvRiderStatus;
     private RelativeTimeTextView tvLastRiderOrder;
 
-    private Button bStartIrrigation;
+    private CardView bStartIrrigation;
 
     //Dialogs
     private LoadingDialog loadingDialog;
@@ -112,7 +111,7 @@ public class ViewJob extends AppCompatActivity {
                 Intent i = new Intent(getApplicationContext(), Irrigation.class);
                 Bundle b = new Bundle();
                 b.putString("jobKey", jobKey);
-                b.putInt("time", 300);
+                b.putInt("time", 2);
                 i.putExtras(b);
                 startActivity(i);
                 finish();
@@ -174,7 +173,6 @@ public class ViewJob extends AppCompatActivity {
                 break;
             case 3:
                 tvJobStatus.setText(R.string.text_completed);
-                bStartIrrigation.setText(R.string.text_continue);
                 bStartIrrigation.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View view) {

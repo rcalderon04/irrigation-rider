@@ -42,6 +42,7 @@ import com.google.android.gms.maps.model.LatLngBounds;
 import com.google.android.gms.maps.model.Polyline;
 
 import org.joda.time.DateTime;
+import org.joda.time.LocalTime;
 import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
 
@@ -389,5 +390,11 @@ public class Utils {
                 return Double.compare(formatTime(job2.getTime()).getTime(), formatTime(job1.getTime()).getTime());
             }
         });
+    }
+
+    public static String formatTime(int numberOfSeconds) {
+        LocalTime time = new LocalTime(0, 0); // midnight
+        time = time.plusSeconds(numberOfSeconds);
+        return DateTimeFormat.forPattern("HH:mm:ss").print(time);
     }
 }

@@ -3,11 +3,12 @@ package com.forx.irrigation.rider.dialogs;
 import android.app.Activity;
 import android.os.Build;
 import android.os.Bundle;
-import androidx.core.content.ContextCompat;
-import androidx.appcompat.app.AppCompatDialog;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+
+import androidx.appcompat.app.AppCompatDialog;
+import androidx.core.content.ContextCompat;
 
 import com.forx.irrigation.rider.R;
 

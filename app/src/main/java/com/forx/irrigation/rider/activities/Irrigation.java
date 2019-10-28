@@ -13,12 +13,12 @@ import android.os.CountDownTimer;
 import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.cardview.widget.CardView;
 
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.constructors.JobItem;
@@ -35,6 +35,7 @@ import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
 import static com.forx.irrigation.rider.classes.Constants.JOB_STATUS_ACTIVE;
 import static com.forx.irrigation.rider.classes.Constants.JOB_STATUS_COMPLETED;
+import static com.forx.irrigation.rider.utils.Utils.formatTime;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
@@ -45,8 +46,8 @@ public class Irrigation extends AppCompatActivity {
     //Views
     private TextView tvToolbarText;
     private WaveLoadingView mWaveLoadingView;
-    private TextView tvIrrigationTime, tvSecondsLeftTitle;
-    private Button bStartIrrigation, bStopIrrigation;
+    private TextView tvIrrigationTime;
+    private CardView bStartIrrigation, bStopIrrigation;
 
     //Strings
     private String jobKey;
@@ -99,7 +100,6 @@ public class Irrigation extends AppCompatActivity {
         mWaveLoadingView.setAnimDuration(10000);
 
         tvIrrigationTime = findViewById(R.id.tvIrrigationTime);
-        tvSecondsLeftTitle = findViewById(R.id.tvSecondsLeftTitle);
         bStartIrrigation = findViewById(R.id.bStartIrrigation);
         bStopIrrigation = findViewById(R.id.bStopIrrigation);
 
@@ -136,7 +136,7 @@ public class Irrigation extends AppCompatActivity {
     }
 
     private void setData() {
-        tvIrrigationTime.setText(String.valueOf(irrigationTime * 60));
+        tvIrrigationTime.setText(formatTime(irrigationTime * 60));
         loadingDialog.dismiss();
     }
 
@@ -181,7 +181,6 @@ public class Irrigation extends AppCompatActivity {
                     BluetoothDevice device = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
                     String deviceName = device.getName();
                     String deviceHardwareAddress = device.getAddress();
-
                     Log.d("YAYA", "Device Connected: " + device.getName());
                 }
             }
@@ -225,12 +224,12 @@ public class Irrigation extends AppCompatActivity {
                     long totalTime = Irrigation.this.irrigationTime * 60 * 1000;
                     float percentageLeft = ((float) millisUntilFinished / totalTime) * 80;
                     mWaveLoadingView.setProgressValue((int) percentageLeft);
-                    tvIrrigationTime.setText(String.valueOf(millisUntilFinished / 1000));
+                    tvIrrigationTime.setText(formatTime((int) (millisUntilFinished / 1000)));
                 }
             }
 
             public void onFinish() {
-                stopIrrigation();
+                showStopIrrigationDialog();
             }
         };
     }
@@ -239,8 +238,7 @@ public class Irrigation extends AppCompatActivity {
         if (!isPaused) {
             updateJobStatus(JOB_STATUS_ACTIVE);
             isIrrigating = true;
-            bStartIrrigation.setText(R.string.text_pause_irrigation);
-            tvSecondsLeftTitle.setVisibility(View.VISIBLE);
+            bStartIrrigation.setVisibility(View.GONE);
             bStopIrrigation.setVisibility(View.VISIBLE);
             irrigationTimer.start();
         } else {
@@ -252,14 +250,12 @@ public class Irrigation extends AppCompatActivity {
 
     private void pauseIrrigation() {
         isPaused = true;
-        bStartIrrigation.setText(R.string.text_start_irrigation);
         irrigationTimer.cancel();
     }
 
     private void stopIrrigation() {
         isIrrigating = false;
         bStartIrrigation.setVisibility(View.INVISIBLE);
-        tvSecondsLeftTitle.setVisibility(View.INVISIBLE);
         bStopIrrigation.setVisibility(View.INVISIBLE);
         irrigationTimer.cancel();
         updateJobStatus(JOB_STATUS_COMPLETED);
