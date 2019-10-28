@@ -8,7 +8,7 @@ import com.forx.irrigation.rider.R;
 
 import uk.co.chrisjenx.calligraphy.CalligraphyConfig;
 
-public class IrrigationManagerApplication extends Application {
+public class IrrigationRiderApplication extends Application {
 
     @Override
     public void onCreate() {
