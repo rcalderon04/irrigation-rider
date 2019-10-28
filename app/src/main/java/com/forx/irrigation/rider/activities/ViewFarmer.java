@@ -12,17 +12,19 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.models.FarmerItem;
-import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.FarmerQueryListener;
 import com.forx.irrigation.rider.interfaces.JobQueryListener;
+import com.forx.irrigation.rider.models.FarmerItem;
+import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 import com.github.curioustechizen.ago.RelativeTimeTextView;
 import com.mikhaellopez.circularimageview.CircularImageView;
 
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
+import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
+import static com.forx.irrigation.rider.app.Constants.KEY_TIME;
 import static com.forx.irrigation.rider.utils.Utils.formatNumber;
 import static com.forx.irrigation.rider.utils.Utils.formatTime;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
@@ -62,7 +64,7 @@ public class ViewFarmer extends AppCompatActivity {
     private void getBundle() {
         Bundle b = getIntent().getExtras();
         if (b != null) {
-            jobKey = b.getString("jobKey");
+            jobKey = b.getString(KEY_JOB);
         }
     }
 
@@ -83,8 +85,10 @@ public class ViewFarmer extends AppCompatActivity {
             public void onClick(View view) {
                 Intent i = new Intent(getApplicationContext(), Irrigation.class);
                 Bundle b = new Bundle();
-                b.putString("jobKey", jobKey);
-                b.putInt("time", 2);
+                b.putString(KEY_JOB, jobKey);
+
+                //TODO: Get this time from the database
+                b.putInt(KEY_TIME, 2);
                 i.putExtras(b);
                 startActivity(i);
                 finish();
@@ -119,7 +123,7 @@ public class ViewFarmer extends AppCompatActivity {
                     public void onClick(View view) {
                         Intent i = new Intent(getApplicationContext(), Summary.class);
                         Bundle b = new Bundle();
-                        b.putString("jobKey", jobKey);
+                        b.putString(KEY_JOB, jobKey);
                         i.putExtras(b);
                         startActivity(i);
                         finish();

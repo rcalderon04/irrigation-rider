@@ -10,4 +10,10 @@ public class Constants {
     public static int JOB_STATUS_COMPLETED = 3;
     public static int JOB_STATUS_PAID = 4;
     public static int JOB_STATUS_CLOSED = 5;
+
+    //Bundle Keys
+    public static String KEY_JOB = "jobKey";
+    public static String KEY_RIDER = "riderKey";
+    public static String KEY_FARMER = "farmerKey";
+    public static String KEY_TIME = "timeKey";
 }

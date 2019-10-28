@@ -24,6 +24,7 @@ import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
 import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_PAID;
+import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
 import static com.forx.irrigation.rider.utils.Utils.formatNumber;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
@@ -63,7 +64,7 @@ public class Summary extends AppCompatActivity {
     private void getBundle() {
         Bundle b = getIntent().getExtras();
         if (b != null) {
-            jobKey = b.getString("jobKey");
+            jobKey = b.getString(KEY_JOB);
         }
     }
 

@@ -21,9 +21,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.JobQueryListener;
+import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.utils.BluetoothConnector;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 
@@ -35,6 +35,8 @@ import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
 import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_ACTIVE;
 import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_COMPLETED;
+import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
+import static com.forx.irrigation.rider.app.Constants.KEY_TIME;
 import static com.forx.irrigation.rider.utils.Utils.formatTime;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
@@ -42,6 +44,8 @@ import static com.forx.irrigation.rider.utils.Utils.showMessage;
 
 @SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
 public class Irrigation extends AppCompatActivity {
+
+    private String TAG = "Irrigation";
 
     //Views
     private TextView tvToolbarText;
@@ -87,8 +91,8 @@ public class Irrigation extends AppCompatActivity {
     private void getBundle() {
         Bundle b = getIntent().getExtras();
         if (b != null) {
-            jobKey = b.getString("jobKey");
-            irrigationTime = b.getInt("time");
+            jobKey = b.getString(KEY_JOB);
+            irrigationTime = b.getInt(KEY_TIME);
         }
     }
 
@@ -181,7 +185,7 @@ public class Irrigation extends AppCompatActivity {
                     BluetoothDevice device = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
                     String deviceName = device.getName();
                     String deviceHardwareAddress = device.getAddress();
-                    Log.d("YAYA", "Device Connected: " + device.getName());
+                    Log.d(TAG, "Device Connected: " + device.getName());
                 }
             }
         };
@@ -205,12 +209,12 @@ public class Irrigation extends AppCompatActivity {
     }
 
     private void processIrrigationDevice(BluetoothDevice device) {
-        Log.d("YAYA", "Device: " + device.getName());
+        Log.d(TAG, "Device: " + device.getName());
         BluetoothConnector bluetoothConnector = new BluetoothConnector(device, false, bluetoothAdapter, null);
         try {
             bluetoothConnector.connect();
         } catch (IOException e) {
-            Log.d("YAYA", "Device: " + e.getMessage());
+            Log.d(TAG, "Device: " + e.getMessage());
             e.printStackTrace();
         }
 
@@ -270,7 +274,7 @@ public class Irrigation extends AppCompatActivity {
     private void viewIrrigationSummary() {
         Intent i = new Intent(getApplicationContext(), Summary.class);
         Bundle b = new Bundle();
-        b.putString("jobKey", jobKey);
+        b.putString(KEY_JOB, jobKey);
         i.putExtras(b);
         startActivity(i);
         finish();

@@ -20,17 +20,18 @@ import com.forx.irrigation.rider.activities.ScanFarmer;
 import com.forx.irrigation.rider.activities.ScanLogIn;
 import com.forx.irrigation.rider.activities.ViewFarmer;
 import com.forx.irrigation.rider.adapters.JobsAdapter;
-import com.forx.irrigation.rider.utils.RecyclerViewItemClickListener;
-import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.JobsQueryListener;
+import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
+import com.forx.irrigation.rider.utils.RecyclerViewItemClickListener;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.auth.FirebaseAuth;
 
 import java.util.ArrayList;
 
+import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
 import static com.forx.irrigation.rider.utils.Utils.sortJobsChronologically;
 
@@ -104,7 +105,7 @@ public class Jobs extends Fragment {
             public void onItemClick(View childView, int position) {
                 Intent i = new Intent(getActivity(), ViewFarmer.class);
                 Bundle b = new Bundle();
-                b.putString("jobKey", jobs.get(position).getKey());
+                b.putString(KEY_JOB, jobs.get(position).getKey());
                 i.putExtras(b);
                 startActivity(i);
             }
