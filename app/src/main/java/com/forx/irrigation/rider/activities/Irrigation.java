@@ -24,8 +24,10 @@ import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.constructors.JobItem;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.JobQueryListener;
+import com.forx.irrigation.rider.utils.BluetoothConnector;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 
+import java.io.IOException;
 import java.util.Set;
 
 import me.itangqi.waveloadingview.WaveLoadingView;
@@ -205,6 +207,14 @@ public class Irrigation extends AppCompatActivity {
 
     private void processIrrigationDevice(BluetoothDevice device) {
         Log.d("YAYA", "Device: " + device.getName());
+        BluetoothConnector bluetoothConnector = new BluetoothConnector(device, false, bluetoothAdapter, null);
+        try {
+            bluetoothConnector.connect();
+        } catch (IOException e) {
+            Log.d("YAYA", "Device: " + e.getMessage());
+            e.printStackTrace();
+        }
+
     }
 
     private void setUpTimer(long time) {
