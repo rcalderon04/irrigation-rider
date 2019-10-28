@@ -1,11 +1,15 @@
 package com.forx.irrigation.rider.activities;
 
+import android.animation.ValueAnimator;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.MenuItem;
+import android.widget.FrameLayout;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.airbnb.lottie.LottieAnimationView;
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.constructors.FarmerItem;
 import com.forx.irrigation.rider.constructors.JobItem;
@@ -36,13 +40,46 @@ public class ScanFarmer extends AppCompatActivity implements ZXingScannerView.Re
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        mScannerView = new ZXingScannerView(ScanFarmer.this);
-        setContentView(mScannerView);
 
+        setUpLayout();
         setUp();
         getRider();
     }
 
+    private void setUpLayout() {
+        FrameLayout frameLayout = new FrameLayout(this);
+        mScannerView = new ZXingScannerView(ScanFarmer.this);
+
+        final LottieAnimationView animation = new LottieAnimationView(getApplicationContext());
+        animation.setAnimation(R.raw.scan_barcode_animation);
+
+        ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
+        animator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override
+            public void onAnimationUpdate(ValueAnimator valueAnimator) {
+                animation.setProgress((Float) valueAnimator.getAnimatedValue());
+            }
+        });
+
+        animator.setDuration(5000);
+        animator.setRepeatMode(ValueAnimator.REVERSE);
+        animator.setRepeatCount(ValueAnimator.INFINITE);
+        animator.start();
+
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT);
+        lp.gravity = Gravity.BOTTOM | Gravity.END;
+        lp.height = 600;
+        lp.width = 600;
+
+        // Setting the parameters on the animation
+        animation.setLayoutParams(lp);
+
+        frameLayout.addView(mScannerView);
+        frameLayout.addView(animation);
+        setContentView(frameLayout);
+    }
 
     private void setUp() {
         firebase = new FirebaseUtils();
