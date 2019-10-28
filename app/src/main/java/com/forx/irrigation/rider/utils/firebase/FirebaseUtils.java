@@ -3,12 +3,12 @@ package com.forx.irrigation.rider.utils.firebase;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.forx.irrigation.rider.constructors.FarmerItem;
-import com.forx.irrigation.rider.constructors.InventoryItem;
-import com.forx.irrigation.rider.constructors.JobItem;
-import com.forx.irrigation.rider.constructors.ManagerItem;
-import com.forx.irrigation.rider.constructors.PriceModelItem;
-import com.forx.irrigation.rider.constructors.RiderItem;
+import com.forx.irrigation.rider.models.FarmerItem;
+import com.forx.irrigation.rider.models.InventoryItem;
+import com.forx.irrigation.rider.models.JobItem;
+import com.forx.irrigation.rider.models.ManagerItem;
+import com.forx.irrigation.rider.models.PriceModelItem;
+import com.forx.irrigation.rider.models.RiderItem;
 import com.forx.irrigation.rider.interfaces.FarmerQueryListener;
 import com.forx.irrigation.rider.interfaces.FarmersQueryListener;
 import com.forx.irrigation.rider.interfaces.InventoryItemQueryListener;

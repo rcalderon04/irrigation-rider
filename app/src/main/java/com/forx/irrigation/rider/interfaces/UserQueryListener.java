@@ -1,7 +1,7 @@
 package com.forx.irrigation.rider.interfaces;
 
 
-import com.forx.irrigation.rider.constructors.ManagerItem;
+import com.forx.irrigation.rider.models.ManagerItem;
 
 public interface UserQueryListener {
 

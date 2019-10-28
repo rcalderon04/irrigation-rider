@@ -21,7 +21,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.constructors.JobItem;
+import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.JobQueryListener;
 import com.forx.irrigation.rider.utils.BluetoothConnector;
@@ -33,8 +33,8 @@ import java.util.Set;
 import me.itangqi.waveloadingview.WaveLoadingView;
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
-import static com.forx.irrigation.rider.classes.Constants.JOB_STATUS_ACTIVE;
-import static com.forx.irrigation.rider.classes.Constants.JOB_STATUS_COMPLETED;
+import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_ACTIVE;
+import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_COMPLETED;
 import static com.forx.irrigation.rider.utils.Utils.formatTime;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;

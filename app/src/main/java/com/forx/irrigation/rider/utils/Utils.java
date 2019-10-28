@@ -30,7 +30,7 @@ import androidx.core.content.ContextCompat;
 
 import com.bumptech.glide.Glide;
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.constructors.JobItem;
+import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.google.android.gms.maps.CameraUpdate;
 import com.google.android.gms.maps.CameraUpdateFactory;

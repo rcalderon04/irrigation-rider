@@ -12,9 +12,9 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.constructors.JobItem;
-import com.forx.irrigation.rider.constructors.PriceModelItem;
-import com.forx.irrigation.rider.constructors.RiderItem;
+import com.forx.irrigation.rider.models.JobItem;
+import com.forx.irrigation.rider.models.PriceModelItem;
+import com.forx.irrigation.rider.models.RiderItem;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.JobQueryListener;
 import com.forx.irrigation.rider.interfaces.PriceModelQueryListener;
@@ -23,7 +23,7 @@ import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
-import static com.forx.irrigation.rider.classes.Constants.JOB_STATUS_PAID;
+import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_PAID;
 import static com.forx.irrigation.rider.utils.Utils.formatNumber;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;

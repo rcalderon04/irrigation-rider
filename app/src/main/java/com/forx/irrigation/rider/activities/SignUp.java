@@ -14,7 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.constructors.ManagerItem;
+import com.forx.irrigation.rider.models.ManagerItem;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 import com.google.android.gms.tasks.OnCompleteListener;

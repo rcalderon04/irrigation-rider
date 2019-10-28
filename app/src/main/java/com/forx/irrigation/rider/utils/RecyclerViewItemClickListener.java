@@ -1,4 +1,4 @@
-package com.forx.irrigation.rider.classes;
+package com.forx.irrigation.rider.utils;
 
 import android.content.Context;
 import android.view.GestureDetector;

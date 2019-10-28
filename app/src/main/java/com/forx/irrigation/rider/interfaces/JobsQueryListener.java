@@ -1,7 +1,7 @@
 package com.forx.irrigation.rider.interfaces;
 
 
-import com.forx.irrigation.rider.constructors.JobItem;
+import com.forx.irrigation.rider.models.JobItem;
 
 import java.util.ArrayList;
 

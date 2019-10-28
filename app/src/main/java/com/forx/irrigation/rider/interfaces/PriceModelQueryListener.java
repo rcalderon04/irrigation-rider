@@ -1,7 +1,7 @@
 package com.forx.irrigation.rider.interfaces;
 
 
-import com.forx.irrigation.rider.constructors.PriceModelItem;
+import com.forx.irrigation.rider.models.PriceModelItem;
 
 public interface PriceModelQueryListener {
 

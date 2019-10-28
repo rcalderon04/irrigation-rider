@@ -11,7 +11,7 @@
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
 
     <application
-        android:name="com.forx.irrigation.rider.classes.IrrigationRiderApplication"
+        android:name="com.forx.irrigation.rider.app.IrrigationRiderApplication"
         android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"

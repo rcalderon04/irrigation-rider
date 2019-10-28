@@ -12,8 +12,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.constructors.FarmerItem;
-import com.forx.irrigation.rider.constructors.JobItem;
+import com.forx.irrigation.rider.models.FarmerItem;
+import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.FarmerQueryListener;
 import com.forx.irrigation.rider.interfaces.JobQueryListener;

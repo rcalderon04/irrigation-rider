@@ -11,9 +11,9 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.airbnb.lottie.LottieAnimationView;
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.constructors.FarmerItem;
-import com.forx.irrigation.rider.constructors.JobItem;
-import com.forx.irrigation.rider.constructors.RiderItem;
+import com.forx.irrigation.rider.models.FarmerItem;
+import com.forx.irrigation.rider.models.JobItem;
+import com.forx.irrigation.rider.models.RiderItem;
 import com.forx.irrigation.rider.interfaces.FarmerQueryListener;
 import com.forx.irrigation.rider.interfaces.RiderQueryListener;
 import com.forx.irrigation.rider.utils.PreferenceUtils;

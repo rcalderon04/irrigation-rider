@@ -1,4 +1,4 @@
-package com.forx.irrigation.rider.constructors;
+package com.forx.irrigation.rider.models;
 
 import static com.forx.irrigation.rider.utils.Utils.generateTimestamp;
 

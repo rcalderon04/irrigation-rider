@@ -11,7 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.constructors.JobItem;
+import com.forx.irrigation.rider.models.JobItem;
 import com.github.curioustechizen.ago.RelativeTimeTextView;
 import com.mikhaellopez.circularimageview.CircularImageView;
 

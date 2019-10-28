@@ -10,7 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.constructors.RiderItem;
+import com.forx.irrigation.rider.models.RiderItem;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.RiderQueryListener;
 import com.forx.irrigation.rider.utils.PreferenceUtils;

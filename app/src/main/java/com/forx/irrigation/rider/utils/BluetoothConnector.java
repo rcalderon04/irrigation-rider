@@ -59,7 +59,7 @@ public class BluetoothConnector {
                     success = true;
                     break;
                 } catch (FallbackException e1) {
-                    Log.w("YAYA", "Could not initialize FallbackBluetoothSocket classes.", e);
+                    Log.w("YAYA", "Could not initialize FallbackBluetoothSocket app.", e);
                 } catch (InterruptedException e1) {
                     Log.w("YAYA", e1.getMessage(), e1);
                 } catch (IOException e1) {

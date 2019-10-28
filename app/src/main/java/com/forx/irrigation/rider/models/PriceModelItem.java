@@ -1,4 +1,4 @@
-package com.forx.irrigation.rider.constructors;
+package com.forx.irrigation.rider.models;
 
 @SuppressWarnings({"unused", "FieldCanBeLocal"})
 public class PriceModelItem {
