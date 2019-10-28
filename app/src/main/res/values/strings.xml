@@ -63,5 +63,6 @@
     <string name="text_unassigned">Unassigned</string>
     <string name="text_continue">Continue</string>
     <string name="text_bluetooth_error">Please try connecting the bluetooth device again.</string>
+    <string name="text_number_of_hoses">Number of hoses needed</string>
 
 </resources>

@@ -18,7 +18,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.activities.ScanFarmer;
 import com.forx.irrigation.rider.activities.ScanLogIn;
-import com.forx.irrigation.rider.activities.ViewJob;
+import com.forx.irrigation.rider.activities.ViewFarmer;
 import com.forx.irrigation.rider.adapters.JobsAdapter;
 import com.forx.irrigation.rider.classes.RecyclerViewItemClickListener;
 import com.forx.irrigation.rider.constructors.JobItem;
@@ -102,7 +102,7 @@ public class Jobs extends Fragment {
         recyclerView.addOnItemTouchListener(new RecyclerViewItemClickListener(getActivity(), new RecyclerViewItemClickListener.OnItemClickListener() {
             @Override
             public void onItemClick(View childView, int position) {
-                Intent i = new Intent(getActivity(), ViewJob.class);
+                Intent i = new Intent(getActivity(), ViewFarmer.class);
                 Bundle b = new Bundle();
                 b.putString("jobKey", jobs.get(position).getKey());
                 i.putExtras(b);
