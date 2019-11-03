@@ -11,17 +11,18 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.airbnb.lottie.LottieAnimationView;
 import com.forx.irrigation.rider.R;
+import com.forx.irrigation.rider.interfaces.FarmerQueryListener;
+import com.forx.irrigation.rider.interfaces.RiderQueryListener;
 import com.forx.irrigation.rider.models.FarmerItem;
 import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.models.RiderItem;
-import com.forx.irrigation.rider.interfaces.FarmerQueryListener;
-import com.forx.irrigation.rider.interfaces.RiderQueryListener;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 import com.google.zxing.Result;
 
 import me.dm7.barcodescanner.zxing.ZXingScannerView;
 
+import static com.forx.irrigation.rider.utils.Utils.isNetworkActive;
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
 
 public class ScanFarmer extends AppCompatActivity implements ZXingScannerView.ResultHandler {
@@ -44,6 +45,14 @@ public class ScanFarmer extends AppCompatActivity implements ZXingScannerView.Re
         setUpLayout();
         setUp();
         getRider();
+        checkForInternet();
+    }
+
+    private void checkForInternet() {
+        if (!isNetworkActive(getApplicationContext())) {
+            showMessage(getApplicationContext(), R.string.text_error_internet);
+            finish();
+        }
     }
 
     private void setUpLayout() {

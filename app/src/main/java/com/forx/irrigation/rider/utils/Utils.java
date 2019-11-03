@@ -30,8 +30,8 @@ import androidx.core.content.ContextCompat;
 
 import com.bumptech.glide.Glide;
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
+import com.forx.irrigation.rider.models.JobItem;
 import com.google.android.gms.maps.CameraUpdate;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
@@ -58,6 +58,8 @@ import java.util.Locale;
 import java.util.UUID;
 
 import io.codetail.animation.ViewAnimationUtils;
+
+import static android.content.Context.CONNECTIVITY_SERVICE;
 
 @SuppressWarnings("unused")
 public class Utils {
@@ -91,6 +93,11 @@ public class Utils {
         }
     }
 
+    public static boolean isNetworkActive(Context context) {
+        NetworkInfo activeNetworkInfo = ((ConnectivityManager) context.getSystemService(CONNECTIVITY_SERVICE)).getActiveNetworkInfo();
+        return activeNetworkInfo != null && activeNetworkInfo.isConnectedOrConnecting();
+    }
+
     public static String formatNumber(float number) {
         DecimalFormat df = new DecimalFormat("###,###,###");
         return df.format(number);
@@ -98,7 +105,7 @@ public class Utils {
 
     public static boolean networkIsAvailable(Context context) {
         ConnectivityManager connectivityManager
-                = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+                = (ConnectivityManager) context.getSystemService(CONNECTIVITY_SERVICE);
         NetworkInfo activeNetworkInfo = connectivityManager.getActiveNetworkInfo();
         return activeNetworkInfo != null && activeNetworkInfo.isConnected();
     }

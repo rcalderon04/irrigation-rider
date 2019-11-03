@@ -18,7 +18,6 @@ import com.forx.irrigation.rider.interfaces.JobQueryListener;
 import com.forx.irrigation.rider.models.FarmerItem;
 import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
-import com.github.curioustechizen.ago.RelativeTimeTextView;
 import com.mikhaellopez.circularimageview.CircularImageView;
 
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
@@ -26,7 +25,6 @@ import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
 import static com.forx.irrigation.rider.app.Constants.KEY_TIME;
 import static com.forx.irrigation.rider.utils.Utils.formatNumber;
-import static com.forx.irrigation.rider.utils.Utils.formatTime;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
 
@@ -37,7 +35,6 @@ public class ViewFarmer extends AppCompatActivity {
     private TextView tvToolbarText;
     private CircularImageView ivFarmerPicture;
     private TextView tvJobStatus, tvFarmerName, tvSoilType, tvLocation, tvPhoneNumber, tvNumberOfHoses;
-    private RelativeTimeTextView tvLastFarmerOrder;
     private CardView bStartIrrigation;
 
     //Strings
@@ -78,7 +75,6 @@ public class ViewFarmer extends AppCompatActivity {
         tvSoilType = findViewById(R.id.tvSoilType);
         tvLocation = findViewById(R.id.tvLocation);
         tvPhoneNumber = findViewById(R.id.tvPhoneNumber);
-        tvLastFarmerOrder = findViewById(R.id.tvLastFarmerOrder);
         tvNumberOfHoses = findViewById(R.id.tvNumberOfHoses);
         bStartIrrigation = findViewById(R.id.bStartIrrigation);
         bStartIrrigation.setOnClickListener(new View.OnClickListener() {
@@ -159,7 +155,6 @@ public class ViewFarmer extends AppCompatActivity {
         tvSoilType.setText(farmer.getSoilType());
         tvLocation.setText(farmer.getPlotAddress());
         tvPhoneNumber.setText(farmer.getPhoneNumber());
-        tvLastFarmerOrder.setReferenceTime(formatTime(farmer.getLastService()).getTime());
         tvNumberOfHoses.setText(formatNumber(farmer.getNumberOfHoses()));
         loadingDialog.dismiss();
     }

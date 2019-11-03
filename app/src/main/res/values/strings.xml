@@ -65,5 +65,6 @@
     <string name="text_bluetooth_error">Please try connecting the bluetooth device again.</string>
     <string name="text_number_of_hoses">Number of hoses needed</string>
     <string name="text_phone_number">Phone Number</string>
+    <string name="text_error_internet">Please connect to the Internet to proceed</string>
 
 </resources>
