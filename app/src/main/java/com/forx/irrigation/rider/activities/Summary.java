@@ -12,13 +12,13 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.models.JobItem;
-import com.forx.irrigation.rider.models.PriceModelItem;
-import com.forx.irrigation.rider.models.RiderItem;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.JobQueryListener;
 import com.forx.irrigation.rider.interfaces.PriceModelQueryListener;
 import com.forx.irrigation.rider.interfaces.RiderQueryListener;
+import com.forx.irrigation.rider.models.JobItem;
+import com.forx.irrigation.rider.models.PriceModelItem;
+import com.forx.irrigation.rider.models.RiderItem;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
@@ -28,6 +28,7 @@ import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
 import static com.forx.irrigation.rider.utils.Utils.formatNumber;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
+import static com.forx.irrigation.rider.utils.Utils.showMessage;
 
 @SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
 public class Summary extends AppCompatActivity {
@@ -79,9 +80,7 @@ public class Summary extends AppCompatActivity {
         bFinish.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                setOrderPaid();
-                setRiderOwed();
-                finish();
+                processJob();
             }
         });
     }
@@ -121,6 +120,22 @@ public class Summary extends AppCompatActivity {
                 loadingDialog.dismiss();
             }
         });
+    }
+
+    private void processJob() {
+        String negotiatedPriceString = etNegotiatedPrice.getText().toString().trim();
+        if (negotiatedPriceString.length() > 0) {
+            int negotiatedPrice = Integer.parseInt(negotiatedPriceString);
+            if (negotiatedPrice >= totalCost * 0.85) {
+                setOrderPaid();
+                setRiderOwed();
+                finish();
+            } else {
+                showMessage(getApplicationContext(), R.string.text_error_negociated_price);
+            }
+        } else {
+            showMessage(getApplicationContext(), R.string.text_error_negociated_price);
+        }
     }
 
     private void setOrderPaid() {

@@ -67,5 +67,6 @@
     <string name="text_phone_number">Phone Number</string>
     <string name="text_error_internet">Please connect to the Internet to proceed</string>
     <string name="text_time_place_holder">00:00:00</string>
+    <string name="text_error_negociated_price">Please enter Negociated Price</string>
 
 </resources>
