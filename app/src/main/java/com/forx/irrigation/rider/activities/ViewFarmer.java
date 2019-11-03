@@ -83,8 +83,6 @@ public class ViewFarmer extends AppCompatActivity {
                 Intent i = new Intent(getApplicationContext(), Irrigation.class);
                 Bundle b = new Bundle();
                 b.putString(KEY_JOB, jobKey);
-
-                //TODO: Get this time from the database
                 b.putInt(KEY_TIME, 2);
                 i.putExtras(b);
                 startActivity(i);

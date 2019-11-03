@@ -85,7 +85,6 @@ public class Irrigation extends AppCompatActivity {
         getBundle();
         setUp();
         getJob();
-        setData();
     }
 
     private void getBundle() {
@@ -135,13 +134,9 @@ public class Irrigation extends AppCompatActivity {
             @Override
             public void onJobQueryComplete(JobItem jobItem) {
                 job = jobItem;
+                loadingDialog.dismiss();
             }
         });
-    }
-
-    private void setData() {
-        tvIrrigationTime.setText(formatTime(irrigationTime * 60));
-        loadingDialog.dismiss();
     }
 
     private void showStopIrrigationDialog() {
@@ -228,7 +223,7 @@ public class Irrigation extends AppCompatActivity {
                 if (!isPaused) {
                     long totalTime = irrigationTime * 60 * 1000;
                     long timeElapsed = totalTime - millisUntilFinished;
-                    float percentageElapsed = ((float) millisUntilFinished / timeElapsed) * 80;
+                    float percentageElapsed = 100 - ((float) millisUntilFinished / totalTime) * 80;
                     mWaveLoadingView.setProgressValue((int) percentageElapsed);
                     tvIrrigationTime.setText(formatTime((int) (timeElapsed / 1000)));
                 }
@@ -271,6 +266,7 @@ public class Irrigation extends AppCompatActivity {
     private void updateJobStatus(int jobStatus) {
         job.setStatus(jobStatus);
         firebase.updateJob(jobKey, job);
+        Log.d("YAYA", "Update job");
     }
 
     private void viewIrrigationSummary() {

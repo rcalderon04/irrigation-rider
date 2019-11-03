@@ -66,5 +66,6 @@
     <string name="text_number_of_hoses">Number of hoses needed</string>
     <string name="text_phone_number">Phone Number</string>
     <string name="text_error_internet">Please connect to the Internet to proceed</string>
+    <string name="text_time_place_holder">00:00:00</string>
 
 </resources>
