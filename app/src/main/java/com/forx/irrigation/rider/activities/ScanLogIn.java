@@ -66,8 +66,8 @@ public class ScanLogIn extends AppCompatActivity implements ZXingScannerView.Res
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT);
         lp.gravity = Gravity.BOTTOM | Gravity.END;
-        lp.height = 600;
-        lp.width = 600;
+        lp.height = 512;
+        lp.width = 512;
 
         // Setting the parameters on the animation
         animation.setLayoutParams(lp);

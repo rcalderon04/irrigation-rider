@@ -16,8 +16,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.forx.irrigation.rider.R;
+import com.forx.irrigation.rider.activities.LandingPage;
 import com.forx.irrigation.rider.activities.ScanFarmer;
-import com.forx.irrigation.rider.activities.ScanLogIn;
 import com.forx.irrigation.rider.activities.ViewFarmer;
 import com.forx.irrigation.rider.adapters.JobsAdapter;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
@@ -77,7 +77,8 @@ public class Jobs extends Fragment {
             @Override
             public boolean onMenuItemClick(MenuItem menuItem) {
                 FirebaseAuth.getInstance().signOut();
-                Intent i = new Intent(getActivity(), ScanLogIn.class);
+                preferences.setRiderKey(null);
+                Intent i = new Intent(getActivity(), LandingPage.class);
                 startActivity(i);
                 getActivity().finish();
                 return false;
