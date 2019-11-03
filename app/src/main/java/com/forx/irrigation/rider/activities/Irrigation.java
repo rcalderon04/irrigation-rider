@@ -36,7 +36,6 @@ import me.itangqi.waveloadingview.WaveLoadingView;
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
 import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_ACTIVE;
-import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_COMPLETED;
 import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
 import static com.forx.irrigation.rider.app.Constants.KEY_TIME;
 import static com.forx.irrigation.rider.utils.Utils.formatTime;
@@ -273,7 +272,6 @@ public class Irrigation extends AppCompatActivity {
         bStartIrrigation.setVisibility(View.INVISIBLE);
         bStopIrrigation.setVisibility(View.INVISIBLE);
         irrigationTimer.cancel();
-        updateJobStatus(JOB_STATUS_COMPLETED);
         viewIrrigationSummary();
     }
 

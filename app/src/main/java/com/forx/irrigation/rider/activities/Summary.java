@@ -23,7 +23,7 @@ import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
-import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_PAID;
+import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_COMPLETED;
 import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
 import static com.forx.irrigation.rider.utils.Utils.formatNumber;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
@@ -139,7 +139,7 @@ public class Summary extends AppCompatActivity {
     }
 
     private void setOrderPaid() {
-        job.setStatus(JOB_STATUS_PAID);
+        job.setStatus(JOB_STATUS_COMPLETED);
         String negotiatedPriceString = etNegotiatedPrice.getText().toString().trim();
         if (negotiatedPriceString.length() > 0) {
             int negotiatedPrice = Integer.parseInt(negotiatedPriceString);
