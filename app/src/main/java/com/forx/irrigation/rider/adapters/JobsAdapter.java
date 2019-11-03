@@ -40,9 +40,8 @@ public class JobsAdapter extends RecyclerView.Adapter<JobsAdapter.ViewHolder> {
     public void onBindViewHolder(@NonNull final ViewHolder holder, final int position) {
         final JobItem job = jobs.get(position);
 
-        holder.tvRiderName.setText(job.getRiderName());
-        holder.tvFarmerName.setText(job.getFarmerName());
-        holder.tvSoilType.setText(job.getSoilType());
+        holder.tvFarmerName.setText(job.getRiderName());
+        holder.tvPhoneNumber.setText(job.getFarmerPhoneNumber());
         holder.tvLocation.setText(job.getLocation());
         holder.tvTime.setReferenceTime(formatTime(job.getTime()).getTime());
 
@@ -76,17 +75,16 @@ public class JobsAdapter extends RecyclerView.Adapter<JobsAdapter.ViewHolder> {
     @SuppressWarnings("FieldCanBeLocal")
     class ViewHolder extends RecyclerView.ViewHolder {
 
-        private CircularImageView ivRiderPicture;
-        private TextView tvRiderName, tvFarmerName, tvSoilType, tvLocation, tvStatus;
+        private CircularImageView ivFarmerPicture;
+        private TextView tvFarmerName, tvPhoneNumber, tvLocation, tvStatus;
         private RelativeTimeTextView tvTime;
 
         ViewHolder(View rootView) {
             super(rootView);
 
-            ivRiderPicture = itemView.findViewById(R.id.ivRiderPicture);
-            tvRiderName = itemView.findViewById(R.id.tvRiderName);
+            ivFarmerPicture = itemView.findViewById(R.id.ivFarmerPicture);
             tvFarmerName = itemView.findViewById(R.id.tvFarmerName);
-            tvSoilType = itemView.findViewById(R.id.tvSoilType);
+            tvPhoneNumber = itemView.findViewById(R.id.tvPhoneNumber);
             tvLocation = itemView.findViewById(R.id.tvLocation);
             tvStatus = itemView.findViewById(R.id.tvStatus);
             tvTime = itemView.findViewById(R.id.tvTime);

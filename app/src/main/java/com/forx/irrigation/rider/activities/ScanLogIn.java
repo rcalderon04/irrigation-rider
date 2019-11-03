@@ -12,8 +12,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.airbnb.lottie.LottieAnimationView;
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.models.RiderItem;
 import com.forx.irrigation.rider.interfaces.RiderQueryListener;
+import com.forx.irrigation.rider.models.RiderItem;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 import com.google.zxing.Result;
@@ -94,6 +94,8 @@ public class ScanLogIn extends AppCompatActivity implements ZXingScannerView.Res
                     finish();
                 } else {
                     showMessage(getApplicationContext(), R.string.text_barcode_error);
+                    startActivity(new Intent(getApplicationContext(), LandingPage.class));
+                    finish();
                 }
             }
         });

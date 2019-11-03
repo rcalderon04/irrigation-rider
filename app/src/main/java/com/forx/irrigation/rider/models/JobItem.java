@@ -10,6 +10,7 @@ public class JobItem {
     private String riderName;
     private String farmerKey;
     private String farmerName;
+    private String farmerPhoneNumber;
     private String soilType;
     private String location;
     private String irrigationStart;
@@ -30,6 +31,7 @@ public class JobItem {
         this.riderName = rider.getName();
         this.farmerKey = farmer.getKey();
         this.farmerName = farmer.getName();
+        this.farmerPhoneNumber = farmer.getPhoneNumber();
         this.soilType = farmer.getSoilType();
         this.location = farmer.getPlotAddress();
         this.status = 1;
@@ -74,6 +76,14 @@ public class JobItem {
 
     public void setFarmerName(String farmerName) {
         this.farmerName = farmerName;
+    }
+
+    public String getFarmerPhoneNumber() {
+        return farmerPhoneNumber;
+    }
+
+    public void setFarmerPhoneNumber(String farmerPhoneNumber) {
+        this.farmerPhoneNumber = farmerPhoneNumber;
     }
 
     public String getSoilType() {

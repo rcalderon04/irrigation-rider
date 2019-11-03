@@ -104,6 +104,7 @@ public class ScanFarmer extends AppCompatActivity implements ZXingScannerView.Re
                     createJob(farmer);
                 } else {
                     showMessage(getApplicationContext(), R.string.text_barcode_error_farmer);
+                    finish();
                 }
             }
         });

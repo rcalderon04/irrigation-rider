@@ -224,11 +224,13 @@ public class Irrigation extends AppCompatActivity {
         irrigationTimer = new CountDownTimer(time, 1000) {
             public void onTick(long millisUntilFinished) {
                 timeLeftWhenPaused = millisUntilFinished;
+
                 if (!isPaused) {
-                    long totalTime = Irrigation.this.irrigationTime * 60 * 1000;
-                    float percentageLeft = ((float) millisUntilFinished / totalTime) * 80;
-                    mWaveLoadingView.setProgressValue((int) percentageLeft);
-                    tvIrrigationTime.setText(formatTime((int) (millisUntilFinished / 1000)));
+                    long totalTime = irrigationTime * 60 * 1000;
+                    long timeElapsed = totalTime - millisUntilFinished;
+                    float percentageElapsed = ((float) millisUntilFinished / timeElapsed) * 80;
+                    mWaveLoadingView.setProgressValue((int) percentageElapsed);
+                    tvIrrigationTime.setText(formatTime((int) (timeElapsed / 1000)));
                 }
             }
 

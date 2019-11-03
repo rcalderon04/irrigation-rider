@@ -36,7 +36,7 @@ public class ViewFarmer extends AppCompatActivity {
     //Views
     private TextView tvToolbarText;
     private CircularImageView ivFarmerPicture;
-    private TextView tvJobStatus, tvFarmerName, tvSoilType, tvLocation, tvNumberOfHoses;
+    private TextView tvJobStatus, tvFarmerName, tvSoilType, tvLocation, tvPhoneNumber, tvNumberOfHoses;
     private RelativeTimeTextView tvLastFarmerOrder;
     private CardView bStartIrrigation;
 
@@ -77,6 +77,7 @@ public class ViewFarmer extends AppCompatActivity {
         tvFarmerName = findViewById(R.id.tvFarmerName);
         tvSoilType = findViewById(R.id.tvSoilType);
         tvLocation = findViewById(R.id.tvLocation);
+        tvPhoneNumber = findViewById(R.id.tvPhoneNumber);
         tvLastFarmerOrder = findViewById(R.id.tvLastFarmerOrder);
         tvNumberOfHoses = findViewById(R.id.tvNumberOfHoses);
         bStartIrrigation = findViewById(R.id.bStartIrrigation);
@@ -157,6 +158,7 @@ public class ViewFarmer extends AppCompatActivity {
         tvFarmerName.setText(farmer.getName());
         tvSoilType.setText(farmer.getSoilType());
         tvLocation.setText(farmer.getPlotAddress());
+        tvPhoneNumber.setText(farmer.getPhoneNumber());
         tvLastFarmerOrder.setReferenceTime(formatTime(farmer.getLastService()).getTime());
         tvNumberOfHoses.setText(formatNumber(farmer.getNumberOfHoses()));
         loadingDialog.dismiss();
