@@ -9,10 +9,10 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Bundle;
-import android.os.CountDownTimer;
 import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -29,6 +29,8 @@ import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 
 import java.io.IOException;
 import java.util.Set;
+import java.util.Timer;
+import java.util.TimerTask;
 
 import me.itangqi.waveloadingview.WaveLoadingView;
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
@@ -52,17 +54,20 @@ public class Irrigation extends AppCompatActivity {
     private WaveLoadingView mWaveLoadingView;
     private TextView tvIrrigationTime;
     private CardView bStartIrrigation, bStopIrrigation;
+    private ImageView ivStartIcon;
 
     //Strings
     private String jobKey;
 
     //Integers
-    private int irrigationTime;
+    private int recommendedIrrigationTime;
+    private int secondsElapsed = 0;
     private int REQUEST_ENABLE_BLUETOOTH = 1001;
 
     //Boolean
     private Boolean isIrrigating = false;
     private Boolean isPaused = false;
+    private Boolean startedTimer = false;
 
     //Bluetooth
     private BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
@@ -71,10 +76,10 @@ public class Irrigation extends AppCompatActivity {
 
     //Others
     private JobItem job;
-    private CountDownTimer irrigationTimer;
+    private Timer irrigationTimer = new Timer();
+    private TimerTask irrigationTimerTask;
     private LoadingDialog loadingDialog;
     private FirebaseUtils firebase;
-    private long timeLeftWhenPaused;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -91,7 +96,7 @@ public class Irrigation extends AppCompatActivity {
         Bundle b = getIntent().getExtras();
         if (b != null) {
             jobKey = b.getString(KEY_JOB);
-            irrigationTime = b.getInt(KEY_TIME);
+            recommendedIrrigationTime = b.getInt(KEY_TIME);
         }
     }
 
@@ -105,6 +110,7 @@ public class Irrigation extends AppCompatActivity {
         tvIrrigationTime = findViewById(R.id.tvIrrigationTime);
         bStartIrrigation = findViewById(R.id.bStartIrrigation);
         bStopIrrigation = findViewById(R.id.bStopIrrigation);
+        ivStartIcon = findViewById(R.id.ivStartIcon);
 
         bStartIrrigation.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -126,7 +132,6 @@ public class Irrigation extends AppCompatActivity {
 
 
         setUpBluetooth();
-        setUpTimer(irrigationTime * 60 * 1000);
     }
 
     private void getJob() {
@@ -215,22 +220,28 @@ public class Irrigation extends AppCompatActivity {
 
     }
 
-    private void setUpTimer(long time) {
-        irrigationTimer = new CountDownTimer(time, 1000) {
-            public void onTick(long millisUntilFinished) {
-                timeLeftWhenPaused = millisUntilFinished;
-
+    private TimerTask createTimerTask() {
+        return new TimerTask() {
+            @Override
+            public void run() {
                 if (!isPaused) {
-                    long totalTime = irrigationTime * 60 * 1000;
-                    long timeElapsed = totalTime - millisUntilFinished;
-                    float percentageElapsed = 100 - ((float) millisUntilFinished / totalTime) * 80;
-                    mWaveLoadingView.setProgressValue((int) percentageElapsed);
-                    tvIrrigationTime.setText(formatTime((int) (timeElapsed / 1000)));
-                }
-            }
+                    startedTimer = true;
+                    secondsElapsed += 1;
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            float percentageElapsed = ((float) secondsElapsed / (recommendedIrrigationTime * 60)) * 100;
+                            mWaveLoadingView.setProgressValue((int) percentageElapsed);
+                            tvIrrigationTime.setText(formatTime(secondsElapsed));
 
-            public void onFinish() {
-                showStopIrrigationDialog();
+                            if (secondsElapsed >= recommendedIrrigationTime * 60) {
+                                tvIrrigationTime.setTextColor(getResources().getColor(R.color.colorWhite));
+                            } else {
+                                tvIrrigationTime.setTextColor(getResources().getColor(R.color.colorPrimaryText));
+                            }
+                        }
+                    });
+                }
             }
         };
     }
@@ -239,19 +250,22 @@ public class Irrigation extends AppCompatActivity {
         if (!isPaused) {
             updateJobStatus(JOB_STATUS_ACTIVE);
             isIrrigating = true;
-            bStartIrrigation.setVisibility(View.GONE);
+            ivStartIcon.setImageResource(R.drawable.ic_pause);
             bStopIrrigation.setVisibility(View.VISIBLE);
-            irrigationTimer.start();
+
+            if (!startedTimer) {
+                irrigationTimer = new Timer();
+                irrigationTimer.scheduleAtFixedRate(createTimerTask(), 0, 1000);
+            }
         } else {
             isPaused = false;
-            setUpTimer(timeLeftWhenPaused);
             startIrrigation();
         }
     }
 
     private void pauseIrrigation() {
         isPaused = true;
-        irrigationTimer.cancel();
+        ivStartIcon.setImageResource(R.drawable.ic_start_irrigation);
     }
 
     private void stopIrrigation() {

@@ -67,6 +67,7 @@
                     android:padding="16dp">
 
                     <ImageView
+                        android:id="@+id/ivStartIcon"
                         android:layout_width="56dp"
                         android:layout_height="56dp"
                         android:layout_gravity="center"
