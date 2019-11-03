@@ -20,6 +20,7 @@ import com.google.zxing.Result;
 
 import me.dm7.barcodescanner.zxing.ZXingScannerView;
 
+import static com.forx.irrigation.rider.utils.Utils.isNetworkActive;
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
 
 public class ScanLogIn extends AppCompatActivity implements ZXingScannerView.ResultHandler {
@@ -40,6 +41,14 @@ public class ScanLogIn extends AppCompatActivity implements ZXingScannerView.Res
 
         setUpLayout();
         setUp();
+        checkForInternet();
+    }
+
+    private void checkForInternet() {
+        if (!isNetworkActive(getApplicationContext())) {
+            showMessage(getApplicationContext(), R.string.text_error_internet);
+            goToLandingPage();
+        }
     }
 
     private void setUpLayout() {
@@ -116,20 +125,29 @@ public class ScanLogIn extends AppCompatActivity implements ZXingScannerView.Res
 
     @Override
     public void handleResult(Result rawResult) {
-        if (!isSearching) {
-            getRider(rawResult.getText());
+        if (isNetworkActive(getApplicationContext())) {
+            if (!isSearching) {
+                getRider(rawResult.getText());
+            } else {
+                isSearching = true;
+                mScannerView.resumeCameraPreview(this);
+            }
         } else {
-            isSearching = true;
-            mScannerView.resumeCameraPreview(this);
+            showMessage(getApplicationContext(), R.string.text_error_internet);
+            finish();
         }
+    }
+
+    private void goToLandingPage() {
+        Intent i = new Intent(getApplicationContext(), LandingPage.class);
+        startActivity(i);
+        finish();
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            Intent i = new Intent(getApplicationContext(), LandingPage.class);
-            startActivity(i);
-            finish();
+            goToLandingPage();
         }
         return super.onOptionsItemSelected(item);
     }
@@ -137,8 +155,6 @@ public class ScanLogIn extends AppCompatActivity implements ZXingScannerView.Res
     @Override
     public void onBackPressed() {
         super.onBackPressed();
-        Intent i = new Intent(getApplicationContext(), LandingPage.class);
-        startActivity(i);
-        finish();
+        goToLandingPage();
     }
 }

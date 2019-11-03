@@ -140,11 +140,16 @@ public class ScanFarmer extends AppCompatActivity implements ZXingScannerView.Re
 
     @Override
     public void handleResult(Result rawResult) {
-        if (!isSearching) {
-            getFarmer(rawResult.getText());
+        if (isNetworkActive(getApplicationContext())) {
+            if (!isSearching) {
+                getFarmer(rawResult.getText());
+            } else {
+                isSearching = true;
+                mScannerView.resumeCameraPreview(this);
+            }
         } else {
-            isSearching = true;
-            mScannerView.resumeCameraPreview(this);
+            showMessage(getApplicationContext(), R.string.text_error_internet);
+            finish();
         }
     }
 
