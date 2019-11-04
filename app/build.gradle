@@ -80,6 +80,7 @@ dependencies {
     }
 
     //Networking
+    implementation 'com.clj.fastble:FastBleLib:2.3.4'
     implementation 'com.github.bumptech.glide:glide:4.10.0'
     implementation 'com.android.volley:volley:1.1.1'
 

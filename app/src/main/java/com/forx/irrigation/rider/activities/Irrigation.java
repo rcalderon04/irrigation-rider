@@ -1,13 +1,9 @@
 package com.forx.irrigation.rider.activities;
 
-import android.bluetooth.BluetoothAdapter;
-import android.bluetooth.BluetoothDevice;
-import android.bluetooth.BluetoothProfile;
-import android.content.BroadcastReceiver;
+import android.bluetooth.BluetoothGatt;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.MenuItem;
@@ -20,24 +16,32 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 
+import com.clj.fastble.BleManager;
+import com.clj.fastble.callback.BleGattCallback;
+import com.clj.fastble.callback.BleScanCallback;
+import com.clj.fastble.callback.BleWriteCallback;
+import com.clj.fastble.data.BleDevice;
+import com.clj.fastble.exception.BleException;
+import com.clj.fastble.scan.BleScanRuleConfig;
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.JobQueryListener;
 import com.forx.irrigation.rider.models.JobItem;
-import com.forx.irrigation.rider.utils.BluetoothConnector;
+import com.forx.irrigation.rider.models.MotoOpPoint;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 
-import java.io.IOException;
-import java.util.Set;
+import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
 
 import me.itangqi.waveloadingview.WaveLoadingView;
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
+import static com.clj.fastble.utils.HexUtil.hexStringToBytes;
 import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_ACTIVE;
 import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
 import static com.forx.irrigation.rider.app.Constants.KEY_TIME;
+import static com.forx.irrigation.rider.utils.ComputeMotoOpPoint.computeMotoOpPoint;
 import static com.forx.irrigation.rider.utils.Utils.formatTime;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
@@ -61,17 +65,11 @@ public class Irrigation extends AppCompatActivity {
     //Integers
     private int recommendedIrrigationTime;
     private int secondsElapsed = 0;
-    private int REQUEST_ENABLE_BLUETOOTH = 1001;
 
     //Boolean
     private Boolean isIrrigating = false;
     private Boolean isPaused = false;
     private Boolean startedTimer = false;
-
-    //Bluetooth
-    private BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
-    private BluetoothProfile.ServiceListener profileListener;
-    private BroadcastReceiver receiver;
 
     //Others
     private JobItem job;
@@ -89,6 +87,13 @@ public class Irrigation extends AppCompatActivity {
         getBundle();
         setUp();
         getJob();
+        testComputeMotoOpPoint();
+    }
+
+    private void testComputeMotoOpPoint() {
+        MotoOpPoint motoOpPoint = computeMotoOpPoint(1000, 10, 2);
+
+        Log.d("YAYA", "Moto: " + motoOpPoint.getA() + ", " + motoOpPoint.getB());
     }
 
     private void getBundle() {
@@ -165,58 +170,125 @@ public class Irrigation extends AppCompatActivity {
     }
 
     private void setUpBluetooth() {
-        if (bluetoothAdapter != null) {
-            if (!bluetoothAdapter.isEnabled()) {
-                Intent enableBtIntent = new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE);
-                startActivityForResult(enableBtIntent, REQUEST_ENABLE_BLUETOOTH);
-            }
+        BleManager bleManager = BleManager.getInstance();
+        bleManager.init(getApplication());
+
+        if (bleManager.isSupportBle()) {
+            bleManager.enableBluetooth();
+            bleManager.enableLog(true)
+                    .setReConnectCount(1, 5000)
+                    .setSplitWriteNum(20)
+                    .setConnectOverTime(10000)
+                    .setOperateTimeout(5000);
+
+//            setUpScanRuleConfig(bleManager);
+//            scanBluetoothDevices(bleManager);
+            connectToBluetoothDeviceWithMac(bleManager, "");
+        } else {
+            showMessage(getApplicationContext(), R.string.text_ble_error);
         }
 
-        listenForBluetoothDevice();
-        getBluetoothIrrigationDevice();
     }
 
-    private void listenForBluetoothDevice() {
-        receiver = new BroadcastReceiver() {
-            public void onReceive(Context context, Intent intent) {
-                String action = intent.getAction();
-                if (BluetoothDevice.ACTION_FOUND.equals(action)) {
-                    BluetoothDevice device = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
-                    String deviceName = device.getName();
-                    String deviceHardwareAddress = device.getAddress();
-                    Log.d(TAG, "Device Connected: " + device.getName());
+    private void setUpScanRuleConfig(BleManager bleManager) {
+        BleScanRuleConfig scanRuleConfig = new BleScanRuleConfig.Builder()
+                .setDeviceName(true, "H2GO")
+                .setDeviceMac("EF:5C:AA:19:86:A6")
+                .setAutoConnect(true)
+                .setScanTimeOut(10000)
+                .build();
+        bleManager.initScanRule(scanRuleConfig);
+    }
+
+    private void scanBluetoothDevices(final BleManager bleManager) {
+        bleManager.scan(new BleScanCallback() {
+            @Override
+            public void onScanStarted(boolean success) {
+
+            }
+
+            @Override
+            public void onScanning(BleDevice bleDevice) {
+
+            }
+
+            @Override
+            public void onScanFinished(List<BleDevice> scanResultList) {
+                if (scanResultList.size() > 0) {
+                    bleManager.cancelScan();
+                    connectToBluetoothDevice(bleManager, scanResultList.get(0));
                 }
             }
-        };
-
-        IntentFilter filter = new IntentFilter(BluetoothDevice.ACTION_FOUND);
-        registerReceiver(receiver, filter);
+        });
     }
 
-    private void getBluetoothIrrigationDevice() {
-        Set<BluetoothDevice> pairedDevices = bluetoothAdapter.getBondedDevices();
-        if (pairedDevices.size() > 0) {
-            for (BluetoothDevice device : pairedDevices) {
-                String deviceName = device.getName();
-                String deviceHardwareAddress = device.getAddress(); // MAC address
-
-                if (deviceName.contains("H2GO")) {
-                    processIrrigationDevice(device);
-                }
+    private void connectToBluetoothDevice(final BleManager bleManager, BleDevice bleDevice) {
+        bleManager.connect(bleDevice, new BleGattCallback() {
+            @Override
+            public void onStartConnect() {
+                Log.d("YAYA", "Connection started");
             }
-        }
+
+            @Override
+            public void onConnectFail(BleDevice bleDevice, BleException exception) {
+                Log.d("YAYA", "Connection fail: " + exception.toString());
+            }
+
+            @Override
+            public void onConnectSuccess(BleDevice bleDevice, BluetoothGatt gatt, int status) {
+                Log.d("YAYA", "Connection success");
+//                writeToDevice(bleManager, bleDevice);
+            }
+
+            @Override
+            public void onDisConnected(boolean isActiveDisConnected, BleDevice bleDevice, BluetoothGatt gatt, int status) {
+                Log.d("YAYA", "Connection disconnected");
+            }
+        });
     }
 
-    private void processIrrigationDevice(BluetoothDevice device) {
-        Log.d(TAG, "Device: " + device.getName());
-        BluetoothConnector bluetoothConnector = new BluetoothConnector(device, false, bluetoothAdapter, null);
-        try {
-            bluetoothConnector.connect();
-        } catch (IOException e) {
-            Log.d(TAG, "Device: " + e.getMessage());
-            e.printStackTrace();
-        }
+    private void connectToBluetoothDeviceWithMac(final BleManager bleManager, String macAddress) {
+        bleManager.connect("EF:5C:AA:19:86:A6", new BleGattCallback() {
+            @Override
+            public void onStartConnect() {
+                Log.d("YAYA", "Connection started");
+            }
 
+            @Override
+            public void onConnectFail(BleDevice bleDevice, BleException exception) {
+                Log.d("YAYA", "Connection fail: " + exception.toString());
+            }
+
+            @Override
+            public void onConnectSuccess(BleDevice bleDevice, BluetoothGatt gatt, int status) {
+                Log.d("YAYA", "Connection success");
+                writeToDevice(bleManager, bleDevice);
+            }
+
+            @Override
+            public void onDisConnected(boolean isActiveDisConnected, BleDevice bleDevice, BluetoothGatt gatt, int status) {
+                Log.d("YAYA", "Connection disconnected");
+            }
+        });
+    }
+
+    private void writeToDevice(BleManager bleManager, BleDevice bleDevice) {
+        bleManager.write(
+                bleDevice,
+                "6E400001-B5A3-F393-E0A9-A50E24DCCA9E",
+                "00001101-0000-1000-8000-00805F9B34FB",
+                hexStringToBytes("0x68"),
+                new BleWriteCallback() {
+                    @Override
+                    public void onWriteSuccess(int current, int total, byte[] justWrite) {
+                        Log.d("YAYA", "Write success");
+                    }
+
+                    @Override
+                    public void onWriteFailure(BleException exception) {
+                        Log.d("YAYA", "Write fail: " + exception.toString());
+                    }
+                });
     }
 
     private TimerTask createTimerTask() {
@@ -278,7 +350,6 @@ public class Irrigation extends AppCompatActivity {
     private void updateJobStatus(int jobStatus) {
         job.setStatus(jobStatus);
         firebase.updateJob(jobKey, job);
-        Log.d("YAYA", "Update job");
     }
 
     private void viewIrrigationSummary() {
@@ -293,13 +364,13 @@ public class Irrigation extends AppCompatActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQUEST_ENABLE_BLUETOOTH) {
-            if (resultCode == RESULT_OK) {
-                getBluetoothIrrigationDevice();
-            } else {
-                showMessage(this, R.string.text_bluetooth_error);
-            }
+//        if (requestCode == REQUEST_ENABLE_BLUETOOTH) {
+        if (resultCode == RESULT_OK) {
+//                getBluetoothIrrigationDevice();
+        } else {
+            showMessage(this, R.string.text_bluetooth_error);
         }
+//        }
     }
 
     @Override
@@ -310,11 +381,6 @@ public class Irrigation extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        unregisterReceiver(receiver);
-    }
 
     @Override
     protected void attachBaseContext(Context newBase) {
