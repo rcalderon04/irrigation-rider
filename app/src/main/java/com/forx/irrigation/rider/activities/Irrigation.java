@@ -91,7 +91,7 @@ public class Irrigation extends AppCompatActivity {
     }
 
     private void testComputeMotoOpPoint() {
-        MotoOpPoint motoOpPoint = computeMotoOpPoint(1000, 10, 2);
+        MotoOpPoint motoOpPoint = computeMotoOpPoint(1500, 1, 2);
 
         Log.d("YAYA", "Moto: " + motoOpPoint.getA() + ", " + motoOpPoint.getB());
     }

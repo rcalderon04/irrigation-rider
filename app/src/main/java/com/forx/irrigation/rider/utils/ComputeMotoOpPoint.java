@@ -2,13 +2,31 @@ package com.forx.irrigation.rider.utils;
 
 import com.forx.irrigation.rider.models.MotoOpPoint;
 
+import java.util.ArrayList;
+
 public class ComputeMotoOpPoint {
 
-    public void computeServiceTime(int RPM, int dt, int minRPM) {
-        minRPM = 1200;
+    public int computeServiceTime(ArrayList<Integer> RPM, int dt) {
+        int minRPM = 1200;
+        ArrayList<Boolean> seg = new ArrayList<>();
 
-        boolean seg = RPM >= minRPM;
-//        return(seg.sum() * dt);
+
+        for (Integer rpmValue : RPM) {
+            if (rpmValue >= minRPM) {
+                seg.add(true);
+            } else {
+                seg.add(false);
+            }
+        }
+
+
+        int segSum = 0;
+        for (Boolean segValue : seg) {
+            segSum++;
+        }
+
+//        boolean seg = RPM >= minRPM;
+        return(segSum * dt);
     }
 
     public static MotoOpPoint computeMotoOpPoint(int RPM, int n_layflat, int z) {
@@ -22,7 +40,7 @@ public class ComputeMotoOpPoint {
 //    #            Water Flow Rate [L/min]
 //    #
 //    #%% input checking
-        if (RPM > 1100) {
+        if (RPM < 1100) {
             return new MotoOpPoint(0, 0);
         }
 
