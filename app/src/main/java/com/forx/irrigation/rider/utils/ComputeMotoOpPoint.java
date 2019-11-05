@@ -1,18 +1,19 @@
 package com.forx.irrigation.rider.utils;
 
+import com.forx.irrigation.rider.models.DataPoint;
 import com.forx.irrigation.rider.models.MotoOpPoint;
 
 import java.util.ArrayList;
 
 public class ComputeMotoOpPoint {
 
-    public int computeServiceTime(ArrayList<Integer> RPM, int dt) {
+    public static int computeServiceTime(ArrayList<DataPoint> dataPoints, int dt) {
         int minRPM = 1200;
         ArrayList<Boolean> seg = new ArrayList<>();
 
 
-        for (Integer rpmValue : RPM) {
-            if (rpmValue >= minRPM) {
+        for (DataPoint dataPoint : dataPoints) {
+            if (dataPoint.getRpm() >= minRPM) {
                 seg.add(true);
             } else {
                 seg.add(false);

@@ -27,7 +27,6 @@ import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.JobQueryListener;
 import com.forx.irrigation.rider.models.JobItem;
-import com.forx.irrigation.rider.models.MotoOpPoint;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 
 import java.util.List;
@@ -41,7 +40,6 @@ import static com.clj.fastble.utils.HexUtil.hexStringToBytes;
 import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_ACTIVE;
 import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
 import static com.forx.irrigation.rider.app.Constants.KEY_TIME;
-import static com.forx.irrigation.rider.utils.ComputeMotoOpPoint.computeMotoOpPoint;
 import static com.forx.irrigation.rider.utils.Utils.formatTime;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
@@ -87,13 +85,6 @@ public class Irrigation extends AppCompatActivity {
         getBundle();
         setUp();
         getJob();
-        testComputeMotoOpPoint();
-    }
-
-    private void testComputeMotoOpPoint() {
-        MotoOpPoint motoOpPoint = computeMotoOpPoint(1500, 1, 2);
-
-        Log.d("YAYA", "Moto: " + motoOpPoint.getA() + ", " + motoOpPoint.getB());
     }
 
     private void getBundle() {
@@ -181,8 +172,6 @@ public class Irrigation extends AppCompatActivity {
                     .setConnectOverTime(10000)
                     .setOperateTimeout(5000);
 
-//            setUpScanRuleConfig(bleManager);
-//            scanBluetoothDevices(bleManager);
             connectToBluetoothDeviceWithMac(bleManager, "");
         } else {
             showMessage(getApplicationContext(), R.string.text_ble_error);
@@ -201,6 +190,7 @@ public class Irrigation extends AppCompatActivity {
     }
 
     private void scanBluetoothDevices(final BleManager bleManager) {
+        setUpScanRuleConfig(bleManager);
         bleManager.scan(new BleScanCallback() {
             @Override
             public void onScanStarted(boolean success) {
@@ -232,12 +222,13 @@ public class Irrigation extends AppCompatActivity {
             @Override
             public void onConnectFail(BleDevice bleDevice, BleException exception) {
                 Log.d("YAYA", "Connection fail: " + exception.toString());
+                scanBluetoothDevices(bleManager);
             }
 
             @Override
             public void onConnectSuccess(BleDevice bleDevice, BluetoothGatt gatt, int status) {
                 Log.d("YAYA", "Connection success");
-//                writeToDevice(bleManager, bleDevice);
+                writeToDevice(bleManager, bleDevice);
             }
 
             @Override
@@ -257,6 +248,7 @@ public class Irrigation extends AppCompatActivity {
             @Override
             public void onConnectFail(BleDevice bleDevice, BleException exception) {
                 Log.d("YAYA", "Connection fail: " + exception.toString());
+                scanBluetoothDevices(bleManager);
             }
 
             @Override
@@ -359,18 +351,6 @@ public class Irrigation extends AppCompatActivity {
         i.putExtras(b);
         startActivity(i);
         finish();
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-//        if (requestCode == REQUEST_ENABLE_BLUETOOTH) {
-        if (resultCode == RESULT_OK) {
-//                getBluetoothIrrigationDevice();
-        } else {
-            showMessage(this, R.string.text_bluetooth_error);
-        }
-//        }
     }
 
     @Override
