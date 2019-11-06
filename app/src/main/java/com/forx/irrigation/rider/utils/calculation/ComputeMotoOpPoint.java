@@ -1,4 +1,4 @@
-package com.forx.irrigation.rider.utils;
+package com.forx.irrigation.rider.utils.calculation;
 
 import com.forx.irrigation.rider.models.DataPoint;
 import com.forx.irrigation.rider.models.MotoOpPoint;
