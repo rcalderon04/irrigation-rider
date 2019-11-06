@@ -40,7 +40,7 @@ public class JobsAdapter extends RecyclerView.Adapter<JobsAdapter.ViewHolder> {
     public void onBindViewHolder(@NonNull final ViewHolder holder, final int position) {
         final JobItem job = jobs.get(position);
 
-        holder.tvFarmerName.setText(job.getRiderName());
+        holder.tvFarmerName.setText(job.getFarmerName());
         holder.tvPhoneNumber.setText(job.getFarmerPhoneNumber());
         holder.tvLocation.setText(job.getLocation());
         holder.tvTime.setReferenceTime(formatTime(job.getTime()).getTime());
