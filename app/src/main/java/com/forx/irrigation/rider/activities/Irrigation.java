@@ -38,9 +38,12 @@ import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
 import static com.clj.fastble.utils.HexUtil.hexStringToBytes;
 import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_ACTIVE;
+import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_COMPLETED;
+import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_PAID;
 import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
 import static com.forx.irrigation.rider.app.Constants.KEY_TIME;
 import static com.forx.irrigation.rider.utils.Utils.formatTime;
+import static com.forx.irrigation.rider.utils.Utils.generateTimestamp;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
@@ -335,11 +338,16 @@ public class Irrigation extends AppCompatActivity {
         bStartIrrigation.setVisibility(View.INVISIBLE);
         bStopIrrigation.setVisibility(View.INVISIBLE);
         irrigationTimer.cancel();
+        job.setIrrigationStop(generateTimestamp());
         viewIrrigationSummary();
     }
 
     private void updateJobStatus(int jobStatus) {
         job.setStatus(jobStatus);
+        if (job.getStatus() != JOB_STATUS_ACTIVE && job.getStatus() != JOB_STATUS_COMPLETED && job.getStatus() != JOB_STATUS_PAID) {
+            job.setIrrigationStart(generateTimestamp());
+        }
+
         firebase.updateJob(jobKey, job);
     }
 

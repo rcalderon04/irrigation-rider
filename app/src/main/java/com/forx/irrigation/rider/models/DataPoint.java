@@ -4,19 +4,19 @@ package com.forx.irrigation.rider.models;
 public class DataPoint {
 
 
-    private int timestamp;
+    private long timestamp;
     private int rpm;
 
-    public DataPoint(int timestamp, int rpm) {
+    public DataPoint(long timestamp, int rpm) {
         this.timestamp = timestamp;
         this.rpm = rpm;
     }
 
-    public int getTimestamp() {
+    public long getTimestamp() {
         return timestamp;
     }
 
-    public void setTimestamp(int timestamp) {
+    public void setTimestamp(long timestamp) {
         this.timestamp = timestamp;
     }
 

@@ -1,12 +1,16 @@
 package com.forx.irrigation.rider.utils.calculation;
 
 import com.forx.irrigation.rider.models.DataPoint;
+import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.models.MotoOpPoint;
 import com.forx.irrigation.rider.models.TimeSeries;
+
+import org.joda.time.DateTime;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 
+import static com.forx.irrigation.rider.utils.Utils.formatIrrigationTime;
 import static com.forx.irrigation.rider.utils.calculation.ComputeMotoOpPoint.computeMotoOpPoint;
 import static com.forx.irrigation.rider.utils.calculation.ComputeMotoOpPoint.computeServiceTime;
 
@@ -22,7 +26,10 @@ public class ComputeUtils {
     private int irrigationDurationInSeconds = 120;
     private static int dt = 64;
 
-    public static int calculateIrrigationCost() {
+    public static int calculateIrrigationCost(JobItem job) {
+        DateTime timeStart = new DateTime(job.getIrrigationStart());
+        DateTime timeStop = new DateTime(job.getIrrigationStop());
+
 //        Get timeseries data from motorcycle pump hardware
 //        RPM measurements will be evenly spaced in time (dt)
 //                Only use hardware data between start and stop timestamps generated from RIDER APP.
@@ -52,7 +59,10 @@ public class ComputeUtils {
 //        Input RPM timeseries into computeMotoOpPoint to get operating point timeseries of fuel consumption rate and water flow rate
         ArrayList<MotoOpPoint> motoOpPoints = new ArrayList<>();
         for (DataPoint dataPoint : finalPumpDataPoints) {
-            motoOpPoints.add(computeMotoOpPoint(dataPoint.getRpm(), 1, 2));
+            DateTime timestamp = formatIrrigationTime(dataPoint.getTimestamp());
+            if (timestamp.isAfter(timeStart) && timestamp.isBefore(timeStop)) {
+                motoOpPoints.add(computeMotoOpPoint(dataPoint.getRpm(), 1, 2));
+            }
         }
 
 //        Integrate fuel consumption rate based on (dt) to get fuelConsumed

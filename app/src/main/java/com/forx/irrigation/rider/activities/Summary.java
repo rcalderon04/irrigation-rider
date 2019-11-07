@@ -104,7 +104,6 @@ public class Summary extends AppCompatActivity {
                 job = jobItem;
                 getRider();
                 setIrrigationCost();
-
             }
         });
     }
@@ -121,7 +120,7 @@ public class Summary extends AppCompatActivity {
 
     private void setIrrigationCost() {
         //calculateIrrigationCost() will take the Bluetooth data as an input
-        tvTotalCost.setText(formatNumber(calculateIrrigationCost()));
+        tvTotalCost.setText(formatNumber(calculateIrrigationCost(job)));
     }
 
     private void processJob() {

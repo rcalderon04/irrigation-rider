@@ -404,4 +404,8 @@ public class Utils {
         time = time.plusSeconds(numberOfSeconds);
         return DateTimeFormat.forPattern("HH:mm:ss").print(time);
     }
+
+    public static DateTime formatIrrigationTime(long timestamp) {
+        return new DateTime(timestamp);
+    }
 }
