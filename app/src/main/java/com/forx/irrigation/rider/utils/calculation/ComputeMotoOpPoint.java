@@ -7,7 +7,7 @@ import java.util.ArrayList;
 
 public class ComputeMotoOpPoint {
 
-    public static int computeServiceTime(ArrayList<DataPoint> dataPoints, int dt) {
+    static int computeServiceTime(ArrayList<DataPoint> dataPoints, int dt) {
         int minRPM = 1200;
         ArrayList<Boolean> seg = new ArrayList<>();
 
@@ -23,11 +23,13 @@ public class ComputeMotoOpPoint {
 
         int segSum = 0;
         for (Boolean segValue : seg) {
-            segSum++;
+            if (segValue) {
+                segSum++;
+            }
         }
 
 //        boolean seg = RPM >= minRPM;
-        return(segSum * dt);
+        return (segSum * dt);
     }
 
     public static MotoOpPoint computeMotoOpPoint(int RPM, int n_layflat, int z) {
@@ -74,11 +76,7 @@ public class ComputeMotoOpPoint {
         double b_Sys_2 = 0.0165;
 //
 //   #%% Equation
-//
-//    # compute water flow rate
-        double Q = (-((b_Sys_1 * n_layflat * 30 + b_Sys_2) - (b_TH_1 * RPM + b_TH_2)) /
-                +Math.sqrt((b_Sys_1 * n_layflat * 30 + b_Sys_2) - Math.pow((b_TH_1 * RPM + b_TH_2), 2) /
-                        -4 * ((a_Sys_1 * n_layflat * 30 + a_Sys_2) - (a_TH_1)) * ((z * 1.4171) - (Math.pow((c_TH_1 * RPM), 2) + c_TH_2 * RPM + c_TH_3)))) / (2 * ((a_Sys_1 * n_layflat * 30 + a_Sys_2) - (a_TH_1)));
+        double Q = (-((b_Sys_1 * n_layflat * 30 + b_Sys_2) - (b_TH_1 * RPM + b_TH_2)) + Math.sqrt((b_Sys_1 * n_layflat * 30 + b_Sys_2) - Math.pow((b_TH_1 * RPM + b_TH_2), 2) - 4 * ((a_Sys_1 * n_layflat * 30 + a_Sys_2) - (a_TH_1)) * ((z * 1.4171) - (c_TH_1 * Math.pow(RPM, 2) + c_TH_2 * RPM + c_TH_3)))) / (2 * ((a_Sys_1 * n_layflat * 30 + a_Sys_2) - (a_TH_1)));
 
 // # compute motorcycle fuel rate
         double FC = (b_fc_1 * RPM + b_fc_2) * Q + (Math.pow((c_fc_1 * RPM), 2) + c_fc_2 * RPM + c_fc_3);
