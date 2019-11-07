@@ -125,7 +125,7 @@ public class Irrigation extends AppCompatActivity {
             }
         });
 
-//        setUpBluetooth();
+        setUpBluetooth();
     }
 
     private void getJob() {

@@ -3,27 +3,27 @@ package com.forx.irrigation.rider.models;
 @SuppressWarnings("unused")
 public class MotoOpPoint {
 
-    private double a;
-    private double b;
+    private double fuelConsumptionRate;
+    private double waterFlowRate;
 
-    public MotoOpPoint(double a, double b) {
-        this.a = a;
-        this.b = b;
+    public MotoOpPoint(double fuelConsumptionRate, double waterFlowRate) {
+        this.fuelConsumptionRate = fuelConsumptionRate;
+        this.waterFlowRate = waterFlowRate;
     }
 
-    public double getA() {
-        return a;
+    public double getFuelConsumptionRate() {
+        return fuelConsumptionRate;
     }
 
-    public void setA(double a) {
-        this.a = a;
+    public void setFuelConsumptionRate(double fuelConsumptionRate) {
+        this.fuelConsumptionRate = fuelConsumptionRate;
     }
 
-    public double getB() {
-        return b;
+    public double getWaterFlowRate() {
+        return waterFlowRate;
     }
 
-    public void setB(double b) {
-        this.b = b;
+    public void setWaterFlowRate(double waterFlowRate) {
+        this.waterFlowRate = waterFlowRate;
     }
 }

@@ -56,16 +56,16 @@ public class ComputeUtils {
         }
 
 //        Integrate fuel consumption rate based on (dt) to get fuelConsumed
-        int fuelConsumed = 1000;
+        int fuelConsumed = calculateFuelConsumed(motoOpPoints);
 
 //        Integrate water flow rate based on (dt) to get waterDelivered
-        int waterConsumed = 1000;
+        int waterDelivered = calculateWaterConsumed(motoOpPoints);
 
 //        Input RPM timeseries and (dt) into computeServiceTime to get actualServiceTime
-        int actualServiceTime = computeServiceTime(finalPumpDataPoints, dt);
+        int actualServiceTimeSeconds = computeServiceTime(finalPumpDataPoints, dt);
 
 //        Convert actualServiceTime to hours for calculation
-        int serviceHours = actualServiceTime / 60 / 60;
+        int actualServiceTime = actualServiceTimeSeconds / 3600;
 
 //        Compute pricing subcomponents using database priceModel
 //        job🡪costFuel = job 🡪fuelConsumed * priceModel🡪fuelRate
@@ -86,6 +86,24 @@ public class ComputeUtils {
 
 //        round job 🡪irrigationPrice using priceModel🡪roundToNearest (default 500 UGX)
         return (int) Math.round(irrigationPrice / 100.0) * 100;
+    }
+
+    private static int calculateFuelConsumed(ArrayList<MotoOpPoint> motoOpPoints) {
+        int fuelConsumed = 0;
+        for (MotoOpPoint motoOpPoint : motoOpPoints) {
+            fuelConsumed += motoOpPoint.getFuelConsumptionRate() * dt;
+        }
+
+        return fuelConsumed;
+    }
+
+    private static int calculateWaterConsumed(ArrayList<MotoOpPoint> motoOpPoints) {
+        int waterConsumed = 0;
+        for (MotoOpPoint motoOpPoint : motoOpPoints) {
+            waterConsumed += motoOpPoint.getWaterFlowRate() * dt;
+        }
+
+        return waterConsumed;
     }
 
     // Process data by splitting it into it's various packets

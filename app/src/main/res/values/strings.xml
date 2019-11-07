@@ -6,13 +6,13 @@
     <string name="font">fonts/rubik.ttf</string>
 
     //Translatable
-    <string name="text_error_email">Please enter a valid email address</string>
+    <string name="text_error_email">Please enter fuelConsumptionRate valid email address</string>
     <string name="text_error_length">Please enter more than 3 characters</string>
-    <string name="text_error_password">Please enter a password with more than 6 characters</string>
-    <string name="text_error_phone_number">Please enter a valid phone number</string>
+    <string name="text_error_password">Please enter fuelConsumptionRate password with more than 6 characters</string>
+    <string name="text_error_phone_number">Please enter fuelConsumptionRate valid phone number</string>
     <string name="text_forgot_password">Forgot password?</string>
     <string name="text_generic_form_error">Something went wrong. Please check your details and try again.</string>
-    <string name="text_hint_create_password">Create a password</string>
+    <string name="text_hint_create_password">Create fuelConsumptionRate password</string>
     <string name="text_hint_email_address">Your email address</string>
     <string name="text_hint_name">Your name</string>
     <string name="text_hint_password">Your password</string>
