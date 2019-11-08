@@ -13,13 +13,13 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.forx.irrigation.rider.R;
+import com.forx.irrigation.rider.utils.PermissionUtils;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
 import static com.forx.irrigation.rider.utils.PermissionUtils.REQUEST_CODE_PERMISSIONS;
-import static com.forx.irrigation.rider.utils.PermissionUtils.cameraPermissionGranted;
-import static com.forx.irrigation.rider.utils.PermissionUtils.requestCameraPermission;
+import static com.forx.irrigation.rider.utils.PermissionUtils.permissionsGranted;
 
 @SuppressWarnings("FieldCanBeLocal")
 public class LandingPage extends AppCompatActivity implements View.OnClickListener {
@@ -59,8 +59,8 @@ public class LandingPage extends AppCompatActivity implements View.OnClickListen
     }
 
     private void requestForPermissions() {
-        if (!cameraPermissionGranted(this)) {
-            requestCameraPermission(this, REQUEST_CODE_PERMISSIONS);
+        if (!permissionsGranted(this)) {
+            PermissionUtils.requestPermissions(this, REQUEST_CODE_PERMISSIONS);
         }
     }
 
@@ -68,7 +68,7 @@ public class LandingPage extends AppCompatActivity implements View.OnClickListen
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQUEST_CODE_PERMISSIONS) {
-            if (cameraPermissionGranted(this)) {
+            if (permissionsGranted(this)) {
                 startActivity(new Intent(getApplicationContext(), ScanLogIn.class));
                 finish();
             }
@@ -78,7 +78,7 @@ public class LandingPage extends AppCompatActivity implements View.OnClickListen
     @Override
     public void onClick(View v) {
         if (v.getId() == R.id.bLogIn) {
-            if (cameraPermissionGranted(this)) {
+            if (permissionsGranted(this)) {
                 startActivity(new Intent(getApplicationContext(), ScanLogIn.class));
                 finish();
             } else {

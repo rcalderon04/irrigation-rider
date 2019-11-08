@@ -15,12 +15,12 @@ public class PermissionUtils {
     public static final int REQUEST_CODE_PERMISSIONS = 101;
 
     @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN)
-    public static boolean cameraPermissionGranted(Context context) {
-        return ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+    public static boolean permissionsGranted(Context context) {
+        return ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED && ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
     }
 
     @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN)
-    public static void requestCameraPermission(Activity activity, int requestCode) {
-        ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.CAMERA}, requestCode);
+    public static void requestPermissions(Activity activity, int requestCode) {
+        ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.CAMERA, Manifest.permission.ACCESS_FINE_LOCATION}, requestCode);
     }
 }
