@@ -9,6 +9,7 @@ public class PreferenceUtils {
 
     //Preferences
     private static final String KEY_RIDER_ID = "riderKey";
+    private static final String KEY_BLUETOOTH_MAC = "bluetoothMacAddress";
 
     public PreferenceUtils(Context context) {
         sharedPreferences = context.getSharedPreferences(context.getPackageName(), Context.MODE_PRIVATE);
@@ -21,5 +22,13 @@ public class PreferenceUtils {
 
     public void setRiderKey(String riderKey) {
         sharedPreferences.edit().putString(KEY_RIDER_ID, riderKey).apply();
+    }
+
+    public String getBluetoothMacAddress() {
+        return sharedPreferences.getString(KEY_RIDER_ID, null);
+    }
+
+    public void setBluetoothMacAddress(String macAddress) {
+        sharedPreferences.edit().putString(KEY_BLUETOOTH_MAC, macAddress).apply();
     }
 }

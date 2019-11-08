@@ -27,6 +27,7 @@ import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.JobQueryListener;
 import com.forx.irrigation.rider.models.JobItem;
+import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 
 import java.util.List;
@@ -78,6 +79,7 @@ public class Irrigation extends AppCompatActivity {
     private TimerTask irrigationTimerTask;
     private LoadingDialog loadingDialog;
     private FirebaseUtils firebase;
+    private PreferenceUtils preferences;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -100,6 +102,7 @@ public class Irrigation extends AppCompatActivity {
 
     private void setUp() {
         firebase = new FirebaseUtils();
+        preferences = new PreferenceUtils(this);
         loadingDialog = showLoading(this);
 
         mWaveLoadingView = findViewById(R.id.waveLoadingView);
@@ -174,7 +177,12 @@ public class Irrigation extends AppCompatActivity {
                     .setConnectOverTime(10000)
                     .setOperateTimeout(5000);
 
-            connectToBluetoothDeviceWithMac(bleManager, "");
+            //Check whether a device is saved
+            if (preferences.getBluetoothMacAddress() != null) {
+                connectToBluetoothDeviceWithMac(bleManager);
+            } else {
+                scanBluetoothDevices(bleManager);
+            }
         } else {
             showMessage(getApplicationContext(), R.string.text_ble_error);
         }
@@ -230,6 +238,7 @@ public class Irrigation extends AppCompatActivity {
             @Override
             public void onConnectSuccess(BleDevice bleDevice, BluetoothGatt gatt, int status) {
                 Log.d("YAYA", "Connection success");
+                preferences.setBluetoothMacAddress(bleDevice.getMac());
                 writeToDevice(bleManager, bleDevice);
             }
 
@@ -240,8 +249,8 @@ public class Irrigation extends AppCompatActivity {
         });
     }
 
-    private void connectToBluetoothDeviceWithMac(final BleManager bleManager, String macAddress) {
-        bleManager.connect("EF:5C:AA:19:86:A6", new BleGattCallback() {
+    private void connectToBluetoothDeviceWithMac(final BleManager bleManager) {
+        bleManager.connect(preferences.getBluetoothMacAddress(), new BleGattCallback() {
             @Override
             public void onStartConnect() {
                 Log.d("YAYA", "Connection started");
