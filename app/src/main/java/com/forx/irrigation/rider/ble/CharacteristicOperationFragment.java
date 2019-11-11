@@ -6,6 +6,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.text.method.ScrollingMovementMethod;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -40,6 +41,7 @@ public class CharacteristicOperationFragment extends Fragment {
 
     private LinearLayout layout_container;
     private List<String> childList = new ArrayList<>();
+    private ArrayList<String> bluetoothData = new ArrayList<>();
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -130,7 +132,7 @@ public class CharacteristicOperationFragment extends Fragment {
                                     bleDevice,
                                     characteristic.getService().getUuid().toString(),
                                     characteristic.getUuid().toString(),
-                                    new byte[]{0x67},
+                                    new byte[]{72},
                                     new BleWriteCallback() {
 
                                         @Override
@@ -249,6 +251,8 @@ public class CharacteristicOperationFragment extends Fragment {
                                                     @Override
                                                     public void run() {
                                                         addText(txt, HexUtil.formatHexString(characteristic.getValue(), true));
+                                                        bluetoothData.add(HexUtil.formatHexString(characteristic.getValue(), true));
+                                                        Log.d("YAYA", "Length: " + bluetoothData.size());
                                                     }
                                                 });
                                             }

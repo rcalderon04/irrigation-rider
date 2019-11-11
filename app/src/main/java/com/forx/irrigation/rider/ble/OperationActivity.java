@@ -18,12 +18,10 @@ import com.clj.fastble.BleManager;
 import com.clj.fastble.callback.BleGattCallback;
 import com.clj.fastble.data.BleDevice;
 import com.clj.fastble.exception.BleException;
-import com.clj.fastble.utils.HexUtil;
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.comm.Observer;
 import com.forx.irrigation.rider.comm.ObserverManager;
 
-import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -54,13 +52,6 @@ public class OperationActivity extends AppCompatActivity implements Observer {
     }
 
     private void setUpBluetooth() {
-        try {
-            Log.d("YAYA", new String(HexUtil.hexStringToBytes("0x48"), "UTF-8"));
-        } catch (UnsupportedEncodingException e) {
-            e.printStackTrace();
-        }
-
-
         BleManager bleManager = BleManager.getInstance();
         bleManager.init(getApplication());
 
