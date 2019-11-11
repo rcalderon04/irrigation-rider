@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 
 import com.forx.irrigation.rider.R;
+import com.forx.irrigation.rider.ble.OperationActivity;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.FarmerQueryListener;
 import com.forx.irrigation.rider.interfaces.JobQueryListener;
@@ -80,7 +81,7 @@ public class ViewFarmer extends AppCompatActivity {
         bStartIrrigation.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent i = new Intent(getApplicationContext(), Irrigation.class);
+                Intent i = new Intent(getApplicationContext(), OperationActivity.class);
                 Bundle b = new Bundle();
                 b.putString(KEY_JOB, jobKey);
                 b.putInt(KEY_TIME, 2);

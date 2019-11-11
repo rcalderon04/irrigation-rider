@@ -19,11 +19,11 @@ import androidx.cardview.widget.CardView;
 import com.clj.fastble.BleManager;
 import com.clj.fastble.callback.BleGattCallback;
 import com.clj.fastble.callback.BleScanCallback;
-import com.clj.fastble.callback.BleWriteCallback;
 import com.clj.fastble.data.BleDevice;
 import com.clj.fastble.exception.BleException;
 import com.clj.fastble.scan.BleScanRuleConfig;
 import com.forx.irrigation.rider.R;
+import com.forx.irrigation.rider.comm.Observer;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.JobQueryListener;
 import com.forx.irrigation.rider.models.JobItem;
@@ -37,7 +37,6 @@ import java.util.TimerTask;
 import me.itangqi.waveloadingview.WaveLoadingView;
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
-import static com.clj.fastble.utils.HexUtil.hexStringToBytes;
 import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_ACTIVE;
 import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_COMPLETED;
 import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_PAID;
@@ -50,7 +49,7 @@ import static com.forx.irrigation.rider.utils.Utils.showLoading;
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
 
 @SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
-public class Irrigation extends AppCompatActivity {
+public class Irrigation extends AppCompatActivity implements Observer {
 
     private String TAG = "Irrigation";
 
@@ -178,11 +177,11 @@ public class Irrigation extends AppCompatActivity {
                     .setOperateTimeout(5000);
 
             //Check whether a device is saved
-            if (preferences.getBluetoothMacAddress() != null) {
-                connectToBluetoothDeviceWithMac(bleManager);
-            } else {
-                scanBluetoothDevices(bleManager);
-            }
+//            if (preferences.getBluetoothMacAddress() != null) {
+            connectToBluetoothDeviceWithMac(bleManager);
+//            } else {
+//                scanBluetoothDevices(bleManager);
+//            }
         } else {
             showMessage(getApplicationContext(), R.string.text_ble_error);
         }
@@ -232,7 +231,6 @@ public class Irrigation extends AppCompatActivity {
             @Override
             public void onConnectFail(BleDevice bleDevice, BleException exception) {
                 Log.d("YAYA", "Connection fail: " + exception.toString());
-                scanBluetoothDevices(bleManager);
             }
 
             @Override
@@ -250,7 +248,7 @@ public class Irrigation extends AppCompatActivity {
     }
 
     private void connectToBluetoothDeviceWithMac(final BleManager bleManager) {
-        bleManager.connect(preferences.getBluetoothMacAddress(), new BleGattCallback() {
+        bleManager.connect("EF:5C:AA:19:86:A6", new BleGattCallback() {
             @Override
             public void onStartConnect() {
                 Log.d("YAYA", "Connection started");
@@ -259,7 +257,6 @@ public class Irrigation extends AppCompatActivity {
             @Override
             public void onConnectFail(BleDevice bleDevice, BleException exception) {
                 Log.d("YAYA", "Connection fail: " + exception.toString());
-                scanBluetoothDevices(bleManager);
             }
 
             @Override
@@ -276,22 +273,42 @@ public class Irrigation extends AppCompatActivity {
     }
 
     private void writeToDevice(BleManager bleManager, BleDevice bleDevice) {
-        bleManager.write(
-                bleDevice,
-                "6E400001-B5A3-F393-E0A9-A50E24DCCA9E",
-                "00001101-0000-1000-8000-00805F9B34FB",
-                hexStringToBytes("0x68"),
-                new BleWriteCallback() {
-                    @Override
-                    public void onWriteSuccess(int current, int total, byte[] justWrite) {
-                        Log.d("YAYA", "Write success");
-                    }
+//        BluetoothGattService bluetoothGattService = new BluetoothGattService();
 
-                    @Override
-                    public void onWriteFailure(BleException exception) {
-                        Log.d("YAYA", "Write fail: " + exception.toString());
-                    }
-                });
+
+//        final BluetoothGattCharacteristic characteristic = new BluetoothGattCharacteristic();
+//        bleManager.write(
+//                bleDevice,
+//                characteristic.getService().getUuid().toString(),
+//                characteristic.getUuid().toString(),
+//                HexUtil.hexStringToBytes("3256"),
+//                new BleWriteCallback() {
+//                    @Override
+//                    public void onWriteSuccess(int current, int total, byte[] justWrite) {
+//                        Log.d("YAYA", "Write success");
+//                    }
+//
+//                    @Override
+//                    public void onWriteFailure(BleException exception) {
+//                        Log.d("YAYA", "Write fail: " + exception.toString());
+//                    }
+//                });
+
+//        bleManager.read(
+//                bleDevice,
+//                "0002a29-0000-1000-8000-00805f9b34fb",
+//                "0002a29-0000-1000-8000-00805f9b34fb",
+//                new BleReadCallback() {
+//                    @Override
+//                    public void onReadSuccess(byte[] data) {
+//                        Log.d("YAYA", "Write success");
+//                    }
+//
+//                    @Override
+//                    public void onReadFailure(BleException exception) {
+//                        Log.d("YAYA", "Write fail: " + exception.getDescription());
+//                    }
+//                });
     }
 
     private TimerTask createTimerTask() {
@@ -381,5 +398,10 @@ public class Irrigation extends AppCompatActivity {
     @Override
     protected void attachBaseContext(Context newBase) {
         super.attachBaseContext(CalligraphyContextWrapper.wrap(newBase));
+    }
+
+    @Override
+    public void disConnected(BleDevice bleDevice) {
+
     }
 }

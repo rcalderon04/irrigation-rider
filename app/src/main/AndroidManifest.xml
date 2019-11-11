@@ -63,5 +63,6 @@
             android:name="com.forx.irrigation.rider.activities.Summary"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:label="@string/text_total" />
+        <activity android:name=".ble.OperationActivity" />
     </application>
 </manifest>

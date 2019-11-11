@@ -25,7 +25,7 @@ public class PreferenceUtils {
     }
 
     public String getBluetoothMacAddress() {
-        return sharedPreferences.getString(KEY_RIDER_ID, null);
+        return sharedPreferences.getString(KEY_BLUETOOTH_MAC, null);
     }
 
     public void setBluetoothMacAddress(String macAddress) {
