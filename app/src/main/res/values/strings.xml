@@ -63,5 +63,7 @@
     <string name="text_ble_error">This device doesn\'t support BLE</string>
     <string name="text_bluetooth_success">Bluetooth device connected successfully</string>
     <string name="text_bluetooth_error">Failed to connect to bluetooth device</string>
+    <string name="text_calculating_price">Calculating Price...</string>
+    <string name="text_default_progress">Progress: 0%</string>
 
 </resources>

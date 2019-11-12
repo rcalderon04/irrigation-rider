@@ -1,10 +1,12 @@
 package com.forx.irrigation.rider.activities;
 
+import android.app.ProgressDialog;
 import android.bluetooth.BluetoothGatt;
 import android.bluetooth.BluetoothGattCharacteristic;
 import android.bluetooth.BluetoothGattService;
 import android.content.Context;
 import android.os.Bundle;
+import android.os.Handler;
 import android.view.MenuItem;
 import android.widget.Button;
 import android.widget.EditText;
@@ -80,6 +82,7 @@ public class Summary extends AppCompatActivity {
     private LoadingDialog loadingDialog;
     private FirebaseUtils firebase;
     private PreferenceUtils preferences;
+    private ProgressDialog progressDialog;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -104,6 +107,9 @@ public class Summary extends AppCompatActivity {
         firebase = new FirebaseUtils();
         preferences = new PreferenceUtils(this);
         loadingDialog = showLoading(this);
+        progressDialog = new ProgressDialog(this);
+        progressDialog.setTitle(getString(R.string.text_calculating_price));
+        progressDialog.setMessage(getString(R.string.text_default_progress));
 
         tvTotalCost = findViewById(R.id.tvTotalCost);
         etNegotiatedPrice = findViewById(R.id.etNegotiatedPrice);
@@ -245,58 +251,72 @@ public class Summary extends AppCompatActivity {
     }
 
     private void writeToDevice() {
-        BleManager.getInstance().write(
-                bleDevice,
-                characteristic.getService().getUuid().toString(),
-                characteristic.getUuid().toString(),
-                new byte[]{72},
-                new BleWriteCallback() {
+        if (characteristic != null) {
+            BleManager.getInstance().write(
+                    bleDevice,
+                    characteristic.getService().getUuid().toString(),
+                    characteristic.getUuid().toString(),
+                    new byte[]{72},
+                    new BleWriteCallback() {
 
-                    @Override
-                    public void onWriteSuccess(final int current, final int total, final byte[] justWrite) {
-                        runOnUiThread(() -> selectCharacteristic(PROPERTY_NOTIFY));
-                    }
+                        @Override
+                        public void onWriteSuccess(final int current, final int total, final byte[] justWrite) {
+                            runOnUiThread(() -> selectCharacteristic(PROPERTY_NOTIFY));
+                        }
 
-                    @Override
-                    public void onWriteFailure(final BleException exception) {
-                        showMessage(getApplicationContext(), R.string.text_bluetooth_error);
-                    }
-                });
+                        @Override
+                        public void onWriteFailure(final BleException exception) {
+                            showMessage(getApplicationContext(), R.string.text_bluetooth_error);
+                        }
+                    });
+        }
     }
 
     private void notifyDevice() {
         pumpTimeSeries.clear();
-        loadingDialog.show();
-        BleManager.getInstance().notify(
-                bleDevice,
-                characteristic.getService().getUuid().toString(),
-                characteristic.getUuid().toString(),
-                new BleNotifyCallback() {
+        Handler handler = new Handler();
+        handler.postDelayed(() -> {
+            if (pumpTimeSeries.size() == 0) {
+                selectCharacteristic(PROPERTY_WRITE);
+            }
+        }, 10000);
 
-                    @Override
-                    public void onNotifySuccess() {
-                        //No-op
-                    }
+        if (characteristic != null) {
+            BleManager.getInstance().notify(
+                    bleDevice,
+                    characteristic.getService().getUuid().toString(),
+                    characteristic.getUuid().toString(),
+                    new BleNotifyCallback() {
 
-                    @Override
-                    public void onNotifyFailure(final BleException exception) {
-                        showMessage(getApplicationContext(), R.string.text_bluetooth_error);
-                    }
+                        @Override
+                        public void onNotifySuccess() {
+                            progressDialog.show();
+                        }
 
-                    @Override
-                    public void onCharacteristicChanged(byte[] data) {
-                        runOnUiThread(() -> {
-                            if (pumpTimeSeries.size() <= 63) {
-                                pumpTimeSeries.add(HexUtil.formatHexString(characteristic.getValue(), true));
+                        @Override
+                        public void onNotifyFailure(final BleException exception) {
+                            showMessage(getApplicationContext(), R.string.text_bluetooth_error);
+                            progressDialog.dismiss();
+                        }
 
-                                if (pumpTimeSeries.size() == 63) {
-                                    loadingDialog.dismiss();
-                                    setIrrigationCost();
+                        @Override
+                        public void onCharacteristicChanged(byte[] data) {
+                            runOnUiThread(() -> {
+                                float progress = ((float) pumpTimeSeries.size() / 63) * 100;
+                                progressDialog.setMessage("Progress: " + (int) progress + "%");
+
+                                if (pumpTimeSeries.size() <= 63) {
+                                    pumpTimeSeries.add(HexUtil.formatHexString(data, true));
+
+                                    if (pumpTimeSeries.size() == 63) {
+                                        progressDialog.dismiss();
+                                        setIrrigationCost();
+                                    }
                                 }
-                            }
-                        });
-                    }
-                });
+                            });
+                        }
+                    });
+        }
     }
 
     private void getPriceModel() {

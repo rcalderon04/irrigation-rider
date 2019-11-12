@@ -283,23 +283,25 @@ public class Irrigation extends AppCompatActivity {
             commandByte = new byte[]{50};
         }
 
-        BleManager.getInstance().write(
-                bleDevice,
-                characteristic.getService().getUuid().toString(),
-                characteristic.getUuid().toString(),
-                commandByte,
-                new BleWriteCallback() {
+        if (characteristic != null) {
+            BleManager.getInstance().write(
+                    bleDevice,
+                    characteristic.getService().getUuid().toString(),
+                    characteristic.getUuid().toString(),
+                    commandByte,
+                    new BleWriteCallback() {
 
-                    @Override
-                    public void onWriteSuccess(final int current, final int total, final byte[] justWrite) {
-                        //No-op
-                    }
+                        @Override
+                        public void onWriteSuccess(final int current, final int total, final byte[] justWrite) {
+                            //No-op
+                        }
 
-                    @Override
-                    public void onWriteFailure(final BleException exception) {
-                        showMessage(getApplicationContext(), R.string.text_bluetooth_error);
-                    }
-                });
+                        @Override
+                        public void onWriteFailure(final BleException exception) {
+                            showMessage(getApplicationContext(), R.string.text_bluetooth_error);
+                        }
+                    });
+        }
     }
 
     private TimerTask createTimerTask() {
