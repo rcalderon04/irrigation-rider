@@ -51,7 +51,6 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -132,14 +131,11 @@ public class Utils {
 
     public static void tintCard(final CardView cardView, final int fromColor, final int toColor) {
         final ValueAnimator anim = ValueAnimator.ofFloat(0, 1);
-        anim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-            @Override
-            public void onAnimationUpdate(ValueAnimator animation) {
-                float position = animation.getAnimatedFraction();
+        anim.addUpdateListener(animation -> {
+            float position = animation.getAnimatedFraction();
 
-                int blended = blendColors(fromColor, toColor, position);
-                cardView.setCardBackgroundColor(blended);
-            }
+            int blended = blendColors(fromColor, toColor, position);
+            cardView.setCardBackgroundColor(blended);
         });
 
         anim.setDuration(500).start();
@@ -147,14 +143,11 @@ public class Utils {
 
     public static void tintImageView(final ImageView imageView, final int fromColor, final int toColor) {
         final ValueAnimator anim = ValueAnimator.ofFloat(0, 1);
-        anim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-            @Override
-            public void onAnimationUpdate(ValueAnimator animation) {
-                float position = animation.getAnimatedFraction();
+        anim.addUpdateListener(animation -> {
+            float position = animation.getAnimatedFraction();
 
-                int blended = blendColors(fromColor, toColor, position);
-                imageView.setColorFilter(blended);
-            }
+            int blended = blendColors(fromColor, toColor, position);
+            imageView.setColorFilter(blended);
         });
 
         anim.setDuration(500).start();
@@ -162,14 +155,11 @@ public class Utils {
 
     public static void tintTextView(final TextView textView, final int fromColor, final int toColor) {
         final ValueAnimator anim = ValueAnimator.ofFloat(0, 1);
-        anim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-            @Override
-            public void onAnimationUpdate(ValueAnimator animation) {
-                float position = animation.getAnimatedFraction();
+        anim.addUpdateListener(animation -> {
+            float position = animation.getAnimatedFraction();
 
-                int blended = blendColors(fromColor, toColor, position);
-                textView.setTextColor(blended);
-            }
+            int blended = blendColors(fromColor, toColor, position);
+            textView.setTextColor(blended);
         });
 
         anim.setDuration(1000).start();
@@ -210,12 +200,7 @@ public class Utils {
         }).start();
 
         Handler handler = new Handler();
-        handler.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                view.setVisibility(View.GONE);
-            }
-        }, 300);
+        handler.postDelayed(() -> view.setVisibility(View.GONE), 300);
     }
 
     public static void showView(final View view) {
@@ -333,12 +318,7 @@ public class Utils {
         LatLngBounds bounds = builder.build();
 
         final CameraUpdate cu = CameraUpdateFactory.newLatLngBounds(bounds, 100);
-        map.setOnMapLoadedCallback(new GoogleMap.OnMapLoadedCallback() {
-            @Override
-            public void onMapLoaded() {
-                map.animateCamera(cu);
-            }
-        });
+        map.setOnMapLoadedCallback(() -> map.animateCamera(cu));
     }
 
     public static Rect locateView(View v) {
@@ -391,12 +371,7 @@ public class Utils {
     }
 
     public static void sortJobsChronologically(ArrayList<JobItem> jobs) {
-        Collections.sort(jobs, new Comparator<JobItem>() {
-            @Override
-            public int compare(JobItem job1, JobItem job2) {
-                return Double.compare(formatTime(job2.getTime()).getTime(), formatTime(job1.getTime()).getTime());
-            }
-        });
+        Collections.sort(jobs, (job1, job2) -> Double.compare(formatTime(job2.getTime()).getTime(), formatTime(job1.getTime()).getTime()));
     }
 
     public static String formatTime(int numberOfSeconds) {

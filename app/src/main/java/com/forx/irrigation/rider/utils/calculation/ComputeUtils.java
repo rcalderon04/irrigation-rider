@@ -26,21 +26,13 @@ public class ComputeUtils {
     private int irrigationDurationInSeconds = 120;
     private static int dt = 64;
 
-    public static int calculateIrrigationCost(JobItem job) {
+    public static int calculateIrrigationCost(JobItem job, ArrayList<String> pumpTimeSeries) {
         DateTime timeStart = new DateTime(job.getIrrigationStart());
         DateTime timeStop = new DateTime(job.getIrrigationStop());
 
 //        Get timeseries data from motorcycle pump hardware
 //        RPM measurements will be evenly spaced in time (dt)
 //                Only use hardware data between start and stop timestamps generated from RIDER APP.
-
-//        Create a dummy sample data with 64 packets
-        String pumpDataPacket = "00-40-B7-6D-38-B3-02-C0-B8-6D-38-4A-0A-00-B9-6D-38-46-0B-40-B9-6D-38-89-0A-80-B9-6D-38-47-0A-C0-B9-6D-38-13-0C-00-BA-6D-38-19-0C-40-BA-6D-38-2A-0C-80-BA-6D-38-34-0C-C0-BA-6D-38-1F-0C-00-BB-6D-38-28-0C-40-BB-6D-38-A3-0B-80-BB-6D-38-D8-0A-C0-BB-6D-38-F1-0A-00-BC-6D-38-F1-0A-40-BC-6D-38-F7-0A-80-BC-6D-38-15-0B-C0-BC-6D-38-0F-0B-00-BD-6D-38-00-0A-40-BD-6D-38-9B-0A-80-BD-6D-38-D8-09-C0-BD-6D-38-9F-09-00-BE-6D-38-BC-09-40-BE-6D-38-D3-09-80-BE-6D-38-F0-09-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00";
-        ArrayList<String> pumpTimeSeries = new ArrayList<>();
-        for (int i = 0; i < 64; i++) {
-            pumpTimeSeries.add(pumpDataPacket);
-        }
-
         //Break down the data into decimal data. We now have decimal timeseries data to process
         ArrayList<TimeSeries> pumpTimeSeriesData = new ArrayList<>();
         for (String pumpData : pumpTimeSeries) {
@@ -118,7 +110,7 @@ public class ComputeUtils {
 
     // Process data by splitting it into it's various packets
     private static TimeSeries processBytes(String pumpDataPacket) {
-        String[] splitPumpDataPacket = pumpDataPacket.split("-");
+        String[] splitPumpDataPacket = pumpDataPacket.split(" ");
         String packetId = splitPumpDataPacket[0];
 
         //Data Point 1

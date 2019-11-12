@@ -58,11 +58,6 @@ public class ResetPasswordDialog extends AppCompatDialog {
         bResetPassword.setTypeface(fontRegular);
 
         ivClose = findViewById(R.id.ivClose);
-        ivClose.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                dismiss();
-            }
-        });
+        ivClose.setOnClickListener(view -> dismiss());
     }
 }

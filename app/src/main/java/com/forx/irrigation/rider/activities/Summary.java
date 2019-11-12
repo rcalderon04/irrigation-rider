@@ -1,9 +1,12 @@
 package com.forx.irrigation.rider.activities;
 
+import android.bluetooth.BluetoothGatt;
+import android.bluetooth.BluetoothGattCharacteristic;
+import android.bluetooth.BluetoothGattService;
 import android.content.Context;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.MenuItem;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -11,15 +14,22 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.clj.fastble.BleManager;
+import com.clj.fastble.callback.BleGattCallback;
+import com.clj.fastble.callback.BleNotifyCallback;
+import com.clj.fastble.callback.BleWriteCallback;
+import com.clj.fastble.data.BleDevice;
+import com.clj.fastble.exception.BleException;
+import com.clj.fastble.utils.HexUtil;
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
-import com.forx.irrigation.rider.interfaces.JobQueryListener;
-import com.forx.irrigation.rider.interfaces.PriceModelQueryListener;
-import com.forx.irrigation.rider.interfaces.RiderQueryListener;
 import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.models.PriceModelItem;
 import com.forx.irrigation.rider.models.RiderItem;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
@@ -41,9 +51,24 @@ public class Summary extends AppCompatActivity {
 
     //Strings
     private String jobKey;
+    public static final String DEFAULT_MAC_ADDRESS = "EF:5C:AA:19:86:A6";
+    public static final String CUSTOM_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
 
     //Integers
     private float totalCost;
+
+    //Characteristic Properties
+    public static final int PROPERTY_WRITE = 0;
+    public static final int PROPERTY_NOTIFY = 1;
+
+    //BLE
+    private BleDevice bleDevice;
+    private BluetoothGatt gatt;
+    private BluetoothGattService bluetoothGattService;
+    private BluetoothGattCharacteristic characteristic;
+
+    //List
+    private ArrayList<String> pumpTimeSeries = new ArrayList<>();
 
     //Others
     private PriceModelItem priceModel;
@@ -60,6 +85,7 @@ public class Summary extends AppCompatActivity {
         setUpToolbar(this);
         getBundle();
         setUp();
+        setUpBluetooth();
         getPriceModel();
     }
 
@@ -78,49 +104,173 @@ public class Summary extends AppCompatActivity {
         etNegotiatedPrice = findViewById(R.id.etNegotiatedPrice);
 
         bFinish = findViewById(R.id.bFinish);
-        bFinish.setOnClickListener(new View.OnClickListener() {
+        bFinish.setOnClickListener(view -> processJob());
+    }
+
+    private void setUpBluetooth() {
+        BleManager bleManager = BleManager.getInstance();
+        bleManager.init(getApplication());
+
+        if (bleManager.isSupportBle()) {
+            bleManager.enableBluetooth();
+            bleManager.enableLog(true)
+                    .setReConnectCount(1, 5000)
+                    .setSplitWriteNum(20)
+                    .setConnectOverTime(10000)
+                    .setOperateTimeout(5000);
+
+            //Check whether a device is saved
+//            if (preferences.getBluetoothMacAddress() != null) {
+            connectToBluetoothDeviceWithMac(bleManager);
+//            } else {
+//                scanBluetoothDevices(bleManager);
+//            }
+        } else {
+            showMessage(getApplicationContext(), R.string.text_ble_error);
+        }
+
+    }
+
+    private void connectToBluetoothDeviceWithMac(final BleManager bleManager) {
+        bleManager.connect(DEFAULT_MAC_ADDRESS, new BleGattCallback() {
             @Override
-            public void onClick(View view) {
-                processJob();
+            public void onStartConnect() {
+                //No-op
+            }
+
+            @Override
+            public void onConnectFail(BleDevice bleDevice, BleException exception) {
+                //TODO: Try and reconnect
+            }
+
+            @Override
+            public void onConnectSuccess(BleDevice bleDeviceItem, BluetoothGatt gatt, int status) {
+                bleDevice = bleDeviceItem;
+                selectCharacteristic(PROPERTY_WRITE);
+            }
+
+            @Override
+            public void onDisConnected(boolean isActiveDisConnected, BleDevice bleDevice, BluetoothGatt gatt, int status) {
+                //No-op
             }
         });
     }
 
-    private void getPriceModel() {
-        firebase.getPriceModel(new PriceModelQueryListener() {
-            @Override
-            public void onPriceModelQueryComplete(PriceModelItem priceModelItem) {
-                priceModel = priceModelItem;
-                getJob();
+    public void selectCharacteristic(int characteristicProperty) {
+        gatt = BleManager.getInstance().getBluetoothGatt(bleDevice);
+        for (BluetoothGattService service1 : gatt.getServices()) {
+            if (service1.getUuid().toString().equals(CUSTOM_SERVICE_UUID)) {
+                bluetoothGattService = service1;
             }
+        }
+
+        if (bluetoothGattService != null) {
+            processCharacteristic(bluetoothGattService, characteristicProperty);
+        }
+    }
+
+    public void processCharacteristic(BluetoothGattService service, int characteristicPosition) {
+        List<BluetoothGattCharacteristic> characteristics = service.getCharacteristics();
+        characteristic = characteristics.get(characteristicPosition);
+
+        switch (characteristicPosition) {
+            case PROPERTY_WRITE: {
+                writeToDevice();
+                Log.d("YAYA", "WRITE CHARACTERISTIC");
+            }
+            break;
+            case PROPERTY_NOTIFY: {
+                notifyDevice();
+            }
+            break;
+        }
+    }
+
+    private void writeToDevice() {
+        BleManager.getInstance().write(
+                bleDevice,
+                characteristic.getService().getUuid().toString(),
+                characteristic.getUuid().toString(),
+                new byte[]{72},
+                new BleWriteCallback() {
+
+                    @Override
+                    public void onWriteSuccess(final int current, final int total, final byte[] justWrite) {
+                        runOnUiThread(() -> selectCharacteristic(PROPERTY_NOTIFY));
+                    }
+
+                    @Override
+                    public void onWriteFailure(final BleException exception) {
+                        //TODO: Add error handling
+                    }
+                });
+    }
+
+    private void notifyDevice() {
+        pumpTimeSeries.clear();
+        BleManager.getInstance().notify(
+                bleDevice,
+                characteristic.getService().getUuid().toString(),
+                characteristic.getUuid().toString(),
+                new BleNotifyCallback() {
+
+                    @Override
+                    public void onNotifySuccess() {
+                        //No-op
+                    }
+
+                    @Override
+                    public void onNotifyFailure(final BleException exception) {
+                        //TODO: Add error handling
+                    }
+
+                    @Override
+                    public void onCharacteristicChanged(byte[] data) {
+                        runOnUiThread(() -> {
+                            if (pumpTimeSeries.size() >= 10) {
+                                pumpTimeSeries.add(HexUtil.formatHexString(characteristic.getValue(), true));
+                            } else {
+                                setIrrigationCost();
+                            }
+                        });
+                    }
+                });
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        BleManager.getInstance().stopNotify(
+                bleDevice,
+                characteristic.getService().getUuid().toString(),
+                characteristic.getUuid().toString());
+        BleManager.getInstance().clearCharacterCallback(bleDevice);
+    }
+
+    private void getPriceModel() {
+        firebase.getPriceModel(priceModelItem -> {
+            priceModel = priceModelItem;
+            getJob();
         });
     }
 
 
     private void getJob() {
-        firebase.getJob(jobKey, new JobQueryListener() {
-            @Override
-            public void onJobQueryComplete(JobItem jobItem) {
-                job = jobItem;
-                getRider();
-                setIrrigationCost();
-            }
+        firebase.getJob(jobKey, jobItem -> {
+            job = jobItem;
+            getRider();
         });
     }
 
     private void getRider() {
-        firebase.getRider(job.getRiderKey(), new RiderQueryListener() {
-            @Override
-            public void onRiderQueryComplete(RiderItem riderItem) {
-                rider = riderItem;
-                loadingDialog.dismiss();
-            }
+        firebase.getRider(job.getRiderKey(), riderItem -> {
+            rider = riderItem;
+            loadingDialog.dismiss();
         });
     }
 
     private void setIrrigationCost() {
-        //calculateIrrigationCost() will take the Bluetooth data as an input
-        tvTotalCost.setText(formatNumber(calculateIrrigationCost(job)));
+        tvTotalCost.setText(formatNumber(calculateIrrigationCost(job, pumpTimeSeries)));
     }
 
     private void processJob() {

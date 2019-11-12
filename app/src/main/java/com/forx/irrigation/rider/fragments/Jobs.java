@@ -73,16 +73,13 @@ public class Jobs extends Fragment {
         setHasOptionsMenu(true);
         toolbar = rootView.findViewById(R.id.toolbar);
         toolbar.inflateMenu(R.menu.menu_jobs);
-        toolbar.getMenu().findItem(R.id.mLogOut).setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
-            @Override
-            public boolean onMenuItemClick(MenuItem menuItem) {
-                FirebaseAuth.getInstance().signOut();
-                preferences.setRiderKey(null);
-                Intent i = new Intent(getActivity(), LandingPage.class);
-                startActivity(i);
-                getActivity().finish();
-                return false;
-            }
+        toolbar.getMenu().findItem(R.id.mLogOut).setOnMenuItemClickListener(menuItem -> {
+            FirebaseAuth.getInstance().signOut();
+            preferences.setRiderKey(null);
+            Intent i = new Intent(getActivity(), LandingPage.class);
+            startActivity(i);
+            getActivity().finish();
+            return false;
         });
     }
 
@@ -122,24 +119,16 @@ public class Jobs extends Fragment {
             }
         }));
 
-        fabScanFarmer.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                startActivity(new Intent(getActivity(), ScanFarmer.class));
-            }
-        });
+        fabScanFarmer.setOnClickListener(view -> startActivity(new Intent(getActivity(), ScanFarmer.class)));
 
         tvNothingFound.setText(R.string.text_no_jobs);
     }
 
     private void getFarmers() {
-        firebase.getJobsByRider(preferences.getRiderKey(), new JobsQueryListener() {
-            @Override
-            public void onJobsQueryComplete(ArrayList<JobItem> jobsList) {
-                jobs.clear();
-                jobs.addAll(jobsList);
-                processJobs();
-            }
+        firebase.getJobsByRider(preferences.getRiderKey(), jobsList -> {
+            jobs.clear();
+            jobs.addAll(jobsList);
+            processJobs();
         });
     }
 

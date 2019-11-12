@@ -61,19 +61,16 @@ public class MainActivity extends AppCompatActivity {
 
     private void setUpBottomBar() {
         bottomBar = findViewById(R.id.bottomBar);
-        bottomBar.setOnTabSelectListener(new OnTabSelectListener() {
-            @Override
-            public void onTabSelected(@IdRes int tabId) {
-                switch (tabId) {
-                    case R.id.mJobs:
-                        hideShowFragment(currentFragment, jobsFragment);
-                        currentFragment = jobsFragment;
-                        break;
-                    case R.id.mRiders:
-                        hideShowFragment(currentFragment, riderFragment);
-                        currentFragment = riderFragment;
-                        break;
-                }
+        bottomBar.setOnTabSelectListener(tabId -> {
+            switch (tabId) {
+                case R.id.mJobs:
+                    hideShowFragment(currentFragment, jobsFragment);
+                    currentFragment = jobsFragment;
+                    break;
+                case R.id.mRiders:
+                    hideShowFragment(currentFragment, riderFragment);
+                    currentFragment = riderFragment;
+                    break;
             }
         });
     }

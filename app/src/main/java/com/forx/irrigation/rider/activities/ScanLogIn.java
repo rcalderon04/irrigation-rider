@@ -59,12 +59,7 @@ public class ScanLogIn extends AppCompatActivity implements ZXingScannerView.Res
         animation.setAnimation(R.raw.scan_barcode_animation);
 
         ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
-        animator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-            @Override
-            public void onAnimationUpdate(ValueAnimator valueAnimator) {
-                animation.setProgress((Float) valueAnimator.getAnimatedValue());
-            }
-        });
+        animator.addUpdateListener(valueAnimator -> animation.setProgress((Float) valueAnimator.getAnimatedValue()));
 
         animator.setDuration(5000);
         animator.setRepeatMode(ValueAnimator.REVERSE);
@@ -92,20 +87,17 @@ public class ScanLogIn extends AppCompatActivity implements ZXingScannerView.Res
     }
 
     private void getRider(String riderBarCode) {
-        firebase.getRiderByBarCode(riderBarCode, new RiderQueryListener() {
-            @Override
-            public void onRiderQueryComplete(RiderItem rider) {
-                isSearching = false;
-                if (rider != null) {
-                    preferences.setRiderKey(rider.getKey());
-                    Intent i = new Intent(getApplicationContext(), MainActivity.class);
-                    startActivity(i);
-                    finish();
-                } else {
-                    showMessage(getApplicationContext(), R.string.text_barcode_error);
-                    startActivity(new Intent(getApplicationContext(), LandingPage.class));
-                    finish();
-                }
+        firebase.getRiderByBarCode(riderBarCode, rider -> {
+            isSearching = false;
+            if (rider != null) {
+                preferences.setRiderKey(rider.getKey());
+                Intent i = new Intent(getApplicationContext(), MainActivity.class);
+                startActivity(i);
+                finish();
+            } else {
+                showMessage(getApplicationContext(), R.string.text_barcode_error);
+                startActivity(new Intent(getApplicationContext(), LandingPage.class));
+                finish();
             }
         });
     }

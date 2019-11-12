@@ -69,36 +69,33 @@ public class SignUp extends AppCompatActivity {
         etPassword = findViewById(R.id.etPassword);
         bSignUp = findViewById(R.id.bSignUp);
 
-        bSignUp.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String name = etName.getText().toString().trim();
-                String emailAddress = etEmailAddress.getText().toString().trim();
-                String phoneNumber = etPhoneNumber.getText().toString().trim();
-                String password = etPassword.getText().toString().trim();
+        bSignUp.setOnClickListener(v -> {
+            String name = etName.getText().toString().trim();
+            String emailAddress = etEmailAddress.getText().toString().trim();
+            String phoneNumber = etPhoneNumber.getText().toString().trim();
+            String password = etPassword.getText().toString().trim();
 
-                if (name.length() > 3) {
-                    if (emailAddress.length() > 5 && emailAddress.contains("@") && emailAddress.contains(".")) {
-                        if (phoneNumber.length() > 5) {
-                            if (password.length() > 5) {
-                                etName.setEnabled(false);
-                                etEmailAddress.setEnabled(false);
-                                etPhoneNumber.setEnabled(false);
-                                etPassword.setEnabled(false);
+            if (name.length() > 3) {
+                if (emailAddress.length() > 5 && emailAddress.contains("@") && emailAddress.contains(".")) {
+                    if (phoneNumber.length() > 5) {
+                        if (password.length() > 5) {
+                            etName.setEnabled(false);
+                            etEmailAddress.setEnabled(false);
+                            etPhoneNumber.setEnabled(false);
+                            etPassword.setEnabled(false);
 
-                                createUserAccount(name, emailAddress, phoneNumber, password);
-                            } else {
-                                showMessage(getApplicationContext(), R.string.text_error_password);
-                            }
+                            createUserAccount(name, emailAddress, phoneNumber, password);
                         } else {
-                            showMessage(getApplicationContext(), R.string.text_error_phone_number);
+                            showMessage(getApplicationContext(), R.string.text_error_password);
                         }
                     } else {
-                        showMessage(getApplicationContext(), R.string.text_error_email);
+                        showMessage(getApplicationContext(), R.string.text_error_phone_number);
                     }
                 } else {
-                    showMessage(getApplicationContext(), R.string.text_error_length);
+                    showMessage(getApplicationContext(), R.string.text_error_email);
                 }
+            } else {
+                showMessage(getApplicationContext(), R.string.text_error_length);
             }
         });
     }
@@ -106,25 +103,22 @@ public class SignUp extends AppCompatActivity {
     private void createUserAccount(final String name, final String emailAddress, final String phoneNumber, String password) {
         loadingDialog = showLoading(this);
         auth.createUserWithEmailAndPassword(emailAddress, password)
-                .addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {
-                    @Override
-                    public void onComplete(@NonNull Task<AuthResult> task) {
-                        loadingDialog.dismiss();
-                        if (task.isSuccessful()) {
-                            FirebaseUser firebaseUser = auth.getCurrentUser();
-                            ManagerItem user = new ManagerItem(firebaseUser.getUid(), name, emailAddress, phoneNumber);
-                            firebase.addManager(user);
-                            Intent i = new Intent(getApplicationContext(), MainActivity.class);
-                            startActivity(i);
-                            finish();
-                        } else {
-                            etName.setEnabled(true);
-                            etEmailAddress.setEnabled(true);
-                            etPhoneNumber.setEnabled(true);
-                            etPassword.setEnabled(true);
+                .addOnCompleteListener(this, task -> {
+                    loadingDialog.dismiss();
+                    if (task.isSuccessful()) {
+                        FirebaseUser firebaseUser = auth.getCurrentUser();
+                        ManagerItem user = new ManagerItem(firebaseUser.getUid(), name, emailAddress, phoneNumber);
+                        firebase.addManager(user);
+                        Intent i = new Intent(getApplicationContext(), MainActivity.class);
+                        startActivity(i);
+                        finish();
+                    } else {
+                        etName.setEnabled(true);
+                        etEmailAddress.setEnabled(true);
+                        etPhoneNumber.setEnabled(true);
+                        etPassword.setEnabled(true);
 
-                            showMessage(getApplicationContext(), R.string.text_generic_form_error);
-                        }
+                        showMessage(getApplicationContext(), R.string.text_generic_form_error);
                     }
                 });
     }

@@ -64,19 +64,9 @@ public class LogIn extends AppCompatActivity {
         bLogIn = findViewById(R.id.bLogIn);
         tvForgotPassword = findViewById(R.id.tvForgotPassword);
 
-        bLogIn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                processLogIn();
-            }
-        });
+        bLogIn.setOnClickListener(v -> processLogIn());
 
-        tvForgotPassword.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                showResetPasswordDialog();
-            }
-        });
+        tvForgotPassword.setOnClickListener(v -> showResetPasswordDialog());
     }
 
     private void processLogIn() {
@@ -100,19 +90,16 @@ public class LogIn extends AppCompatActivity {
     private void signInUser(String emailAddress, String password) {
         loadingDialog = showLoading(this);
         auth.signInWithEmailAndPassword(emailAddress, password)
-                .addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {
-                    @Override
-                    public void onComplete(@NonNull Task<AuthResult> task) {
-                        loadingDialog.dismiss();
-                        if (task.isSuccessful()) {
-                            Intent i = new Intent(getApplicationContext(), MainActivity.class);
-                            startActivity(i);
-                            finish();
-                        } else {
-                            etEmailAddress.setEnabled(true);
-                            etPassword.setEnabled(true);
-                            showMessage(getApplicationContext(), R.string.text_generic_form_error);
-                        }
+                .addOnCompleteListener(this, task -> {
+                    loadingDialog.dismiss();
+                    if (task.isSuccessful()) {
+                        Intent i = new Intent(getApplicationContext(), MainActivity.class);
+                        startActivity(i);
+                        finish();
+                    } else {
+                        etEmailAddress.setEnabled(true);
+                        etPassword.setEnabled(true);
+                        showMessage(getApplicationContext(), R.string.text_generic_form_error);
                     }
                 });
     }
@@ -121,16 +108,13 @@ public class LogIn extends AppCompatActivity {
         resetPasswordDialog = new ResetPasswordDialog(LogIn.this);
         resetPasswordDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         resetPasswordDialog.show();
-        resetPasswordDialog.bResetPassword.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                String emailAddress = resetPasswordDialog.etEmailAddress.getText().toString().trim();
+        resetPasswordDialog.bResetPassword.setOnClickListener(view -> {
+            String emailAddress = resetPasswordDialog.etEmailAddress.getText().toString().trim();
 
-                if (emailAddress.length() > 5 && emailAddress.contains("@") && emailAddress.contains(".")) {
-                    resetUserPassword(emailAddress);
-                } else {
-                    showMessage(getApplicationContext(), R.string.text_error_email);
-                }
+            if (emailAddress.length() > 5 && emailAddress.contains("@") && emailAddress.contains(".")) {
+                resetUserPassword(emailAddress);
+            } else {
+                showMessage(getApplicationContext(), R.string.text_error_email);
             }
         });
     }
@@ -138,16 +122,13 @@ public class LogIn extends AppCompatActivity {
     private void resetUserPassword(String emailAddress) {
         showResetPasswordLoading(true);
         auth.sendPasswordResetEmail(emailAddress)
-                .addOnCompleteListener(new OnCompleteListener<Void>() {
-                    @Override
-                    public void onComplete(@NonNull Task<Void> task) {
-                        showResetPasswordLoading(false);
-                        if (task.isSuccessful()) {
-                            resetPasswordDialog.dismiss();
-                            showMessage(getApplicationContext(), R.string.text_error_email);
-                        } else {
-                            showMessage(getApplicationContext(), R.string.text_generic_form_error);
-                        }
+                .addOnCompleteListener(task -> {
+                    showResetPasswordLoading(false);
+                    if (task.isSuccessful()) {
+                        resetPasswordDialog.dismiss();
+                        showMessage(getApplicationContext(), R.string.text_error_email);
+                    } else {
+                        showMessage(getApplicationContext(), R.string.text_generic_form_error);
                     }
                 });
     }

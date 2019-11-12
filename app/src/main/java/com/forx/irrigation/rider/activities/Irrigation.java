@@ -1,11 +1,9 @@
 package com.forx.irrigation.rider.activities;
 
-import android.bluetooth.BluetoothGatt;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.ImageView;
@@ -16,21 +14,13 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 
-import com.clj.fastble.BleManager;
-import com.clj.fastble.callback.BleGattCallback;
-import com.clj.fastble.callback.BleScanCallback;
-import com.clj.fastble.data.BleDevice;
-import com.clj.fastble.exception.BleException;
-import com.clj.fastble.scan.BleScanRuleConfig;
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.comm.Observer;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.JobQueryListener;
 import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 
-import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
 
@@ -46,10 +36,9 @@ import static com.forx.irrigation.rider.utils.Utils.formatTime;
 import static com.forx.irrigation.rider.utils.Utils.generateTimestamp;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
-import static com.forx.irrigation.rider.utils.Utils.showMessage;
 
 @SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
-public class Irrigation extends AppCompatActivity implements Observer {
+public class Irrigation extends AppCompatActivity {
 
     private String TAG = "Irrigation";
 
@@ -79,6 +68,7 @@ public class Irrigation extends AppCompatActivity implements Observer {
     private LoadingDialog loadingDialog;
     private FirebaseUtils firebase;
     private PreferenceUtils preferences;
+
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -112,34 +102,21 @@ public class Irrigation extends AppCompatActivity implements Observer {
         bStopIrrigation = findViewById(R.id.bStopIrrigation);
         ivStartIcon = findViewById(R.id.ivStartIcon);
 
-        bStartIrrigation.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if (isIrrigating && !isPaused) {
-                    pauseIrrigation();
-                } else {
-                    startIrrigation();
-                }
+        bStartIrrigation.setOnClickListener(view -> {
+            if (isIrrigating && !isPaused) {
+                pauseIrrigation();
+            } else {
+                startIrrigation();
             }
         });
 
-        bStopIrrigation.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                showStopIrrigationDialog();
-            }
-        });
-
-        setUpBluetooth();
+        bStopIrrigation.setOnClickListener(view -> showStopIrrigationDialog());
     }
 
     private void getJob() {
-        firebase.getJob(jobKey, new JobQueryListener() {
-            @Override
-            public void onJobQueryComplete(JobItem jobItem) {
-                job = jobItem;
-                loadingDialog.dismiss();
-            }
+        firebase.getJob(jobKey, jobItem -> {
+            job = jobItem;
+            loadingDialog.dismiss();
         });
     }
 
@@ -148,167 +125,13 @@ public class Irrigation extends AppCompatActivity implements Observer {
         new AlertDialog.Builder(Irrigation.this)
                 .setTitle(getString(R.string.text_finish_irrigation_title))
                 .setMessage(getString(R.string.text_finish_irrigation_message))
-                .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int which) {
-                        stopIrrigation();
-                    }
-                })
-                .setNegativeButton(android.R.string.cancel, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialogInterface, int i) {
-                        startIrrigation();
-                        dialogInterface.dismiss();
-                    }
+                .setPositiveButton(android.R.string.yes, (dialog, which) -> stopIrrigation())
+                .setNegativeButton(android.R.string.cancel, (dialogInterface, i) -> {
+                    startIrrigation();
+                    dialogInterface.dismiss();
                 })
                 .setIcon(android.R.drawable.ic_dialog_alert)
                 .show();
-    }
-
-    private void setUpBluetooth() {
-        BleManager bleManager = BleManager.getInstance();
-        bleManager.init(getApplication());
-
-        if (bleManager.isSupportBle()) {
-            bleManager.enableBluetooth();
-            bleManager.enableLog(true)
-                    .setReConnectCount(1, 5000)
-                    .setSplitWriteNum(20)
-                    .setConnectOverTime(10000)
-                    .setOperateTimeout(5000);
-
-            //Check whether a device is saved
-//            if (preferences.getBluetoothMacAddress() != null) {
-            connectToBluetoothDeviceWithMac(bleManager);
-//            } else {
-//                scanBluetoothDevices(bleManager);
-//            }
-        } else {
-            showMessage(getApplicationContext(), R.string.text_ble_error);
-        }
-
-    }
-
-    private void setUpScanRuleConfig(BleManager bleManager) {
-        BleScanRuleConfig scanRuleConfig = new BleScanRuleConfig.Builder()
-                .setDeviceName(true, "H2GO")
-                .setDeviceMac("EF:5C:AA:19:86:A6")
-                .setAutoConnect(true)
-                .setScanTimeOut(10000)
-                .build();
-        bleManager.initScanRule(scanRuleConfig);
-    }
-
-    private void scanBluetoothDevices(final BleManager bleManager) {
-        setUpScanRuleConfig(bleManager);
-        bleManager.scan(new BleScanCallback() {
-            @Override
-            public void onScanStarted(boolean success) {
-
-            }
-
-            @Override
-            public void onScanning(BleDevice bleDevice) {
-
-            }
-
-            @Override
-            public void onScanFinished(List<BleDevice> scanResultList) {
-                if (scanResultList.size() > 0) {
-                    bleManager.cancelScan();
-                    connectToBluetoothDevice(bleManager, scanResultList.get(0));
-                }
-            }
-        });
-    }
-
-    private void connectToBluetoothDevice(final BleManager bleManager, BleDevice bleDevice) {
-        bleManager.connect(bleDevice, new BleGattCallback() {
-            @Override
-            public void onStartConnect() {
-                Log.d("YAYA", "Connection started");
-            }
-
-            @Override
-            public void onConnectFail(BleDevice bleDevice, BleException exception) {
-                Log.d("YAYA", "Connection fail: " + exception.toString());
-            }
-
-            @Override
-            public void onConnectSuccess(BleDevice bleDevice, BluetoothGatt gatt, int status) {
-                Log.d("YAYA", "Connection success");
-                preferences.setBluetoothMacAddress(bleDevice.getMac());
-                writeToDevice(bleManager, bleDevice);
-            }
-
-            @Override
-            public void onDisConnected(boolean isActiveDisConnected, BleDevice bleDevice, BluetoothGatt gatt, int status) {
-                Log.d("YAYA", "Connection disconnected");
-            }
-        });
-    }
-
-    private void connectToBluetoothDeviceWithMac(final BleManager bleManager) {
-        bleManager.connect("EF:5C:AA:19:86:A6", new BleGattCallback() {
-            @Override
-            public void onStartConnect() {
-                Log.d("YAYA", "Connection started");
-            }
-
-            @Override
-            public void onConnectFail(BleDevice bleDevice, BleException exception) {
-                Log.d("YAYA", "Connection fail: " + exception.toString());
-            }
-
-            @Override
-            public void onConnectSuccess(BleDevice bleDevice, BluetoothGatt gatt, int status) {
-                Log.d("YAYA", "Connection success");
-                writeToDevice(bleManager, bleDevice);
-            }
-
-            @Override
-            public void onDisConnected(boolean isActiveDisConnected, BleDevice bleDevice, BluetoothGatt gatt, int status) {
-                Log.d("YAYA", "Connection disconnected");
-            }
-        });
-    }
-
-    private void writeToDevice(BleManager bleManager, BleDevice bleDevice) {
-//        BluetoothGattService bluetoothGattService = new BluetoothGattService();
-
-
-//        final BluetoothGattCharacteristic characteristic = new BluetoothGattCharacteristic();
-//        bleManager.write(
-//                bleDevice,
-//                characteristic.getService().getUuid().toString(),
-//                characteristic.getUuid().toString(),
-//                HexUtil.hexStringToBytes("3256"),
-//                new BleWriteCallback() {
-//                    @Override
-//                    public void onWriteSuccess(int current, int total, byte[] justWrite) {
-//                        Log.d("YAYA", "Write success");
-//                    }
-//
-//                    @Override
-//                    public void onWriteFailure(BleException exception) {
-//                        Log.d("YAYA", "Write fail: " + exception.toString());
-//                    }
-//                });
-
-//        bleManager.read(
-//                bleDevice,
-//                "0002a29-0000-1000-8000-00805f9b34fb",
-//                "0002a29-0000-1000-8000-00805f9b34fb",
-//                new BleReadCallback() {
-//                    @Override
-//                    public void onReadSuccess(byte[] data) {
-//                        Log.d("YAYA", "Write success");
-//                    }
-//
-//                    @Override
-//                    public void onReadFailure(BleException exception) {
-//                        Log.d("YAYA", "Write fail: " + exception.getDescription());
-//                    }
-//                });
     }
 
     private TimerTask createTimerTask() {
@@ -318,18 +141,15 @@ public class Irrigation extends AppCompatActivity implements Observer {
                 if (!isPaused) {
                     startedTimer = true;
                     secondsElapsed += 1;
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            float percentageElapsed = ((float) secondsElapsed / (recommendedIrrigationTime * 60)) * 100;
-                            mWaveLoadingView.setProgressValue((int) percentageElapsed);
-                            tvIrrigationTime.setText(formatTime(secondsElapsed));
+                    runOnUiThread(() -> {
+                        float percentageElapsed = ((float) secondsElapsed / (recommendedIrrigationTime * 60)) * 100;
+                        mWaveLoadingView.setProgressValue((int) percentageElapsed);
+                        tvIrrigationTime.setText(formatTime(secondsElapsed));
 
-                            if (secondsElapsed >= recommendedIrrigationTime * 60) {
-                                tvIrrigationTime.setTextColor(getResources().getColor(R.color.colorWhite));
-                            } else {
-                                tvIrrigationTime.setTextColor(getResources().getColor(R.color.colorPrimaryText));
-                            }
+                        if (secondsElapsed >= recommendedIrrigationTime * 60) {
+                            tvIrrigationTime.setTextColor(getResources().getColor(R.color.colorWhite));
+                        } else {
+                            tvIrrigationTime.setTextColor(getResources().getColor(R.color.colorPrimaryText));
                         }
                     });
                 }
@@ -398,10 +218,5 @@ public class Irrigation extends AppCompatActivity implements Observer {
     @Override
     protected void attachBaseContext(Context newBase) {
         super.attachBaseContext(CalligraphyContextWrapper.wrap(newBase));
-    }
-
-    @Override
-    public void disConnected(BleDevice bleDevice) {
-
     }
 }

@@ -63,12 +63,7 @@ public class ScanFarmer extends AppCompatActivity implements ZXingScannerView.Re
         animation.setAnimation(R.raw.scan_barcode_animation);
 
         ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
-        animator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-            @Override
-            public void onAnimationUpdate(ValueAnimator valueAnimator) {
-                animation.setProgress((Float) valueAnimator.getAnimatedValue());
-            }
-        });
+        animator.addUpdateListener(valueAnimator -> animation.setProgress((Float) valueAnimator.getAnimatedValue()));
 
         animator.setDuration(5000);
         animator.setRepeatMode(ValueAnimator.REVERSE);
@@ -96,25 +91,17 @@ public class ScanFarmer extends AppCompatActivity implements ZXingScannerView.Re
     }
 
     private void getRider() {
-        firebase.getRider(preferences.getRiderKey(), new RiderQueryListener() {
-            @Override
-            public void onRiderQueryComplete(RiderItem riderItem) {
-                rider = riderItem;
-            }
-        });
+        firebase.getRider(preferences.getRiderKey(), riderItem -> rider = riderItem);
     }
 
     private void getFarmer(String farmerBarCode) {
-        firebase.getFarmerByBarCode(farmerBarCode, new FarmerQueryListener() {
-            @Override
-            public void onFarmerQueryComplete(FarmerItem farmer) {
-                isSearching = false;
-                if (farmer != null) {
-                    createJob(farmer);
-                } else {
-                    showMessage(getApplicationContext(), R.string.text_barcode_error_farmer);
-                    finish();
-                }
+        firebase.getFarmerByBarCode(farmerBarCode, farmer -> {
+            isSearching = false;
+            if (farmer != null) {
+                createJob(farmer);
+            } else {
+                showMessage(getApplicationContext(), R.string.text_barcode_error_farmer);
+                finish();
             }
         });
     }

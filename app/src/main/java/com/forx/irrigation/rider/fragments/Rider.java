@@ -69,13 +69,10 @@ public class Rider extends Fragment {
     }
 
     private void getRider() {
-        firebase.getRider(preferences.getRiderKey(), new RiderQueryListener() {
-            @Override
-            public void onRiderQueryComplete(RiderItem riderItem) {
-                rider = riderItem;
-                if (rider != null) {
-                    setData();
-                }
+        firebase.getRider(preferences.getRiderKey(), riderItem -> {
+            rider = riderItem;
+            if (rider != null) {
+                setData();
             }
         });
     }

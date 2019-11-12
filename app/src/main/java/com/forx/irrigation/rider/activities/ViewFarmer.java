@@ -12,7 +12,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.ble.OperationActivity;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.interfaces.FarmerQueryListener;
 import com.forx.irrigation.rider.interfaces.JobQueryListener;
@@ -78,28 +77,22 @@ public class ViewFarmer extends AppCompatActivity {
         tvPhoneNumber = findViewById(R.id.tvPhoneNumber);
         tvNumberOfHoses = findViewById(R.id.tvNumberOfHoses);
         bStartIrrigation = findViewById(R.id.bStartIrrigation);
-        bStartIrrigation.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent i = new Intent(getApplicationContext(), OperationActivity.class);
-                Bundle b = new Bundle();
-                b.putString(KEY_JOB, jobKey);
-                b.putInt(KEY_TIME, 2);
-                i.putExtras(b);
-                startActivity(i);
-                finish();
-            }
+        bStartIrrigation.setOnClickListener(view -> {
+            Intent i = new Intent(getApplicationContext(), Irrigation.class);
+            Bundle b = new Bundle();
+            b.putString(KEY_JOB, jobKey);
+            b.putInt(KEY_TIME, 2);
+            i.putExtras(b);
+            startActivity(i);
+            finish();
         });
     }
 
     private void getJob() {
-        firebase.getJob(jobKey, new JobQueryListener() {
-            @Override
-            public void onJobQueryComplete(JobItem job) {
-                if (job != null) {
-                    setStatus(job);
-                    getFarmer(job);
-                }
+        firebase.getJob(jobKey, job -> {
+            if (job != null) {
+                setStatus(job);
+                getFarmer(job);
             }
         });
     }
@@ -114,16 +107,13 @@ public class ViewFarmer extends AppCompatActivity {
                 break;
             case 3:
                 tvJobStatus.setText(R.string.text_completed);
-                bStartIrrigation.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View view) {
-                        Intent i = new Intent(getApplicationContext(), Summary.class);
-                        Bundle b = new Bundle();
-                        b.putString(KEY_JOB, jobKey);
-                        i.putExtras(b);
-                        startActivity(i);
-                        finish();
-                    }
+                bStartIrrigation.setOnClickListener(view -> {
+                    Intent i = new Intent(getApplicationContext(), Summary.class);
+                    Bundle b = new Bundle();
+                    b.putString(KEY_JOB, jobKey);
+                    i.putExtras(b);
+                    startActivity(i);
+                    finish();
                 });
                 break;
             case 4:
@@ -138,13 +128,10 @@ public class ViewFarmer extends AppCompatActivity {
     }
 
     private void getFarmer(JobItem job) {
-        firebase.getFarmer(job.getFarmerKey(), new FarmerQueryListener() {
-            @Override
-            public void onFarmerQueryComplete(FarmerItem farmerItem) {
-                farmer = farmerItem;
-                if (farmer != null) {
-                    setData();
-                }
+        firebase.getFarmer(job.getFarmerKey(), farmerItem -> {
+            farmer = farmerItem;
+            if (farmer != null) {
+                setData();
             }
         });
     }
