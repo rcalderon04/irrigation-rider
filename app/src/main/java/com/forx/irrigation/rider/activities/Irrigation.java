@@ -18,7 +18,7 @@ import androidx.cardview.widget.CardView;
 
 import com.clj.fastble.BleManager;
 import com.clj.fastble.callback.BleGattCallback;
-import com.clj.fastble.callback.BleScanCallback;
+import com.clj.fastble.callback.BleScanAndConnectCallback;
 import com.clj.fastble.callback.BleWriteCallback;
 import com.clj.fastble.data.BleDevice;
 import com.clj.fastble.exception.BleException;
@@ -61,7 +61,6 @@ public class Irrigation extends AppCompatActivity {
 
     //Strings
     private String jobKey;
-    public static final String DEFAULT_MAC_ADDRESS = "EF:5C:AA:19:86:A6";
     public static final String CUSTOM_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
 
     //Integers
@@ -74,6 +73,7 @@ public class Irrigation extends AppCompatActivity {
     private Boolean startedTimer = false;
 
     //BLE
+    private BleManager bleManager;
     private BleDevice bleDevice;
     private BluetoothGatt gatt;
     private BluetoothGattService bluetoothGattService;
@@ -154,7 +154,7 @@ public class Irrigation extends AppCompatActivity {
     }
 
     private void setUpBluetooth() {
-        BleManager bleManager = BleManager.getInstance();
+        bleManager = BleManager.getInstance();
         bleManager.init(getApplication());
 
         if (bleManager.isSupportBle()) {
@@ -165,20 +165,72 @@ public class Irrigation extends AppCompatActivity {
                     .setConnectOverTime(10000)
                     .setOperateTimeout(5000);
 
-            //Check whether a device is saved
-//            if (preferences.getBluetoothMacAddress() != null) {
-            connectToBluetoothDeviceWithMac(bleManager);
-//            } else {
-//                scanBluetoothDevices(bleManager);
-//            }
+            // Check whether a device is saved
+            if (preferences.getBluetoothMacAddress() == null) {
+                setUpScanRuleConfig();
+                scanBluetoothDevices();
+            } else {
+                connectToBluetoothDeviceWithMac(preferences.getBluetoothMacAddress());
+            }
         } else {
             showMessage(getApplicationContext(), R.string.text_ble_error);
         }
 
     }
 
-    private void connectToBluetoothDeviceWithMac(final BleManager bleManager) {
-        bleManager.connect(DEFAULT_MAC_ADDRESS, new BleGattCallback() {
+    private void setUpScanRuleConfig() {
+        BleScanRuleConfig scanRuleConfig = new BleScanRuleConfig.Builder()
+                .setDeviceName(true, "H2")
+                .setAutoConnect(true)
+                .setScanTimeOut(10000)
+                .build();
+        bleManager.initScanRule(scanRuleConfig);
+    }
+
+    private void scanBluetoothDevices() {
+        bleManager.scanAndConnect(new BleScanAndConnectCallback() {
+            @Override
+            public void onScanFinished(BleDevice scanResult) {
+                //No-op
+            }
+
+            @Override
+            public void onStartConnect() {
+                //No-op
+            }
+
+            @Override
+            public void onConnectFail(BleDevice bleDevice, BleException exception) {
+                //No-op
+            }
+
+            @Override
+            public void onConnectSuccess(BleDevice bleDeviceItem, BluetoothGatt gatt, int status) {
+                showMessage(getApplicationContext(), R.string.text_bluetooth_success);
+                bleDevice = bleDeviceItem;
+                preferences.setBluetoothMacAddress(bleDevice.getMac());
+                selectCharacteristic();
+            }
+
+            @Override
+            public void onDisConnected(boolean isActiveDisConnected, BleDevice device, BluetoothGatt gatt, int status) {
+                //No-op
+            }
+
+            @Override
+            public void onScanStarted(boolean success) {
+                //No-op
+            }
+
+            @Override
+            public void onScanning(BleDevice bleDevice) {
+                //No-op
+            }
+        });
+    }
+
+    private void connectToBluetoothDeviceWithMac(String macAddress) {
+        bleManager.connect(macAddress, new BleGattCallback() {
             @Override
             public void onStartConnect() {
                 //No-op
@@ -193,6 +245,7 @@ public class Irrigation extends AppCompatActivity {
             public void onConnectSuccess(BleDevice bleDeviceItem, BluetoothGatt gatt, int status) {
                 showMessage(getApplicationContext(), R.string.text_bluetooth_success);
                 bleDevice = bleDeviceItem;
+                preferences.setBluetoothMacAddress(bleDevice.getMac());
                 selectCharacteristic();
             }
 
@@ -201,45 +254,6 @@ public class Irrigation extends AppCompatActivity {
                 //No-op
             }
         });
-    }
-
-    private void scanBluetoothDevices(final BleManager bleManager) {
-        setUpScanRuleConfig(bleManager);
-        bleManager.scan(new BleScanCallback() {
-            @Override
-            public void onScanStarted(boolean success) {
-                //No-op
-            }
-
-            @Override
-            public void onScanning(BleDevice bleDevice) {
-                //No-op
-            }
-
-            @Override
-            public void onScanFinished(List<BleDevice> scanResultList) {
-                if (scanResultList.size() > 0) {
-                    bleManager.cancelScan();
-
-                    for (BleDevice bleDeviceItem : scanResultList) {
-                        if (bleDeviceItem.getName().contains("H2")) {
-                            bleDevice = bleDeviceItem;
-                            selectCharacteristic();
-                        }
-                    }
-                }
-            }
-        });
-    }
-
-    private void setUpScanRuleConfig(BleManager bleManager) {
-        BleScanRuleConfig scanRuleConfig = new BleScanRuleConfig.Builder()
-                .setDeviceName(true, "H2")
-                .setDeviceMac(DEFAULT_MAC_ADDRESS)
-                .setAutoConnect(true)
-                .setScanTimeOut(10000)
-                .build();
-        bleManager.initScanRule(scanRuleConfig);
     }
 
     public void selectCharacteristic() {
@@ -369,6 +383,21 @@ public class Irrigation extends AppCompatActivity {
             finish();
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (characteristic != null) {
+            BleManager.getInstance().stopNotify(
+                    bleDevice,
+                    characteristic.getService().getUuid().toString(),
+                    characteristic.getUuid().toString());
+        }
+
+        if (bleDevice != null) {
+            BleManager.getInstance().clearCharacterCallback(bleDevice);
+        }
     }
 
     @Override

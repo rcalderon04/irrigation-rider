@@ -16,15 +16,18 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.clj.fastble.BleManager;
 import com.clj.fastble.callback.BleGattCallback;
 import com.clj.fastble.callback.BleNotifyCallback;
+import com.clj.fastble.callback.BleScanAndConnectCallback;
 import com.clj.fastble.callback.BleWriteCallback;
 import com.clj.fastble.data.BleDevice;
 import com.clj.fastble.exception.BleException;
+import com.clj.fastble.scan.BleScanRuleConfig;
 import com.clj.fastble.utils.HexUtil;
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.models.PriceModelItem;
 import com.forx.irrigation.rider.models.RiderItem;
+import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 
 import java.util.ArrayList;
@@ -61,6 +64,7 @@ public class Summary extends AppCompatActivity {
     public static final int PROPERTY_NOTIFY = 1;
 
     //BLE
+    private BleManager bleManager;
     private BleDevice bleDevice;
     private BluetoothGatt gatt;
     private BluetoothGattService bluetoothGattService;
@@ -75,6 +79,7 @@ public class Summary extends AppCompatActivity {
     private RiderItem rider;
     private LoadingDialog loadingDialog;
     private FirebaseUtils firebase;
+    private PreferenceUtils preferences;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -97,6 +102,7 @@ public class Summary extends AppCompatActivity {
 
     private void setUp() {
         firebase = new FirebaseUtils();
+        preferences = new PreferenceUtils(this);
         loadingDialog = showLoading(this);
 
         tvTotalCost = findViewById(R.id.tvTotalCost);
@@ -107,7 +113,7 @@ public class Summary extends AppCompatActivity {
     }
 
     private void setUpBluetooth() {
-        BleManager bleManager = BleManager.getInstance();
+        bleManager = BleManager.getInstance();
         bleManager.init(getApplication());
 
         if (bleManager.isSupportBle()) {
@@ -118,20 +124,72 @@ public class Summary extends AppCompatActivity {
                     .setConnectOverTime(10000)
                     .setOperateTimeout(5000);
 
-            //Check whether a device is saved
-//            if (preferences.getBluetoothMacAddress() != null) {
-            connectToBluetoothDeviceWithMac(bleManager);
-//            } else {
-//                scanBluetoothDevices(bleManager);
-//            }
+            // Check whether a device is saved
+            if (preferences.getBluetoothMacAddress() == null) {
+                setUpScanRuleConfig();
+                scanBluetoothDevices();
+            } else {
+                connectToBluetoothDeviceWithMac(preferences.getBluetoothMacAddress());
+            }
         } else {
             showMessage(getApplicationContext(), R.string.text_ble_error);
         }
 
     }
 
-    private void connectToBluetoothDeviceWithMac(final BleManager bleManager) {
-        bleManager.connect(DEFAULT_MAC_ADDRESS, new BleGattCallback() {
+    private void setUpScanRuleConfig() {
+        BleScanRuleConfig scanRuleConfig = new BleScanRuleConfig.Builder()
+                .setDeviceName(true, "H2")
+                .setAutoConnect(true)
+                .setScanTimeOut(10000)
+                .build();
+        bleManager.initScanRule(scanRuleConfig);
+    }
+
+    private void scanBluetoothDevices() {
+        bleManager.scanAndConnect(new BleScanAndConnectCallback() {
+            @Override
+            public void onScanFinished(BleDevice scanResult) {
+                //No-op
+            }
+
+            @Override
+            public void onStartConnect() {
+                //No-op
+            }
+
+            @Override
+            public void onConnectFail(BleDevice bleDevice, BleException exception) {
+                //No-op
+            }
+
+            @Override
+            public void onConnectSuccess(BleDevice bleDeviceItem, BluetoothGatt gatt, int status) {
+                showMessage(getApplicationContext(), R.string.text_bluetooth_success);
+                bleDevice = bleDeviceItem;
+                preferences.setBluetoothMacAddress(bleDevice.getMac());
+                selectCharacteristic(PROPERTY_WRITE);
+            }
+
+            @Override
+            public void onDisConnected(boolean isActiveDisConnected, BleDevice device, BluetoothGatt gatt, int status) {
+                //No-op
+            }
+
+            @Override
+            public void onScanStarted(boolean success) {
+                //No-op
+            }
+
+            @Override
+            public void onScanning(BleDevice bleDevice) {
+                //No-op
+            }
+        });
+    }
+
+    private void connectToBluetoothDeviceWithMac(String macAddress) {
+        bleManager.connect(macAddress, new BleGattCallback() {
             @Override
             public void onStartConnect() {
                 //No-op
@@ -146,6 +204,7 @@ public class Summary extends AppCompatActivity {
             public void onConnectSuccess(BleDevice bleDeviceItem, BluetoothGatt gatt, int status) {
                 showMessage(getApplicationContext(), R.string.text_bluetooth_success);
                 bleDevice = bleDeviceItem;
+                preferences.setBluetoothMacAddress(bleDevice.getMac());
                 selectCharacteristic(PROPERTY_WRITE);
             }
 
@@ -240,16 +299,6 @@ public class Summary extends AppCompatActivity {
                 });
     }
 
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        BleManager.getInstance().stopNotify(
-                bleDevice,
-                characteristic.getService().getUuid().toString(),
-                characteristic.getUuid().toString());
-        BleManager.getInstance().clearCharacterCallback(bleDevice);
-    }
-
     private void getPriceModel() {
         firebase.getPriceModel(priceModelItem -> {
             priceModel = priceModelItem;
@@ -314,6 +363,21 @@ public class Summary extends AppCompatActivity {
             finish();
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (characteristic != null) {
+            BleManager.getInstance().stopNotify(
+                    bleDevice,
+                    characteristic.getService().getUuid().toString(),
+                    characteristic.getUuid().toString());
+        }
+
+        if (bleDevice != null) {
+            BleManager.getInstance().clearCharacterCallback(bleDevice);
+        }
     }
 
     @Override
