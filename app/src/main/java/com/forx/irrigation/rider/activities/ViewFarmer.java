@@ -13,8 +13,6 @@ import androidx.cardview.widget.CardView;
 
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
-import com.forx.irrigation.rider.interfaces.FarmerQueryListener;
-import com.forx.irrigation.rider.interfaces.JobQueryListener;
 import com.forx.irrigation.rider.models.FarmerItem;
 import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
@@ -29,21 +27,26 @@ import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
 
 @SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
-public class ViewFarmer extends AppCompatActivity {
+public class ViewFarmer extends AppCompatActivity implements View.OnClickListener {
 
     //Views
     private TextView tvToolbarText;
     private CircularImageView ivFarmerPicture;
     private TextView tvJobStatus, tvFarmerName, tvSoilType, tvLocation, tvPhoneNumber, tvNumberOfHoses;
+    private CardView bSoilVeryDry, bSoilDry, bSoilMoist;
     private CardView bStartIrrigation;
 
     //Strings
     private String jobKey;
 
-    //Products
-    private FarmerItem farmer;
+    //Soil Moisture Levels
+    private int SOIL_VERY_DRY = 0;
+    private int SOIL_DRY = 1;
+    private int SOIL_MOIST = 2;
 
     //Others
+    private FarmerItem farmer;
+    private JobItem job;
     private LoadingDialog loadingDialog;
     private FirebaseUtils firebase;
 
@@ -76,28 +79,29 @@ public class ViewFarmer extends AppCompatActivity {
         tvLocation = findViewById(R.id.tvLocation);
         tvPhoneNumber = findViewById(R.id.tvPhoneNumber);
         tvNumberOfHoses = findViewById(R.id.tvNumberOfHoses);
+
+        bSoilVeryDry = findViewById(R.id.bSoilVeryDry);
+        bSoilDry = findViewById(R.id.bSoilDry);
+        bSoilMoist = findViewById(R.id.bSoilMoist);
         bStartIrrigation = findViewById(R.id.bStartIrrigation);
-        bStartIrrigation.setOnClickListener(view -> {
-            Intent i = new Intent(getApplicationContext(), Irrigation.class);
-            Bundle b = new Bundle();
-            b.putString(KEY_JOB, jobKey);
-            b.putInt(KEY_TIME, 2);
-            i.putExtras(b);
-            startActivity(i);
-            finish();
-        });
+
+        bSoilVeryDry.setOnClickListener(this);
+        bSoilDry.setOnClickListener(this);
+        bSoilMoist.setOnClickListener(this);
+        bStartIrrigation.setOnClickListener(this);
     }
 
     private void getJob() {
-        firebase.getJob(jobKey, job -> {
+        firebase.getJob(jobKey, jobItem -> {
             if (job != null) {
-                setStatus(job);
-                getFarmer(job);
+                job = jobItem;
+                setStatus();
+                getFarmer();
             }
         });
     }
 
-    private void setStatus(JobItem job) {
+    private void setStatus() {
         switch (job.getStatus()) {
             case 1:
                 tvJobStatus.setText(R.string.text_assigned);
@@ -127,7 +131,7 @@ public class ViewFarmer extends AppCompatActivity {
         }
     }
 
-    private void getFarmer(JobItem job) {
+    private void getFarmer() {
         firebase.getFarmer(job.getFarmerKey(), farmerItem -> {
             farmer = farmerItem;
             if (farmer != null) {
@@ -143,6 +147,36 @@ public class ViewFarmer extends AppCompatActivity {
         tvPhoneNumber.setText(farmer.getPhoneNumber());
         tvNumberOfHoses.setText(formatNumber(farmer.getNumberOfHoses()));
         loadingDialog.dismiss();
+    }
+
+    @Override
+    public void onClick(View view) {
+        switch (view.getId()) {
+            case R.id.bSoilVeryDry:
+                processSoilMoisture(SOIL_VERY_DRY);
+                break;
+            case R.id.bSoilDry:
+                processSoilMoisture(SOIL_DRY);
+                break;
+            case R.id.bSoilMoist:
+                processSoilMoisture(SOIL_MOIST);
+                break;
+            case R.id.bStartIrrigation:
+                Intent i = new Intent(getApplicationContext(), Irrigation.class);
+                Bundle b = new Bundle();
+                b.putString(KEY_JOB, jobKey);
+                b.putInt(KEY_TIME, 2);
+                i.putExtras(b);
+                startActivity(i);
+                finish();
+                break;
+        }
+    }
+
+    private void processSoilMoisture(int soilMoisture) {
+        bStartIrrigation.setVisibility(View.VISIBLE);
+        job.setSoilDepletion(soilMoisture);
+        firebase.updateJob(jobKey, job);
     }
 
     @Override

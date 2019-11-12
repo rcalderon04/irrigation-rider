@@ -16,7 +16,7 @@ public class FarmerItem {
     private int hoseLengthRequired;
     private int numberOfHoses;
     private int pumpElevationChange;
-    private String soilType;
+    private int soilType;
     private int serviceTime;
     private int recommendedTotalWater;
     private int recommendedPumpFlowRate;
@@ -130,11 +130,11 @@ public class FarmerItem {
         this.pumpElevationChange = pumpElevationChange;
     }
 
-    public String getSoilType() {
+    public int getSoilType() {
         return soilType;
     }
 
-    public void setSoilType(String soilType) {
+    public void setSoilType(int soilType) {
         this.soilType = soilType;
     }
 
