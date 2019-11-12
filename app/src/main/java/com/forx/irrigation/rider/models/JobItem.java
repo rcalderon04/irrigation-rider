@@ -29,7 +29,7 @@ public class JobItem {
     private String hardwareTimeSeries;
     private int fuelConsumed;
     private int waterDelivered;
-    private int moneyOwedToRuder;
+    private int moneyOwedToRider;
     private int soilDepletion;
     private int weedPresenceLevel;
     private String farmPhotograph;
@@ -244,12 +244,12 @@ public class JobItem {
         this.waterDelivered = waterDelivered;
     }
 
-    public int getMoneyOwedToRuder() {
-        return moneyOwedToRuder;
+    public int getMoneyOwedToRider() {
+        return moneyOwedToRider;
     }
 
-    public void setMoneyOwedToRuder(int moneyOwedToRuder) {
-        this.moneyOwedToRuder = moneyOwedToRuder;
+    public void setMoneyOwedToRider(int moneyOwedToRider) {
+        this.moneyOwedToRider = moneyOwedToRider;
     }
 
     public int getSoilDepletion() {

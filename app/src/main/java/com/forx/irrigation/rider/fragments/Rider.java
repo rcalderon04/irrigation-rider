@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment;
 
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
+import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.models.RiderItem;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
@@ -30,13 +31,11 @@ public class Rider extends Fragment {
     private CircularImageView ivRiderPicture;
     private TextView tvRiderName, tvRiderPhoneNumber, tvAmountOwed, tvRiderStatus;
 
-    //Strings
-    private String riderKey;
-
-    //Products
-    private RiderItem rider;
+    //Integers
+    private int amountRiderOwed;
 
     //Others
+    private RiderItem rider;
     private LoadingDialog loadingDialog;
     private PreferenceUtils preferences;
     private FirebaseUtils firebase;
@@ -67,15 +66,28 @@ public class Rider extends Fragment {
         firebase.getRider(preferences.getRiderKey(), riderItem -> {
             rider = riderItem;
             if (rider != null) {
-                setData();
+                processRiderOwed();
             }
+        });
+    }
+
+    private void processRiderOwed() {
+        firebase.getJobsByRider(rider.getKey(), jobs -> {
+            amountRiderOwed = 0;
+            for (JobItem job : jobs) {
+                amountRiderOwed += job.getMoneyOwedToRider();
+            }
+
+            rider.setAmountOwed(amountRiderOwed);
+            firebase.updateRider(rider.getKey(), rider);
+            setData();
         });
     }
 
     private void setData() {
         tvRiderName.setText(rider.getName());
         tvRiderPhoneNumber.setText(rider.getPhoneNumber());
-        tvAmountOwed.setText(String.format(Locale.getDefault(), "UGX %s", formatNumber(rider.getAmountOwed())));
+        tvAmountOwed.setText(String.format(Locale.getDefault(), "UGX %s", formatNumber(amountRiderOwed)));
         tvRiderStatus.setText(R.string.text_active);
         loadingDialog.dismiss();
     }

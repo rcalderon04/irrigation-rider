@@ -59,7 +59,7 @@ public class Summary extends AppCompatActivity {
     public static final String CUSTOM_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
 
     //Integers
-    private float totalCost;
+    private int totalCost;
 
     //Characteristic Properties
     public static final int PROPERTY_WRITE = 0;
@@ -379,7 +379,8 @@ public class Summary extends AppCompatActivity {
     }
 
     private void setRiderOwed() {
-        rider.setAmountOwed((int) totalCost);
+        int amountOwed = rider.getAmountOwed() + totalCost;
+        rider.setAmountOwed(amountOwed);
         firebase.updateRider(job.getRiderKey(), rider);
     }
 
