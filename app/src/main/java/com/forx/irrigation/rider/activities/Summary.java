@@ -290,13 +290,17 @@ public class Summary extends AppCompatActivity {
 
                         @Override
                         public void onNotifySuccess() {
-                            progressDialog.show();
+                            if (!isFinishing()) {
+                                progressDialog.show();
+                            }
                         }
 
                         @Override
                         public void onNotifyFailure(final BleException exception) {
                             showMessage(getApplicationContext(), R.string.text_bluetooth_error);
-                            progressDialog.dismiss();
+                            if (!isFinishing()) {
+                                progressDialog.dismiss();
+                            }
                         }
 
                         @Override
@@ -309,7 +313,9 @@ public class Summary extends AppCompatActivity {
                                     pumpTimeSeries.add(HexUtil.formatHexString(data, true));
 
                                     if (pumpTimeSeries.size() == 63) {
-                                        progressDialog.dismiss();
+                                        if (!isFinishing()) {
+                                            progressDialog.dismiss();
+                                        }
                                         setIrrigationCost();
                                     }
                                 }
@@ -342,7 +348,7 @@ public class Summary extends AppCompatActivity {
     }
 
     private void setIrrigationCost() {
-        tvTotalCost.setText(formatNumber(calculateIrrigationCost(job, pumpTimeSeries)));
+        tvTotalCost.setText(formatNumber(calculateIrrigationCost(priceModel, job, pumpTimeSeries)));
     }
 
     private void processJob() {

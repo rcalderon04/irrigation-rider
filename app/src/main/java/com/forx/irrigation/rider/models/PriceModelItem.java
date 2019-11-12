@@ -3,44 +3,62 @@ package com.forx.irrigation.rider.models;
 @SuppressWarnings({"unused", "FieldCanBeLocal"})
 public class PriceModelItem {
 
-    private int version;
-    private float fuelCostConversion;
-    private float rpmFuelConversion;
-    private float timeCostConversion;
+    private float targetRpm;
+    private float branchRate;
+    private float transportFee;
+    private float riderRate;
+    private float fuelRate;
+    private float roundToNearest;
 
     public PriceModelItem() {
         //No-op
     }
 
-    public int getVersion() {
-        return version;
+    public float getTargetRpm() {
+        return targetRpm;
     }
 
-    public void setVersion(int version) {
-        this.version = version;
+    public void setTargetRpm(float targetRpm) {
+        this.targetRpm = targetRpm;
     }
 
-    public float getFuelCostConversion() {
-        return fuelCostConversion;
+    public float getBranchRate() {
+        return branchRate;
     }
 
-    public void setFuelCostConversion(float fuelCostConversion) {
-        this.fuelCostConversion = fuelCostConversion;
+    public void setBranchRate(float branchRate) {
+        this.branchRate = branchRate;
     }
 
-    public float getRpmFuelConversion() {
-        return rpmFuelConversion;
+    public float getTransportFee() {
+        return transportFee;
     }
 
-    public void setRpmFuelConversion(float rpmFuelConversion) {
-        this.rpmFuelConversion = rpmFuelConversion;
+    public void setTransportFee(float transportFee) {
+        this.transportFee = transportFee;
     }
 
-    public float getTimeCostConversion() {
-        return timeCostConversion;
+    public float getRiderRate() {
+        return riderRate;
     }
 
-    public void setTimeCostConversion(float timeCostConversion) {
-        this.timeCostConversion = timeCostConversion;
+    public void setRiderRate(float riderRate) {
+        this.riderRate = riderRate;
+    }
+
+    public float getFuelRate() {
+        return fuelRate;
+    }
+
+    public void setFuelRate(float fuelRate) {
+        this.fuelRate = fuelRate;
+    }
+
+    public float getRoundToNearest() {
+        return roundToNearest;
+    }
+
+    public void setRoundToNearest(float roundToNearest) {
+        this.roundToNearest = roundToNearest;
     }
 }

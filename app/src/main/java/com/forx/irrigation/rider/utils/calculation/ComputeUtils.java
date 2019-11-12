@@ -3,6 +3,7 @@ package com.forx.irrigation.rider.utils.calculation;
 import com.forx.irrigation.rider.models.DataPoint;
 import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.models.MotoOpPoint;
+import com.forx.irrigation.rider.models.PriceModelItem;
 import com.forx.irrigation.rider.models.TimeSeries;
 
 import org.joda.time.DateTime;
@@ -26,7 +27,7 @@ public class ComputeUtils {
     private int irrigationDurationInSeconds = 120;
     private static int dt = 64;
 
-    public static int calculateIrrigationCost(JobItem job, ArrayList<String> pumpTimeSeries) {
+    public static int calculateIrrigationCost(PriceModelItem priceModel, JobItem job, ArrayList<String> pumpTimeSeries) {
         DateTime timeStart = new DateTime(job.getIrrigationStart());
         DateTime timeStop = new DateTime(job.getIrrigationStop());
 
@@ -71,23 +72,23 @@ public class ComputeUtils {
 
 //        Compute pricing subcomponents using database priceModel
 //        job🡪costFuel = job 🡪fuelConsumed * priceModel🡪fuelRate
-        int costFuel = fuelConsumed * fuelRate;
+        float costFuel = fuelConsumed * priceModel.getFuelRate();
 
 //        job 🡪costRider = job 🡪actualServiceTime [hours] * priceModel🡪riderRate
-        int costRider = actualServiceTime * riderRate;
+        float costRider = actualServiceTime * priceModel.getRiderRate();
 
 //        job 🡪costTransport = priceModel🡪transportFee
-        int costTransport = transportFee;
+        float costTransport = priceModel.getTransportFee();
 
 //        job 🡪costBranch = priceModel🡪branchRate
-        int costBranch = branchRate;
+        float costBranch = priceModel.getBranchRate();
 
 //        compute irrigationPrice
 //        job🡪irrigationPrice = costFuel + costRider + costTransport + costBranch
-        int irrigationPrice = costFuel + costRider + costTransport + costBranch;
+        float irrigationPrice = costFuel + costRider + costTransport + costBranch;
 
 //        round job 🡪irrigationPrice using priceModel🡪roundToNearest (default 500 UGX)
-        return (int) Math.round(irrigationPrice / 100.0) * 100;
+        return (int) (Math.round(irrigationPrice / priceModel.getRoundToNearest()) * priceModel.getRoundToNearest());
     }
 
     private static int calculateFuelConsumed(ArrayList<MotoOpPoint> motoOpPoints) {
