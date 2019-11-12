@@ -357,7 +357,7 @@ public class Summary extends AppCompatActivity {
             int negotiatedPrice = Integer.parseInt(negotiatedPriceString);
             if (negotiatedPrice >= totalCost * 0.85) {
                 setOrderPaid();
-                setRiderOwed();
+                updateRiderData();
                 finish();
             } else {
                 showMessage(getApplicationContext(), R.string.text_error_negotiated_price);
@@ -378,9 +378,13 @@ public class Summary extends AppCompatActivity {
         firebase.updateJob(jobKey, job);
     }
 
-    private void setRiderOwed() {
+    private void updateRiderData() {
         int amountOwed = rider.getAmountOwed() + totalCost;
         rider.setAmountOwed(amountOwed);
+
+        int numberOfJobsCompleted = rider.getJobsCompleted() + 1;
+        rider.setJobsCompleted(numberOfJobsCompleted);
+
         firebase.updateRider(job.getRiderKey(), rider);
     }
 
