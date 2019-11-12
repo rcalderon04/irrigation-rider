@@ -43,7 +43,7 @@ public class JobsAdapter extends RecyclerView.Adapter<JobsAdapter.ViewHolder> {
         holder.tvFarmerName.setText(job.getFarmerName());
         holder.tvPhoneNumber.setText(job.getFarmerPhoneNumber());
         holder.tvLocation.setText(job.getLocation());
-        holder.tvTime.setReferenceTime(formatTime(job.getTime()).getTime());
+        holder.tvTime.setReferenceTime(formatTime(job.getJobCreationDate()).getTime());
 
         switch (job.getStatus()) {
             case 0:

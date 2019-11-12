@@ -11,16 +11,30 @@ public class JobItem {
     private String farmerKey;
     private String farmerName;
     private String farmerPhoneNumber;
-    private String soilType;
-    private String location;
+    private String jobCreationDate;
+    private String irrigationDate;
+    private int status;
     private String irrigationStart;
     private String irrigationStop;
-    private int totalCost;
-    private int agreedOnPrice;
-    private int moneyOwedToRider;
+    private int actualServiceTime;
+    private String hardwareId;
+    private int costFuel;
+    private int costRider;
+    private int costTransport;
+    private int costBranch;
+    private int irrigationPrice;
+    private int additionalServicesPrice;
+    private int totalPrice;
+    private int agreedUponPrice;
     private String hardwareTimeSeries;
-    private int status;
-    private String time;
+    private int fuelConsumed;
+    private int waterDelivered;
+    private int moneyOwedToRuder;
+    private int soilDepletion;
+    private int weedPresenceLevel;
+    private String farmPhotograph;
+    private String soilType;
+    private String location;
 
     public JobItem() {
         //No-op
@@ -35,7 +49,7 @@ public class JobItem {
         this.soilType = farmer.getSoilType();
         this.location = farmer.getPlotAddress();
         this.status = 1;
-        this.time = generateTimestamp();
+        this.jobCreationDate = generateTimestamp();
     }
 
     public String getKey() {
@@ -86,20 +100,28 @@ public class JobItem {
         this.farmerPhoneNumber = farmerPhoneNumber;
     }
 
-    public String getSoilType() {
-        return soilType;
+    public String getJobCreationDate() {
+        return jobCreationDate;
     }
 
-    public void setSoilType(String soilType) {
-        this.soilType = soilType;
+    public void setJobCreationDate(String jobCreationDate) {
+        this.jobCreationDate = jobCreationDate;
     }
 
-    public String getLocation() {
-        return location;
+    public String getIrrigationDate() {
+        return irrigationDate;
     }
 
-    public void setLocation(String location) {
-        this.location = location;
+    public void setIrrigationDate(String irrigationDate) {
+        this.irrigationDate = irrigationDate;
+    }
+
+    public int getStatus() {
+        return status;
+    }
+
+    public void setStatus(int status) {
+        this.status = status;
     }
 
     public String getIrrigationStart() {
@@ -118,28 +140,84 @@ public class JobItem {
         this.irrigationStop = irrigationStop;
     }
 
-    public int getTotalCost() {
-        return totalCost;
+    public int getActualServiceTime() {
+        return actualServiceTime;
     }
 
-    public void setTotalCost(int totalCost) {
-        this.totalCost = totalCost;
+    public void setActualServiceTime(int actualServiceTime) {
+        this.actualServiceTime = actualServiceTime;
     }
 
-    public int getAgreedOnPrice() {
-        return agreedOnPrice;
+    public String getHardwareId() {
+        return hardwareId;
     }
 
-    public void setAgreedOnPrice(int agreedOnPrice) {
-        this.agreedOnPrice = agreedOnPrice;
+    public void setHardwareId(String hardwareId) {
+        this.hardwareId = hardwareId;
     }
 
-    public int getMoneyOwedToRider() {
-        return moneyOwedToRider;
+    public int getCostFuel() {
+        return costFuel;
     }
 
-    public void setMoneyOwedToRider(int moneyOwedToRider) {
-        this.moneyOwedToRider = moneyOwedToRider;
+    public void setCostFuel(int costFuel) {
+        this.costFuel = costFuel;
+    }
+
+    public int getCostRider() {
+        return costRider;
+    }
+
+    public void setCostRider(int costRider) {
+        this.costRider = costRider;
+    }
+
+    public int getCostTransport() {
+        return costTransport;
+    }
+
+    public void setCostTransport(int costTransport) {
+        this.costTransport = costTransport;
+    }
+
+    public int getCostBranch() {
+        return costBranch;
+    }
+
+    public void setCostBranch(int costBranch) {
+        this.costBranch = costBranch;
+    }
+
+    public int getIrrigationPrice() {
+        return irrigationPrice;
+    }
+
+    public void setIrrigationPrice(int irrigationPrice) {
+        this.irrigationPrice = irrigationPrice;
+    }
+
+    public int getAdditionalServicesPrice() {
+        return additionalServicesPrice;
+    }
+
+    public void setAdditionalServicesPrice(int additionalServicesPrice) {
+        this.additionalServicesPrice = additionalServicesPrice;
+    }
+
+    public int getTotalPrice() {
+        return totalPrice;
+    }
+
+    public void setTotalPrice(int totalPrice) {
+        this.totalPrice = totalPrice;
+    }
+
+    public int getAgreedUponPrice() {
+        return agreedUponPrice;
+    }
+
+    public void setAgreedUponPrice(int agreedUponPrice) {
+        this.agreedUponPrice = agreedUponPrice;
     }
 
     public String getHardwareTimeSeries() {
@@ -150,19 +228,67 @@ public class JobItem {
         this.hardwareTimeSeries = hardwareTimeSeries;
     }
 
-    public int getStatus() {
-        return status;
+    public int getFuelConsumed() {
+        return fuelConsumed;
     }
 
-    public void setStatus(int status) {
-        this.status = status;
+    public void setFuelConsumed(int fuelConsumed) {
+        this.fuelConsumed = fuelConsumed;
     }
 
-    public String getTime() {
-        return time;
+    public int getWaterDelivered() {
+        return waterDelivered;
     }
 
-    public void setTime(String time) {
-        this.time = time;
+    public void setWaterDelivered(int waterDelivered) {
+        this.waterDelivered = waterDelivered;
+    }
+
+    public int getMoneyOwedToRuder() {
+        return moneyOwedToRuder;
+    }
+
+    public void setMoneyOwedToRuder(int moneyOwedToRuder) {
+        this.moneyOwedToRuder = moneyOwedToRuder;
+    }
+
+    public int getSoilDepletion() {
+        return soilDepletion;
+    }
+
+    public void setSoilDepletion(int soilDepletion) {
+        this.soilDepletion = soilDepletion;
+    }
+
+    public int getWeedPresenceLevel() {
+        return weedPresenceLevel;
+    }
+
+    public void setWeedPresenceLevel(int weedPresenceLevel) {
+        this.weedPresenceLevel = weedPresenceLevel;
+    }
+
+    public String getFarmPhotograph() {
+        return farmPhotograph;
+    }
+
+    public void setFarmPhotograph(String farmPhotograph) {
+        this.farmPhotograph = farmPhotograph;
+    }
+
+    public String getSoilType() {
+        return soilType;
+    }
+
+    public void setSoilType(String soilType) {
+        this.soilType = soilType;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
     }
 }

@@ -8,7 +8,7 @@ public class RiderItem {
     private String phoneNumber;
     private String barcode;
     private int amountOwed;
-    private String lastOrder;
+    private int jobsCompleted;
 
     public RiderItem() {
         //No-op
@@ -60,13 +60,11 @@ public class RiderItem {
         this.amountOwed = amountOwed;
     }
 
-    public String getLastOrder() {
-        return lastOrder;
+    public int getJobsCompleted() {
+        return jobsCompleted;
     }
 
-    public void setLastOrder(String lastOrder) {
-        this.lastOrder = lastOrder;
+    public void setJobsCompleted(int jobsCompleted) {
+        this.jobsCompleted = jobsCompleted;
     }
-
-
 }

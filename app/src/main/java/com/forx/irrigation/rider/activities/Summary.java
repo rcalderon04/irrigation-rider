@@ -372,7 +372,7 @@ public class Summary extends AppCompatActivity {
         String negotiatedPriceString = etNegotiatedPrice.getText().toString().trim();
         if (negotiatedPriceString.length() > 0) {
             int negotiatedPrice = Integer.parseInt(negotiatedPriceString);
-            job.setAgreedOnPrice(negotiatedPrice);
+            job.setAgreedUponPrice(negotiatedPrice);
         }
 
         firebase.updateJob(jobKey, job);

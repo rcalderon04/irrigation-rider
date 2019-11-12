@@ -371,7 +371,7 @@ public class Utils {
     }
 
     public static void sortJobsChronologically(ArrayList<JobItem> jobs) {
-        Collections.sort(jobs, (job1, job2) -> Double.compare(formatTime(job2.getTime()).getTime(), formatTime(job1.getTime()).getTime()));
+        Collections.sort(jobs, (job1, job2) -> Double.compare(formatTime(job2.getJobCreationDate()).getTime(), formatTime(job1.getJobCreationDate()).getTime()));
     }
 
     public static String formatTime(int numberOfSeconds) {

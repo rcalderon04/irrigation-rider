@@ -9,16 +9,17 @@ public class FarmerItem {
     private String picture;
     private int groupId;
     private String plotAddress;
-    private LocationItem farmLocation;
-    private LocationItem waterSourceLocation;
+    private LocationItem plotGps;
     private int waterSourceType;
+    private LocationItem waterSourceGps;
     private int plotSize;
-    private boolean active;
-    private String lastService;
-    private int hoseLength;
+    private int hoseLengthRequired;
     private int numberOfHoses;
-    private int serviceTime;
+    private int pumpElevationChange;
     private String soilType;
+    private int serviceTime;
+    private int recommendedTotalWater;
+    private int recommendedPumpFlowRate;
     private String barCode;
 
     public FarmerItem() {
@@ -73,20 +74,12 @@ public class FarmerItem {
         this.plotAddress = plotAddress;
     }
 
-    public LocationItem getFarmLocation() {
-        return farmLocation;
+    public LocationItem getPlotGps() {
+        return plotGps;
     }
 
-    public void setFarmLocation(LocationItem farmLocation) {
-        this.farmLocation = farmLocation;
-    }
-
-    public LocationItem getWaterSourceLocation() {
-        return waterSourceLocation;
-    }
-
-    public void setWaterSourceLocation(LocationItem waterSourceLocation) {
-        this.waterSourceLocation = waterSourceLocation;
+    public void setPlotGps(LocationItem plotGps) {
+        this.plotGps = plotGps;
     }
 
     public int getWaterSourceType() {
@@ -97,6 +90,14 @@ public class FarmerItem {
         this.waterSourceType = waterSourceType;
     }
 
+    public LocationItem getWaterSourceGps() {
+        return waterSourceGps;
+    }
+
+    public void setWaterSourceGps(LocationItem waterSourceGps) {
+        this.waterSourceGps = waterSourceGps;
+    }
+
     public int getPlotSize() {
         return plotSize;
     }
@@ -105,28 +106,12 @@ public class FarmerItem {
         this.plotSize = plotSize;
     }
 
-    public boolean isActive() {
-        return active;
+    public int getHoseLengthRequired() {
+        return hoseLengthRequired;
     }
 
-    public void setActive(boolean active) {
-        this.active = active;
-    }
-
-    public String getLastService() {
-        return lastService;
-    }
-
-    public void setLastService(String lastService) {
-        this.lastService = lastService;
-    }
-
-    public int getHoseLength() {
-        return hoseLength;
-    }
-
-    public void setHoseLength(int hoseLength) {
-        this.hoseLength = hoseLength;
+    public void setHoseLengthRequired(int hoseLengthRequired) {
+        this.hoseLengthRequired = hoseLengthRequired;
     }
 
     public int getNumberOfHoses() {
@@ -137,12 +122,12 @@ public class FarmerItem {
         this.numberOfHoses = numberOfHoses;
     }
 
-    public int getServiceTime() {
-        return serviceTime;
+    public int getPumpElevationChange() {
+        return pumpElevationChange;
     }
 
-    public void setServiceTime(int serviceTime) {
-        this.serviceTime = serviceTime;
+    public void setPumpElevationChange(int pumpElevationChange) {
+        this.pumpElevationChange = pumpElevationChange;
     }
 
     public String getSoilType() {
@@ -151,6 +136,30 @@ public class FarmerItem {
 
     public void setSoilType(String soilType) {
         this.soilType = soilType;
+    }
+
+    public int getServiceTime() {
+        return serviceTime;
+    }
+
+    public void setServiceTime(int serviceTime) {
+        this.serviceTime = serviceTime;
+    }
+
+    public int getRecommendedTotalWater() {
+        return recommendedTotalWater;
+    }
+
+    public void setRecommendedTotalWater(int recommendedTotalWater) {
+        this.recommendedTotalWater = recommendedTotalWater;
+    }
+
+    public int getRecommendedPumpFlowRate() {
+        return recommendedPumpFlowRate;
+    }
+
+    public void setRecommendedPumpFlowRate(int recommendedPumpFlowRate) {
+        this.recommendedPumpFlowRate = recommendedPumpFlowRate;
     }
 
     public String getBarCode() {
