@@ -5,7 +5,6 @@ import android.bluetooth.BluetoothGattCharacteristic;
 import android.bluetooth.BluetoothGattService;
 import android.content.Context;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.MenuItem;
 import android.widget.Button;
 import android.widget.EditText;
@@ -140,11 +139,12 @@ public class Summary extends AppCompatActivity {
 
             @Override
             public void onConnectFail(BleDevice bleDevice, BleException exception) {
-                //TODO: Try and reconnect
+                showMessage(getApplicationContext(), R.string.text_bluetooth_error);
             }
 
             @Override
             public void onConnectSuccess(BleDevice bleDeviceItem, BluetoothGatt gatt, int status) {
+                showMessage(getApplicationContext(), R.string.text_bluetooth_success);
                 bleDevice = bleDeviceItem;
                 selectCharacteristic(PROPERTY_WRITE);
             }
@@ -158,9 +158,9 @@ public class Summary extends AppCompatActivity {
 
     public void selectCharacteristic(int characteristicProperty) {
         gatt = BleManager.getInstance().getBluetoothGatt(bleDevice);
-        for (BluetoothGattService service1 : gatt.getServices()) {
-            if (service1.getUuid().toString().equals(CUSTOM_SERVICE_UUID)) {
-                bluetoothGattService = service1;
+        for (BluetoothGattService serviceItem : gatt.getServices()) {
+            if (serviceItem.getUuid().toString().equals(CUSTOM_SERVICE_UUID)) {
+                bluetoothGattService = serviceItem;
             }
         }
 
@@ -176,7 +176,6 @@ public class Summary extends AppCompatActivity {
         switch (characteristicPosition) {
             case PROPERTY_WRITE: {
                 writeToDevice();
-                Log.d("YAYA", "WRITE CHARACTERISTIC");
             }
             break;
             case PROPERTY_NOTIFY: {
@@ -201,13 +200,14 @@ public class Summary extends AppCompatActivity {
 
                     @Override
                     public void onWriteFailure(final BleException exception) {
-                        //TODO: Add error handling
+                        showMessage(getApplicationContext(), R.string.text_bluetooth_error);
                     }
                 });
     }
 
     private void notifyDevice() {
         pumpTimeSeries.clear();
+        loadingDialog.show();
         BleManager.getInstance().notify(
                 bleDevice,
                 characteristic.getService().getUuid().toString(),
@@ -221,16 +221,19 @@ public class Summary extends AppCompatActivity {
 
                     @Override
                     public void onNotifyFailure(final BleException exception) {
-                        //TODO: Add error handling
+                        showMessage(getApplicationContext(), R.string.text_bluetooth_error);
                     }
 
                     @Override
                     public void onCharacteristicChanged(byte[] data) {
                         runOnUiThread(() -> {
-                            if (pumpTimeSeries.size() >= 10) {
+                            if (pumpTimeSeries.size() <= 63) {
                                 pumpTimeSeries.add(HexUtil.formatHexString(characteristic.getValue(), true));
-                            } else {
-                                setIrrigationCost();
+
+                                if (pumpTimeSeries.size() == 63) {
+                                    loadingDialog.dismiss();
+                                    setIrrigationCost();
+                                }
                             }
                         });
                     }
@@ -282,10 +285,10 @@ public class Summary extends AppCompatActivity {
                 setRiderOwed();
                 finish();
             } else {
-                showMessage(getApplicationContext(), R.string.text_error_negociated_price);
+                showMessage(getApplicationContext(), R.string.text_error_negotiated_price);
             }
         } else {
-            showMessage(getApplicationContext(), R.string.text_error_negociated_price);
+            showMessage(getApplicationContext(), R.string.text_error_negotiated_price);
         }
     }
 

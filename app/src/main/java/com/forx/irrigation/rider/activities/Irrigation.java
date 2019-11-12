@@ -1,7 +1,9 @@
 package com.forx.irrigation.rider.activities;
 
+import android.bluetooth.BluetoothGatt;
+import android.bluetooth.BluetoothGattCharacteristic;
+import android.bluetooth.BluetoothGattService;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.MenuItem;
@@ -14,13 +16,20 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 
+import com.clj.fastble.BleManager;
+import com.clj.fastble.callback.BleGattCallback;
+import com.clj.fastble.callback.BleScanCallback;
+import com.clj.fastble.callback.BleWriteCallback;
+import com.clj.fastble.data.BleDevice;
+import com.clj.fastble.exception.BleException;
+import com.clj.fastble.scan.BleScanRuleConfig;
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
-import com.forx.irrigation.rider.interfaces.JobQueryListener;
 import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 
+import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
 
@@ -36,6 +45,7 @@ import static com.forx.irrigation.rider.utils.Utils.formatTime;
 import static com.forx.irrigation.rider.utils.Utils.generateTimestamp;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
+import static com.forx.irrigation.rider.utils.Utils.showMessage;
 
 @SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
 public class Irrigation extends AppCompatActivity {
@@ -51,6 +61,8 @@ public class Irrigation extends AppCompatActivity {
 
     //Strings
     private String jobKey;
+    public static final String DEFAULT_MAC_ADDRESS = "EF:5C:AA:19:86:A6";
+    public static final String CUSTOM_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
 
     //Integers
     private int recommendedIrrigationTime;
@@ -61,6 +73,12 @@ public class Irrigation extends AppCompatActivity {
     private Boolean isPaused = false;
     private Boolean startedTimer = false;
 
+    //BLE
+    private BleDevice bleDevice;
+    private BluetoothGatt gatt;
+    private BluetoothGattService bluetoothGattService;
+    private BluetoothGattCharacteristic characteristic;
+
     //Others
     private JobItem job;
     private Timer irrigationTimer = new Timer();
@@ -68,7 +86,6 @@ public class Irrigation extends AppCompatActivity {
     private LoadingDialog loadingDialog;
     private FirebaseUtils firebase;
     private PreferenceUtils preferences;
-
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -111,6 +128,8 @@ public class Irrigation extends AppCompatActivity {
         });
 
         bStopIrrigation.setOnClickListener(view -> showStopIrrigationDialog());
+
+        setUpBluetooth();
     }
 
     private void getJob() {
@@ -132,6 +151,141 @@ public class Irrigation extends AppCompatActivity {
                 })
                 .setIcon(android.R.drawable.ic_dialog_alert)
                 .show();
+    }
+
+    private void setUpBluetooth() {
+        BleManager bleManager = BleManager.getInstance();
+        bleManager.init(getApplication());
+
+        if (bleManager.isSupportBle()) {
+            bleManager.enableBluetooth();
+            bleManager.enableLog(true)
+                    .setReConnectCount(1, 5000)
+                    .setSplitWriteNum(20)
+                    .setConnectOverTime(10000)
+                    .setOperateTimeout(5000);
+
+            //Check whether a device is saved
+//            if (preferences.getBluetoothMacAddress() != null) {
+            connectToBluetoothDeviceWithMac(bleManager);
+//            } else {
+//                scanBluetoothDevices(bleManager);
+//            }
+        } else {
+            showMessage(getApplicationContext(), R.string.text_ble_error);
+        }
+
+    }
+
+    private void connectToBluetoothDeviceWithMac(final BleManager bleManager) {
+        bleManager.connect(DEFAULT_MAC_ADDRESS, new BleGattCallback() {
+            @Override
+            public void onStartConnect() {
+                //No-op
+            }
+
+            @Override
+            public void onConnectFail(BleDevice bleDevice, BleException exception) {
+                showMessage(getApplicationContext(), R.string.text_bluetooth_error);
+            }
+
+            @Override
+            public void onConnectSuccess(BleDevice bleDeviceItem, BluetoothGatt gatt, int status) {
+                showMessage(getApplicationContext(), R.string.text_bluetooth_success);
+                bleDevice = bleDeviceItem;
+                selectCharacteristic();
+            }
+
+            @Override
+            public void onDisConnected(boolean isActiveDisConnected, BleDevice bleDevice, BluetoothGatt gatt, int status) {
+                //No-op
+            }
+        });
+    }
+
+    private void scanBluetoothDevices(final BleManager bleManager) {
+        setUpScanRuleConfig(bleManager);
+        bleManager.scan(new BleScanCallback() {
+            @Override
+            public void onScanStarted(boolean success) {
+                //No-op
+            }
+
+            @Override
+            public void onScanning(BleDevice bleDevice) {
+                //No-op
+            }
+
+            @Override
+            public void onScanFinished(List<BleDevice> scanResultList) {
+                if (scanResultList.size() > 0) {
+                    bleManager.cancelScan();
+
+                    for (BleDevice bleDeviceItem : scanResultList) {
+                        if (bleDeviceItem.getName().contains("H2")) {
+                            bleDevice = bleDeviceItem;
+                            selectCharacteristic();
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    private void setUpScanRuleConfig(BleManager bleManager) {
+        BleScanRuleConfig scanRuleConfig = new BleScanRuleConfig.Builder()
+                .setDeviceName(true, "H2")
+                .setDeviceMac(DEFAULT_MAC_ADDRESS)
+                .setAutoConnect(true)
+                .setScanTimeOut(10000)
+                .build();
+        bleManager.initScanRule(scanRuleConfig);
+    }
+
+    public void selectCharacteristic() {
+        gatt = BleManager.getInstance().getBluetoothGatt(bleDevice);
+        for (BluetoothGattService serviceItem : gatt.getServices()) {
+            if (serviceItem.getUuid().toString().equals(CUSTOM_SERVICE_UUID)) {
+                bluetoothGattService = serviceItem;
+            }
+        }
+
+        if (bluetoothGattService != null) {
+            processCharacteristic(bluetoothGattService);
+        }
+    }
+
+    public void processCharacteristic(BluetoothGattService service) {
+        List<BluetoothGattCharacteristic> characteristics = service.getCharacteristics();
+        characteristic = characteristics.get(0);
+    }
+
+    private void writeToDevice(boolean startIrrigation) {
+        byte[] commandByte;
+
+        if (startIrrigation) {
+            commandByte = new byte[]{104};
+        } else {
+            commandByte = new byte[]{50};
+        }
+
+        BleManager.getInstance().write(
+                bleDevice,
+                characteristic.getService().getUuid().toString(),
+                characteristic.getUuid().toString(),
+                commandByte,
+                new BleWriteCallback() {
+
+                    @Override
+                    public void onWriteSuccess(final int current, final int total, final byte[] justWrite) {
+                        //No-op
+                    }
+
+                    @Override
+                    public void onWriteFailure(final BleException exception) {
+                        showMessage(getApplicationContext(), R.string.text_bluetooth_error);
+                    }
+                });
     }
 
     private TimerTask createTimerTask() {
@@ -168,6 +322,8 @@ public class Irrigation extends AppCompatActivity {
                 irrigationTimer = new Timer();
                 irrigationTimer.scheduleAtFixedRate(createTimerTask(), 0, 1000);
             }
+
+            writeToDevice(true);
         } else {
             isPaused = false;
             startIrrigation();
@@ -180,6 +336,7 @@ public class Irrigation extends AppCompatActivity {
     }
 
     private void stopIrrigation() {
+        writeToDevice(false);
         isIrrigating = false;
         bStartIrrigation.setVisibility(View.INVISIBLE);
         bStopIrrigation.setVisibility(View.INVISIBLE);
@@ -213,7 +370,6 @@ public class Irrigation extends AppCompatActivity {
         }
         return super.onOptionsItemSelected(item);
     }
-
 
     @Override
     protected void attachBaseContext(Context newBase) {
