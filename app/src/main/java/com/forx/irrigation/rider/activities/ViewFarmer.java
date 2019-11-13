@@ -23,6 +23,7 @@ import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
 import static com.forx.irrigation.rider.app.Constants.KEY_TIME;
 import static com.forx.irrigation.rider.utils.Utils.formatNumber;
+import static com.forx.irrigation.rider.utils.Utils.getSoilType;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
 
@@ -93,7 +94,7 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
 
     private void getJob() {
         firebase.getJob(jobKey, jobItem -> {
-            if (job != null) {
+            if (jobItem != null) {
                 job = jobItem;
                 setStatus();
                 getFarmer();
@@ -142,7 +143,7 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
 
     private void setData() {
         tvFarmerName.setText(farmer.getName());
-        tvSoilType.setText(farmer.getSoilType());
+        tvSoilType.setText(getSoilType(farmer.getSoilType()));
         tvLocation.setText(farmer.getPlotAddress());
         tvPhoneNumber.setText(farmer.getPhoneNumber());
         tvNumberOfHoses.setText(formatNumber(farmer.getNumberOfHoses()));

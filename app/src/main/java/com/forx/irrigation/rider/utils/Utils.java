@@ -383,4 +383,17 @@ public class Utils {
     public static DateTime formatIrrigationTime(long timestamp) {
         return new DateTime(timestamp);
     }
+
+    public static String getSoilType(int soilType) {
+        switch (soilType) {
+            case 0:
+                return "Loam";
+            case 1:
+                return "Sandy";
+            case 2:
+                return "Clay";
+        }
+
+        return "Loam";
+    }
 }

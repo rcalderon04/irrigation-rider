@@ -33,7 +33,7 @@ public class JobItem {
     private int soilDepletion;
     private int weedPresenceLevel;
     private String farmPhotograph;
-    private String soilType;
+    private int soilType;
     private String location;
 
     public JobItem() {
@@ -276,11 +276,11 @@ public class JobItem {
         this.farmPhotograph = farmPhotograph;
     }
 
-    public String getSoilType() {
+    public int getSoilType() {
         return soilType;
     }
 
-    public void setSoilType(String soilType) {
+    public void setSoilType(int soilType) {
         this.soilType = soilType;
     }
 

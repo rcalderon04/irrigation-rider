@@ -135,7 +135,10 @@ public class Irrigation extends AppCompatActivity {
     private void getJob() {
         firebase.getJob(jobKey, jobItem -> {
             job = jobItem;
-            loadingDialog.dismiss();
+
+            if (bleDevice != null) {
+                loadingDialog.dismiss();
+            }
         });
     }
 
@@ -188,10 +191,23 @@ public class Irrigation extends AppCompatActivity {
     }
 
     private void scanBluetoothDevices() {
+        loadingDialog.show();
         bleManager.scanAndConnect(new BleScanAndConnectCallback() {
             @Override
             public void onScanFinished(BleDevice scanResult) {
-                //No-op
+                loadingDialog.dismiss();
+                if (scanResult == null) {
+                    new AlertDialog.Builder(Irrigation.this)
+                            .setTitle(getString(R.string.text_no_bluetooth_device))
+                            .setMessage(getString(R.string.text_no_blutooth_device_message))
+                            .setCancelable(false)
+                            .setNegativeButton(android.R.string.cancel, (dialogInterface, i) -> {
+                                dialogInterface.dismiss();
+                                finish();
+                            })
+                            .setIcon(android.R.drawable.ic_dialog_alert)
+                            .show();
+                }
             }
 
             @Override
@@ -206,6 +222,7 @@ public class Irrigation extends AppCompatActivity {
 
             @Override
             public void onConnectSuccess(BleDevice bleDeviceItem, BluetoothGatt gatt, int status) {
+                loadingDialog.dismiss();
                 showMessage(getApplicationContext(), R.string.text_bluetooth_success);
                 bleDevice = bleDeviceItem;
                 preferences.setBluetoothMacAddress(bleDevice.getMac());
@@ -243,6 +260,7 @@ public class Irrigation extends AppCompatActivity {
 
             @Override
             public void onConnectSuccess(BleDevice bleDeviceItem, BluetoothGatt gatt, int status) {
+                loadingDialog.dismiss();
                 showMessage(getApplicationContext(), R.string.text_bluetooth_success);
                 bleDevice = bleDeviceItem;
                 preferences.setBluetoothMacAddress(bleDevice.getMac());
