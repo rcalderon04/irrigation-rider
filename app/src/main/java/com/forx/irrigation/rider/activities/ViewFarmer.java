@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -34,6 +35,7 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
     private TextView tvToolbarText;
     private CircularImageView ivFarmerPicture;
     private TextView tvJobStatus, tvFarmerName, tvSoilType, tvLocation, tvPhoneNumber, tvNumberOfHoses;
+    private LinearLayout llMoistureSelection;
     private CardView bSoilVeryDry, bSoilDry, bSoilMoist;
     private CardView bStartIrrigation;
 
@@ -81,6 +83,7 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
         tvPhoneNumber = findViewById(R.id.tvPhoneNumber);
         tvNumberOfHoses = findViewById(R.id.tvNumberOfHoses);
 
+        llMoistureSelection = findViewById(R.id.llMoistureSelection);
         bSoilVeryDry = findViewById(R.id.bSoilVeryDry);
         bSoilDry = findViewById(R.id.bSoilDry);
         bSoilMoist = findViewById(R.id.bSoilMoist);
@@ -112,22 +115,15 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
                 break;
             case 3:
                 tvJobStatus.setText(R.string.text_completed);
-                bStartIrrigation.setOnClickListener(view -> {
-                    Intent i = new Intent(getApplicationContext(), Summary.class);
-                    Bundle b = new Bundle();
-                    b.putString(KEY_JOB, jobKey);
-                    i.putExtras(b);
-                    startActivity(i);
-                    finish();
-                });
+                llMoistureSelection.setVisibility(View.GONE);
                 break;
             case 4:
                 tvJobStatus.setText(R.string.text_paid);
-                bStartIrrigation.setVisibility(View.INVISIBLE);
+                bStartIrrigation.setVisibility(View.GONE);
                 break;
             case 5:
                 tvJobStatus.setText(R.string.text_closed);
-                bStartIrrigation.setVisibility(View.INVISIBLE);
+                bStartIrrigation.setVisibility(View.GONE);
                 break;
         }
     }
