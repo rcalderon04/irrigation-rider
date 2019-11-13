@@ -29,6 +29,8 @@ import com.google.firebase.auth.FirebaseAuth;
 
 import java.util.ArrayList;
 
+import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_ACTIVE;
+import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_COMPLETED;
 import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
 import static com.forx.irrigation.rider.utils.Utils.sortJobsChronologically;
@@ -62,7 +64,7 @@ public class Jobs extends Fragment {
 
         setUpToolBar();
         setUp();
-        getFarmers();
+        getJobs();
 
         return rootView;
     }
@@ -71,9 +73,24 @@ public class Jobs extends Fragment {
         setHasOptionsMenu(true);
         toolbar = rootView.findViewById(R.id.toolbar);
         toolbar.inflateMenu(R.menu.menu_jobs);
+        processToolBarMenu();
+    }
+
+    private void processToolBarMenu() {
+        toolbar.getMenu().findItem(R.id.mShowAll).setOnMenuItemClickListener(menuItem -> {
+            getJobs();
+            return false;
+        });
+        toolbar.getMenu().findItem(R.id.mShowInProgress).setOnMenuItemClickListener(menuItem -> {
+            getJobsInProgress();
+            return false;
+        });
+        toolbar.getMenu().findItem(R.id.mShowCompleted).setOnMenuItemClickListener(menuItem -> {
+            getCompletedJobs();
+            return false;
+        });
         toolbar.getMenu().findItem(R.id.mLogOut).setOnMenuItemClickListener(menuItem -> {
             FirebaseAuth.getInstance().signOut();
-            preferences.setRiderKey(null);
             Intent i = new Intent(getActivity(), LandingPage.class);
             startActivity(i);
             getActivity().finish();
@@ -122,10 +139,34 @@ public class Jobs extends Fragment {
         tvNothingFound.setText(R.string.text_no_jobs);
     }
 
-    private void getFarmers() {
+    private void getJobs() {
         firebase.getJobsByRider(preferences.getRiderKey(), jobsList -> {
             jobs.clear();
             jobs.addAll(jobsList);
+            processJobs();
+        });
+    }
+
+    private void getJobsInProgress() {
+        firebase.getJobsByRider(preferences.getRiderKey(), jobsList -> {
+            jobs.clear();
+            for (JobItem job : jobsList) {
+                if (job.getStatus() == JOB_STATUS_ACTIVE) {
+                    jobs.add(job);
+                }
+            }
+            processJobs();
+        });
+    }
+
+    private void getCompletedJobs() {
+        firebase.getJobsByRider(preferences.getRiderKey(), jobsList -> {
+            jobs.clear();
+            for (JobItem job : jobsList) {
+                if (job.getStatus() == JOB_STATUS_COMPLETED) {
+                    jobs.add(job);
+                }
+            }
             processJobs();
         });
     }
