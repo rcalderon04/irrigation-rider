@@ -27,6 +27,7 @@ import static com.forx.irrigation.rider.utils.Utils.formatNumber;
 import static com.forx.irrigation.rider.utils.Utils.getSoilType;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
+import static com.forx.irrigation.rider.utils.Utils.tintCard;
 
 @SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
 public class ViewFarmer extends AppCompatActivity implements View.OnClickListener {
@@ -43,9 +44,10 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
     private String jobKey;
 
     //Soil Moisture Levels
-    private int SOIL_VERY_DRY = 0;
-    private int SOIL_DRY = 1;
-    private int SOIL_MOIST = 2;
+    private int SELECTED_SOIL_MOISTURE = 0;
+    private final int SOIL_VERY_DRY = 1;
+    private final int SOIL_DRY = 2;
+    private final int SOIL_MOIST = 3;
 
     //Others
     private FarmerItem farmer;
@@ -171,9 +173,56 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
     }
 
     private void processSoilMoisture(int soilMoisture) {
+        tintSelectedCard(soilMoisture);
         bStartIrrigation.setVisibility(View.VISIBLE);
         job.setSoilDepletion(soilMoisture);
         firebase.updateJob(jobKey, job);
+    }
+
+    private void tintSelectedCard(int selectedMoisture) {
+        switch (selectedMoisture) {
+            case SOIL_VERY_DRY:
+                if (SELECTED_SOIL_MOISTURE != SOIL_VERY_DRY) {
+                    tintCard(bSoilVeryDry, getResources().getColor(R.color.colorPrimary), getResources().getColor(R.color.colorGreen));
+                }
+
+                if (SELECTED_SOIL_MOISTURE == SOIL_DRY) {
+                    tintCard(bSoilDry, getResources().getColor(R.color.colorGreen), getResources().getColor(R.color.colorPrimary));
+                }
+
+                if (SELECTED_SOIL_MOISTURE == SOIL_MOIST) {
+                    tintCard(bSoilMoist, getResources().getColor(R.color.colorGreen), getResources().getColor(R.color.colorPrimary));
+                }
+                break;
+            case SOIL_DRY:
+                if (SELECTED_SOIL_MOISTURE == SOIL_VERY_DRY) {
+                    tintCard(bSoilVeryDry, getResources().getColor(R.color.colorGreen), getResources().getColor(R.color.colorPrimary));
+                }
+
+                if (SELECTED_SOIL_MOISTURE != SOIL_DRY) {
+                    tintCard(bSoilDry, getResources().getColor(R.color.colorPrimary), getResources().getColor(R.color.colorGreen));
+                }
+
+                if (SELECTED_SOIL_MOISTURE == SOIL_MOIST) {
+                    tintCard(bSoilMoist, getResources().getColor(R.color.colorGreen), getResources().getColor(R.color.colorPrimary));
+                }
+                break;
+            case SOIL_MOIST:
+                if (SELECTED_SOIL_MOISTURE == SOIL_VERY_DRY) {
+                    tintCard(bSoilVeryDry, getResources().getColor(R.color.colorGreen), getResources().getColor(R.color.colorPrimary));
+                }
+
+                if (SELECTED_SOIL_MOISTURE == SOIL_DRY) {
+                    tintCard(bSoilDry, getResources().getColor(R.color.colorGreen), getResources().getColor(R.color.colorPrimary));
+                }
+
+                if (SELECTED_SOIL_MOISTURE != SOIL_MOIST) {
+                    tintCard(bSoilMoist, getResources().getColor(R.color.colorPrimary), getResources().getColor(R.color.colorGreen));
+                }
+                break;
+        }
+
+        SELECTED_SOIL_MOISTURE = selectedMoisture;
     }
 
     @Override

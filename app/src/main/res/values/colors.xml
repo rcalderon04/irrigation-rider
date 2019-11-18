@@ -17,5 +17,6 @@
     <color name="colorWhite">#ffffff</color>
     <color name="colorGrey">#757575</color>
     <color name="colorRed">#E53935</color>
+    <color name="colorGreen">#24C013</color>
     <color name="colorTransparentWhite">#e6ffffff</color>
 </resources>
