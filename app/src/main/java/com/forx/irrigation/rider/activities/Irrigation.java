@@ -135,10 +135,7 @@ public class Irrigation extends AppCompatActivity {
     private void getJob() {
         firebase.getJob(jobKey, jobItem -> {
             job = jobItem;
-
-            if (bleDevice != null) {
-                loadingDialog.dismiss();
-            }
+            loadingDialog.dismiss();
         });
     }
 
@@ -197,16 +194,7 @@ public class Irrigation extends AppCompatActivity {
             public void onScanFinished(BleDevice scanResult) {
                 loadingDialog.dismiss();
                 if (scanResult == null) {
-                    new AlertDialog.Builder(Irrigation.this)
-                            .setTitle(getString(R.string.text_no_bluetooth_device))
-                            .setMessage(getString(R.string.text_no_blutooth_device_message))
-                            .setCancelable(false)
-                            .setNegativeButton(android.R.string.cancel, (dialogInterface, i) -> {
-                                dialogInterface.dismiss();
-                                finish();
-                            })
-                            .setIcon(android.R.drawable.ic_dialog_alert)
-                            .show();
+                    showMessage(getApplicationContext(), R.string.text_no_blutooth_device_message);
                 }
             }
 
@@ -292,21 +280,13 @@ public class Irrigation extends AppCompatActivity {
         characteristic = characteristics.get(0);
     }
 
-    private void writeToDevice(boolean startIrrigation) {
-        byte[] commandByte;
-
-        if (startIrrigation) {
-            commandByte = new byte[]{104};
-        } else {
-            commandByte = new byte[]{50};
-        }
-
+    private void writeToDevice() {
         if (characteristic != null) {
             BleManager.getInstance().write(
                     bleDevice,
                     characteristic.getService().getUuid().toString(),
                     characteristic.getUuid().toString(),
-                    commandByte,
+                    new byte[]{50},
                     new BleWriteCallback() {
 
                         @Override
@@ -356,8 +336,6 @@ public class Irrigation extends AppCompatActivity {
                 irrigationTimer = new Timer();
                 irrigationTimer.scheduleAtFixedRate(createTimerTask(), 0, 1000);
             }
-
-            writeToDevice(true);
         } else {
             isPaused = false;
             startIrrigation();
@@ -370,7 +348,7 @@ public class Irrigation extends AppCompatActivity {
     }
 
     private void stopIrrigation() {
-        writeToDevice(false);
+        writeToDevice();
         isIrrigating = false;
         bStartIrrigation.setVisibility(View.INVISIBLE);
         bStopIrrigation.setVisibility(View.INVISIBLE);
