@@ -62,10 +62,14 @@ public class Summary extends AppCompatActivity {
 
     //Integers
     private int totalCost;
+    private int bluetoothCheckInterval = 3000;
 
     //Characteristic Properties
     public static final int PROPERTY_WRITE = 0;
     public static final int PROPERTY_NOTIFY = 1;
+
+    //Boolean
+    private boolean isConnecting = false;
 
     //BLE
     private BleManager bleManager;
@@ -83,6 +87,7 @@ public class Summary extends AppCompatActivity {
     private RiderItem rider;
     private FirebaseUtils firebase;
     private PreferenceUtils preferences;
+    private Handler bluetoothCheckHandler;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -110,7 +115,6 @@ public class Summary extends AppCompatActivity {
         llLoading = findViewById(R.id.llLoading);
         llSummary = findViewById(R.id.llSummary);
         tvDataProgress = findViewById(R.id.tvDataProgress);
-        tvDataProgress.setText(getString(R.string.text_default_progress));
 
         tvTotalCost = findViewById(R.id.tvTotalCost);
         etNegotiatedPrice = findViewById(R.id.etNegotiatedPrice);
@@ -120,6 +124,10 @@ public class Summary extends AppCompatActivity {
     }
 
     private void setUpBluetooth() {
+        isConnecting = true;
+        pumpTimeSeries.clear();
+        tvDataProgress.setText(getString(R.string.text_default_progress));
+
         bleManager = BleManager.getInstance();
         bleManager.init(getApplication());
 
@@ -157,6 +165,7 @@ public class Summary extends AppCompatActivity {
         bleManager.scanAndConnect(new BleScanAndConnectCallback() {
             @Override
             public void onScanFinished(BleDevice scanResult) {
+                isConnecting = false;
                 if (scanResult == null) {
                     setIrrigationCost();
                 }
@@ -169,11 +178,12 @@ public class Summary extends AppCompatActivity {
 
             @Override
             public void onConnectFail(BleDevice bleDevice, BleException exception) {
-                //No-op
+                isConnecting = false;
             }
 
             @Override
             public void onConnectSuccess(BleDevice bleDeviceItem, BluetoothGatt gatt, int status) {
+                isConnecting = false;
                 showMessage(getApplicationContext(), R.string.text_bluetooth_success);
                 bleDevice = bleDeviceItem;
                 preferences.setBluetoothMacAddress(bleDevice.getMac());
@@ -182,7 +192,7 @@ public class Summary extends AppCompatActivity {
 
             @Override
             public void onDisConnected(boolean isActiveDisConnected, BleDevice device, BluetoothGatt gatt, int status) {
-                //No-op
+                isConnecting = false;
             }
 
             @Override
@@ -206,11 +216,13 @@ public class Summary extends AppCompatActivity {
 
             @Override
             public void onConnectFail(BleDevice bleDevice, BleException exception) {
+                isConnecting = false;
                 setIrrigationCost();
             }
 
             @Override
             public void onConnectSuccess(BleDevice bleDeviceItem, BluetoothGatt gatt, int status) {
+                isConnecting = false;
                 showMessage(getApplicationContext(), R.string.text_bluetooth_success);
                 bleDevice = bleDeviceItem;
                 preferences.setBluetoothMacAddress(bleDevice.getMac());
@@ -219,7 +231,7 @@ public class Summary extends AppCompatActivity {
 
             @Override
             public void onDisConnected(boolean isActiveDisConnected, BleDevice bleDevice, BluetoothGatt gatt, int status) {
-                //No-op
+                isConnecting = false;
             }
         });
     }
@@ -234,7 +246,32 @@ public class Summary extends AppCompatActivity {
 
         if (bluetoothGattService != null) {
             processCharacteristic(bluetoothGattService, characteristicProperty);
+            startBluetoothCheck();
         }
+    }
+
+    Runnable bluetoothStatusChecker = new Runnable() {
+        @Override
+        public void run() {
+            try {
+                if (!bleManager.isConnected(preferences.getBluetoothMacAddress()) && !isConnecting) {
+                    setUpBluetooth();
+                }
+            } finally {
+                bluetoothCheckHandler.postDelayed(bluetoothStatusChecker, bluetoothCheckInterval);
+            }
+        }
+    };
+
+    void startBluetoothCheck() {
+        if (bluetoothCheckHandler == null) {
+            bluetoothCheckHandler = new Handler();
+        }
+        bluetoothStatusChecker.run();
+    }
+
+    void stopBluetoothCheck() {
+        bluetoothCheckHandler.removeCallbacks(bluetoothStatusChecker);
     }
 
     public void processCharacteristic(BluetoothGattService service, int characteristicPosition) {
@@ -349,6 +386,7 @@ public class Summary extends AppCompatActivity {
         showView(llSummary);
         totalCost = calculateIrrigationCost(priceModel, job, pumpTimeSeries);
         tvTotalCost.setText(formatNumber(totalCost));
+        stopBluetoothCheck();
     }
 
     private void processJob() {
@@ -399,6 +437,7 @@ public class Summary extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        stopBluetoothCheck();
         if (characteristic != null) {
             BleManager.getInstance().stopNotify(
                     bleDevice,
