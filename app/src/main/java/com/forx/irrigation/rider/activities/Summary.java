@@ -1,6 +1,5 @@
 package com.forx.irrigation.rider.activities;
 
-import android.app.ProgressDialog;
 import android.bluetooth.BluetoothGatt;
 import android.bluetooth.BluetoothGattCharacteristic;
 import android.bluetooth.BluetoothGattService;
@@ -10,6 +9,7 @@ import android.os.Handler;
 import android.view.MenuItem;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -25,7 +25,6 @@ import com.clj.fastble.exception.BleException;
 import com.clj.fastble.scan.BleScanRuleConfig;
 import com.clj.fastble.utils.HexUtil;
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.models.PriceModelItem;
 import com.forx.irrigation.rider.models.RiderItem;
@@ -40,17 +39,19 @@ import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_COMPLETED;
 import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
 import static com.forx.irrigation.rider.utils.Utils.formatNumber;
+import static com.forx.irrigation.rider.utils.Utils.hideView;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
-import static com.forx.irrigation.rider.utils.Utils.showLoading;
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
 import static com.forx.irrigation.rider.utils.Utils.showMessageFromString;
+import static com.forx.irrigation.rider.utils.Utils.showView;
 import static com.forx.irrigation.rider.utils.calculation.ComputeUtils.calculateIrrigationCost;
 
 @SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
 public class Summary extends AppCompatActivity {
 
     //Views
-    private TextView tvTotalCost;
+    private LinearLayout llLoading, llSummary;
+    private TextView tvDataProgress, tvTotalCost;
     private EditText etNegotiatedPrice;
     private Button bFinish;
 
@@ -80,10 +81,8 @@ public class Summary extends AppCompatActivity {
     private PriceModelItem priceModel;
     private JobItem job;
     private RiderItem rider;
-    private LoadingDialog loadingDialog;
     private FirebaseUtils firebase;
     private PreferenceUtils preferences;
-    private ProgressDialog progressDialog;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -107,11 +106,11 @@ public class Summary extends AppCompatActivity {
     private void setUp() {
         firebase = new FirebaseUtils();
         preferences = new PreferenceUtils(this);
-        loadingDialog = showLoading(this);
-        progressDialog = new ProgressDialog(this);
-        progressDialog.setTitle(getString(R.string.text_calculating_price));
-        progressDialog.setMessage(getString(R.string.text_default_progress));
-        progressDialog.setCancelable(false);
+
+        llLoading = findViewById(R.id.llLoading);
+        llSummary = findViewById(R.id.llSummary);
+        tvDataProgress = findViewById(R.id.tvDataProgress);
+        tvDataProgress.setText(getString(R.string.text_default_progress));
 
         tvTotalCost = findViewById(R.id.tvTotalCost);
         etNegotiatedPrice = findViewById(R.id.etNegotiatedPrice);
@@ -159,7 +158,6 @@ public class Summary extends AppCompatActivity {
             @Override
             public void onScanFinished(BleDevice scanResult) {
                 if (scanResult == null) {
-                    loadingDialog.dismiss();
                     setIrrigationCost();
                 }
             }
@@ -171,7 +169,7 @@ public class Summary extends AppCompatActivity {
 
             @Override
             public void onConnectFail(BleDevice bleDevice, BleException exception) {
-                loadingDialog.dismiss();
+                //No-op
             }
 
             @Override
@@ -208,7 +206,6 @@ public class Summary extends AppCompatActivity {
 
             @Override
             public void onConnectFail(BleDevice bleDevice, BleException exception) {
-                loadingDialog.dismiss();
                 setIrrigationCost();
             }
 
@@ -273,6 +270,7 @@ public class Summary extends AppCompatActivity {
                         @Override
                         public void onWriteFailure(final BleException exception) {
                             showMessage(getApplicationContext(), R.string.text_bluetooth_error);
+                            setIrrigationCost();
                         }
                     });
         }
@@ -296,33 +294,26 @@ public class Summary extends AppCompatActivity {
 
                         @Override
                         public void onNotifySuccess() {
-                            if (!isFinishing()) {
-                                loadingDialog.dismiss();
-                                progressDialog.show();
-                            }
+                            showView(llLoading);
+                            hideView(llSummary);
                         }
 
                         @Override
                         public void onNotifyFailure(final BleException exception) {
                             showMessage(getApplicationContext(), R.string.text_bluetooth_error);
-                            if (!isFinishing()) {
-                                progressDialog.dismiss();
-                            }
+                            setIrrigationCost();
                         }
 
                         @Override
                         public void onCharacteristicChanged(byte[] data) {
                             runOnUiThread(() -> {
                                 float progress = ((float) pumpTimeSeries.size() / 63) * 100;
-                                progressDialog.setMessage("Progress: " + (int) progress + "%");
+                                tvDataProgress.setText("Progress: " + (int) progress + "%");
 
                                 if (pumpTimeSeries.size() <= 63) {
                                     pumpTimeSeries.add(HexUtil.formatHexString(data, true));
 
                                     if (pumpTimeSeries.size() == 63) {
-                                        if (!isFinishing()) {
-                                            progressDialog.dismiss();
-                                        }
                                         setIrrigationCost();
                                     }
                                 }
@@ -350,13 +341,12 @@ public class Summary extends AppCompatActivity {
     private void getRider() {
         firebase.getRider(job.getRiderKey(), riderItem -> {
             rider = riderItem;
-            if (bleDevice != null) {
-                loadingDialog.dismiss();
-            }
         });
     }
 
     private void setIrrigationCost() {
+        hideView(llLoading);
+        showView(llSummary);
         totalCost = calculateIrrigationCost(priceModel, job, pumpTimeSeries);
         tvTotalCost.setText(formatNumber(totalCost));
     }

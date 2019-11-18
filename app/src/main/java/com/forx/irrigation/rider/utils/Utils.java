@@ -175,7 +175,15 @@ public class Utils {
         return Color.rgb((int) r, (int) g, (int) b);
     }
 
+    public static void showView(final View view) {
+        view.setVisibility(View.VISIBLE);
+    }
+
     public static void hideView(final View view) {
+        view.setVisibility(View.GONE);
+    }
+
+    public static void hideViewAnimate(final View view) {
         view.animate().scaleX(0).setInterpolator(new OvershootInterpolator()).setDuration(300).start();
         view.animate().scaleY(0).setInterpolator(new OvershootInterpolator()).setDuration(300).setListener(new Animator.AnimatorListener() {
             @Override
@@ -203,7 +211,7 @@ public class Utils {
         handler.postDelayed(() -> view.setVisibility(View.GONE), 300);
     }
 
-    public static void showView(final View view) {
+    public static void showViewAnimate(final View view) {
         int duration = 500;
         view.setVisibility(View.VISIBLE);
         view.animate().scaleX(1).setInterpolator(new OvershootInterpolator()).setDuration(duration).start();
