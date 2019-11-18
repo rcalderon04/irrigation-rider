@@ -18,13 +18,6 @@ import static com.forx.irrigation.rider.utils.calculation.ComputeMotoOpPoint.com
 public class ComputeUtils {
 
     //Constants: To be referenced from the database
-    private static int branchRate = 1000;
-    private static int transportFee = 2000;
-    private static int riderRate = 3000;
-    private static int fuelRate = 4000;
-    private int targetRpm = 3000;
-    private int pumpElevationChange = 2;
-    private int irrigationDurationInSeconds = 120;
     private static int dt = 64;
 
     public static int calculateIrrigationCost(PriceModelItem priceModel, JobItem job, ArrayList<String> pumpTimeSeries) {
@@ -78,7 +71,7 @@ public class ComputeUtils {
         float costRider = actualServiceTime * priceModel.getRiderRate();
 
 //        job 🡪costTransport = priceModel🡪transportFee
-        float costTransport = priceModel.getTransportFee();
+        float costTransport = priceModel.getTransportRate();
 
 //        job 🡪costBranch = priceModel🡪branchRate
         float costBranch = priceModel.getBranchRate();

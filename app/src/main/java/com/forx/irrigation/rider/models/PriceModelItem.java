@@ -5,7 +5,7 @@ public class PriceModelItem {
 
     private float targetRpm;
     private float branchRate;
-    private float transportFee;
+    private float transportRate;
     private float riderRate;
     private float fuelRate;
     private float roundToNearest;
@@ -30,12 +30,12 @@ public class PriceModelItem {
         this.branchRate = branchRate;
     }
 
-    public float getTransportFee() {
-        return transportFee;
+    public float getTransportRate() {
+        return transportRate;
     }
 
-    public void setTransportFee(float transportFee) {
-        this.transportFee = transportFee;
+    public void setTransportRate(float transportRate) {
+        this.transportRate = transportRate;
     }
 
     public float getRiderRate() {
