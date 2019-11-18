@@ -16,4 +16,7 @@ public class Constants {
     public static String KEY_RIDER = "riderKey";
     public static String KEY_FARMER = "farmerKey";
     public static String KEY_TIME = "timeKey";
+
+    //Others
+    public static String DEFAULT_FARM_IMAGE = "gs://irrigation-4705e.appspot.com/farm.jpg";
 }

@@ -1,7 +1,5 @@
 package com.forx.irrigation.rider.utils.calculation;
 
-import android.util.Log;
-
 import com.forx.irrigation.rider.models.DataPoint;
 import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.models.MotoOpPoint;
@@ -14,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 
 import static com.forx.irrigation.rider.utils.Utils.formatIrrigationTime;
+import static com.forx.irrigation.rider.utils.Utils.formatTime;
 import static com.forx.irrigation.rider.utils.calculation.ComputeMotoOpPoint.computeMotoOpPoint;
 import static com.forx.irrigation.rider.utils.calculation.ComputeMotoOpPoint.computeServiceTime;
 
@@ -28,10 +27,12 @@ public class ComputeUtils {
     private static int dt = 64;
 
     public static int calculateIrrigationCost(PriceModelItem priceModel, JobItem job, ArrayList<String> pumpTimeSeries) {
-        DateTime timeStart = new DateTime(job.getIrrigationStart());
-        DateTime timeStop = new DateTime(job.getIrrigationStop());
+        DateTime timeStart = new DateTime(formatTime(job.getIrrigationStart()));
+        DateTime timeStop = new DateTime(formatTime(job.getIrrigationStop()));
         ArrayList<TimeSeries> pumpTimeSeriesData = new ArrayList<>();
         ArrayList<DataPoint> finalPumpDataPoints = new ArrayList<>();
+
+        job.setHardwareTimeSeries(pumpTimeSeries);
 
         if (pumpTimeSeries.size() > 0) {
 //        Get timeseries data from motorcycle pump hardware
@@ -59,8 +60,6 @@ public class ComputeUtils {
 //        Input RPM timeseries into computeMotoOpPoint to get operating point timeseries of fuel consumption rate and water flow rate
         ArrayList<MotoOpPoint> motoOpPoints = new ArrayList<>();
         for (DataPoint dataPoint : finalPumpDataPoints) {
-            Log.d("YAYA", "Data Point: " + dataPoint.getTimestamp() + " " + dataPoint.getRpm());
-
             DateTime timestamp = formatIrrigationTime(dataPoint.getTimestamp());
             if (timestamp.isAfter(timeStart) && timestamp.isBefore(timeStop)) {
                 motoOpPoints.add(computeMotoOpPoint(dataPoint.getRpm(), 1, 2));
@@ -69,32 +68,40 @@ public class ComputeUtils {
 
 //        Integrate fuel consumption rate based on (dt) to get fuelConsumed
         int fuelConsumed = calculateFuelConsumed(motoOpPoints);
+        job.setFuelConsumed(fuelConsumed);
 
 //        Integrate water flow rate based on (dt) to get waterDelivered
         int waterDelivered = calculateWaterConsumed(motoOpPoints);
+        job.setWaterDelivered(waterDelivered);
 
 //        Input RPM timeseries and (dt) into computeServiceTime to get actualServiceTime
         int actualServiceTimeSeconds = computeServiceTime(finalPumpDataPoints, dt);
 
 //        Convert actualServiceTime to hours for calculation
         int actualServiceTime = actualServiceTimeSeconds / 3600;
+        job.setActualServiceTime(actualServiceTime);
 
 //        Compute pricing subcomponents using database priceModel
 //        job🡪costFuel = job 🡪fuelConsumed * priceModel🡪fuelRate
         float costFuel = fuelConsumed * priceModel.getFuelRate();
+        job.setCostFuel(costFuel);
 
 //        job 🡪costRider = job 🡪actualServiceTime [hours] * priceModel🡪riderRate
         float costRider = actualServiceTime * priceModel.getRiderRate();
+        job.setCostRider(costRider);
 
 //        job 🡪costTransport = priceModel🡪transportFee
         float costTransport = priceModel.getTransportRate();
+        job.setCostTransport(costTransport);
 
 //        job 🡪costBranch = priceModel🡪branchRate
         float costBranch = priceModel.getBranchRate();
+        job.setCostBranch(costBranch);
 
 //        compute irrigationPrice
 //        job🡪irrigationPrice = costFuel + costRider + costTransport + costBranch
         float irrigationPrice = costFuel + costRider + costTransport + costBranch;
+        job.setIrrigationPrice(irrigationPrice);
 
 //        round job 🡪irrigationPrice using priceModel🡪roundToNearest (default 500 UGX)
         return (int) (Math.round(irrigationPrice / priceModel.getRoundToNearest()) * priceModel.getRoundToNearest());

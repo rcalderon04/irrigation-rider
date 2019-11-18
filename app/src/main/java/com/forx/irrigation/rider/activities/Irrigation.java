@@ -36,9 +36,8 @@ import java.util.TimerTask;
 import me.itangqi.waveloadingview.WaveLoadingView;
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
+import static com.forx.irrigation.rider.app.Constants.DEFAULT_FARM_IMAGE;
 import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_ACTIVE;
-import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_COMPLETED;
-import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_PAID;
 import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
 import static com.forx.irrigation.rider.app.Constants.KEY_TIME;
 import static com.forx.irrigation.rider.utils.Utils.formatTime;
@@ -50,19 +49,16 @@ import static com.forx.irrigation.rider.utils.Utils.showMessage;
 @SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
 public class Irrigation extends AppCompatActivity {
 
+    public static final String CUSTOM_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
     private String TAG = "Irrigation";
-
     //Views
     private TextView tvToolbarText;
     private WaveLoadingView mWaveLoadingView;
     private TextView tvIrrigationTime;
     private CardView bStartIrrigation, bStopIrrigation;
     private ImageView ivStartIcon;
-
     //Strings
     private String jobKey;
-    public static final String CUSTOM_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
-
     //Integers
     private int recommendedIrrigationTime;
     private int secondsElapsed = 0;
@@ -327,7 +323,7 @@ public class Irrigation extends AppCompatActivity {
 
     private void startIrrigation() {
         if (!isPaused) {
-            updateJobStatus(JOB_STATUS_ACTIVE);
+            updateJobStatus();
             isIrrigating = true;
             ivStartIcon.setImageResource(R.drawable.ic_pause);
             bStopIrrigation.setVisibility(View.VISIBLE);
@@ -354,16 +350,18 @@ public class Irrigation extends AppCompatActivity {
         bStopIrrigation.setVisibility(View.INVISIBLE);
         irrigationTimer.cancel();
         job.setIrrigationStop(generateTimestamp());
+        firebase.updateJob(jobKey, job);
         viewIrrigationSummary();
     }
 
-    private void updateJobStatus(int jobStatus) {
-        job.setStatus(jobStatus);
-        if (job.getStatus() != JOB_STATUS_ACTIVE && job.getStatus() != JOB_STATUS_COMPLETED && job.getStatus() != JOB_STATUS_PAID) {
+    private void updateJobStatus() {
+        if (job != null) {
+            job.setStatus(JOB_STATUS_ACTIVE);
+            job.setIrrigationDate(generateTimestamp());
             job.setIrrigationStart(generateTimestamp());
+            job.setFarmPhotograph(DEFAULT_FARM_IMAGE);
+            firebase.updateJob(jobKey, job);
         }
-
-        firebase.updateJob(jobKey, job);
     }
 
     private void viewIrrigationSummary() {

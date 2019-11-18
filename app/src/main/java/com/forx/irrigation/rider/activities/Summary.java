@@ -225,6 +225,11 @@ public class Summary extends AppCompatActivity {
                 isConnecting = false;
                 showMessage(getApplicationContext(), R.string.text_bluetooth_success);
                 bleDevice = bleDeviceItem;
+
+                if (job != null && bleDevice != null) {
+                    job.setHardwareId(bleDevice.getName() + "-" + bleDevice.getMac());
+                }
+
                 preferences.setBluetoothMacAddress(bleDevice.getMac());
                 selectCharacteristic(PROPERTY_WRITE);
             }
@@ -347,10 +352,10 @@ public class Summary extends AppCompatActivity {
                                 float progress = ((float) pumpTimeSeries.size() / 63) * 100;
                                 tvDataProgress.setText("Progress: " + (int) progress + "%");
 
-                                if (pumpTimeSeries.size() <= 63) {
+                                if (pumpTimeSeries.size() <= 64) {
                                     pumpTimeSeries.add(HexUtil.formatHexString(data, true));
 
-                                    if (pumpTimeSeries.size() == 63) {
+                                    if (pumpTimeSeries.size() == 64) {
                                         setIrrigationCost();
                                     }
                                 }
@@ -371,6 +376,11 @@ public class Summary extends AppCompatActivity {
     private void getJob() {
         firebase.getJob(jobKey, jobItem -> {
             job = jobItem;
+
+            if (job != null && bleDevice != null) {
+                job.setHardwareId(bleDevice.getName() + "-" + bleDevice.getMac());
+            }
+
             getRider();
         });
     }
@@ -385,6 +395,7 @@ public class Summary extends AppCompatActivity {
         hideView(llLoading);
         showView(llSummary);
         totalCost = calculateIrrigationCost(priceModel, job, pumpTimeSeries);
+        firebase.updateJob(jobKey, job);
         tvTotalCost.setText(formatNumber(totalCost));
         stopBluetoothCheck();
     }
@@ -394,7 +405,7 @@ public class Summary extends AppCompatActivity {
         if (negotiatedPriceString.length() > 0) {
             int negotiatedPrice = Integer.parseInt(negotiatedPriceString);
             if (negotiatedPrice >= totalCost * 0.85) {
-                setOrderPaid();
+                setJobCompleted();
                 updateRiderData();
                 finish();
             } else {
@@ -405,8 +416,12 @@ public class Summary extends AppCompatActivity {
         }
     }
 
-    private void setOrderPaid() {
+    private void setJobCompleted() {
+        job.setTotalPrice(totalCost);
+        job.setMoneyOwedToRider(totalCost);
+        job.setAdditionalServicesPrice(0);
         job.setStatus(JOB_STATUS_COMPLETED);
+
         String negotiatedPriceString = etNegotiatedPrice.getText().toString().trim();
         if (negotiatedPriceString.length() > 0) {
             int negotiatedPrice = Integer.parseInt(negotiatedPriceString);

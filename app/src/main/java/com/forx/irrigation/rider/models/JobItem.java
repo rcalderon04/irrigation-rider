@@ -1,8 +1,9 @@
 package com.forx.irrigation.rider.models;
 
+import java.util.ArrayList;
+
 import static com.forx.irrigation.rider.utils.Utils.generateTimestamp;
 
-@SuppressWarnings("unused")
 public class JobItem {
 
     private String key;
@@ -18,15 +19,15 @@ public class JobItem {
     private String irrigationStop;
     private int actualServiceTime;
     private String hardwareId;
-    private int costFuel;
-    private int costRider;
-    private int costTransport;
-    private int costBranch;
-    private int irrigationPrice;
+    private float costFuel;
+    private float costRider;
+    private float costTransport;
+    private float costBranch;
+    private float irrigationPrice;
     private int additionalServicesPrice;
     private int totalPrice;
     private int agreedUponPrice;
-    private String hardwareTimeSeries;
+    private ArrayList<String> hardwareTimeSeries;
     private int fuelConsumed;
     private int waterDelivered;
     private int moneyOwedToRider;
@@ -156,43 +157,43 @@ public class JobItem {
         this.hardwareId = hardwareId;
     }
 
-    public int getCostFuel() {
+    public float getCostFuel() {
         return costFuel;
     }
 
-    public void setCostFuel(int costFuel) {
+    public void setCostFuel(float costFuel) {
         this.costFuel = costFuel;
     }
 
-    public int getCostRider() {
+    public float getCostRider() {
         return costRider;
     }
 
-    public void setCostRider(int costRider) {
+    public void setCostRider(float costRider) {
         this.costRider = costRider;
     }
 
-    public int getCostTransport() {
+    public float getCostTransport() {
         return costTransport;
     }
 
-    public void setCostTransport(int costTransport) {
+    public void setCostTransport(float costTransport) {
         this.costTransport = costTransport;
     }
 
-    public int getCostBranch() {
+    public float getCostBranch() {
         return costBranch;
     }
 
-    public void setCostBranch(int costBranch) {
+    public void setCostBranch(float costBranch) {
         this.costBranch = costBranch;
     }
 
-    public int getIrrigationPrice() {
+    public float getIrrigationPrice() {
         return irrigationPrice;
     }
 
-    public void setIrrigationPrice(int irrigationPrice) {
+    public void setIrrigationPrice(float irrigationPrice) {
         this.irrigationPrice = irrigationPrice;
     }
 
@@ -220,11 +221,11 @@ public class JobItem {
         this.agreedUponPrice = agreedUponPrice;
     }
 
-    public String getHardwareTimeSeries() {
+    public ArrayList<String> getHardwareTimeSeries() {
         return hardwareTimeSeries;
     }
 
-    public void setHardwareTimeSeries(String hardwareTimeSeries) {
+    public void setHardwareTimeSeries(ArrayList<String> hardwareTimeSeries) {
         this.hardwareTimeSeries = hardwareTimeSeries;
     }
 
