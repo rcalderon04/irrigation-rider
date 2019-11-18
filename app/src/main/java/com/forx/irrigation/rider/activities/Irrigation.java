@@ -131,7 +131,9 @@ public class Irrigation extends AppCompatActivity {
     private void getJob() {
         firebase.getJob(jobKey, jobItem -> {
             job = jobItem;
-            loadingDialog.dismiss();
+            if (job != null) {
+                loadingDialog.dismiss();
+            }
         });
     }
 
@@ -188,7 +190,9 @@ public class Irrigation extends AppCompatActivity {
         bleManager.scanAndConnect(new BleScanAndConnectCallback() {
             @Override
             public void onScanFinished(BleDevice scanResult) {
-                loadingDialog.dismiss();
+                if (job != null) {
+                    loadingDialog.dismiss();
+                }
                 if (scanResult == null) {
                     showMessage(getApplicationContext(), R.string.text_no_blutooth_device_message);
                 }
@@ -206,7 +210,9 @@ public class Irrigation extends AppCompatActivity {
 
             @Override
             public void onConnectSuccess(BleDevice bleDeviceItem, BluetoothGatt gatt, int status) {
-                loadingDialog.dismiss();
+                if (job != null) {
+                    loadingDialog.dismiss();
+                }
                 showMessage(getApplicationContext(), R.string.text_bluetooth_success);
                 bleDevice = bleDeviceItem;
                 preferences.setBluetoothMacAddress(bleDevice.getMac());
@@ -244,7 +250,9 @@ public class Irrigation extends AppCompatActivity {
 
             @Override
             public void onConnectSuccess(BleDevice bleDeviceItem, BluetoothGatt gatt, int status) {
-                loadingDialog.dismiss();
+                if (job != null) {
+                    loadingDialog.dismiss();
+                }
                 showMessage(getApplicationContext(), R.string.text_bluetooth_success);
                 bleDevice = bleDeviceItem;
                 preferences.setBluetoothMacAddress(bleDevice.getMac());
@@ -349,8 +357,12 @@ public class Irrigation extends AppCompatActivity {
         bStartIrrigation.setVisibility(View.INVISIBLE);
         bStopIrrigation.setVisibility(View.INVISIBLE);
         irrigationTimer.cancel();
-        job.setIrrigationStop(generateTimestamp());
-        firebase.updateJob(jobKey, job);
+
+        if (job != null) {
+            job.setIrrigationStop(generateTimestamp());
+            firebase.updateJob(jobKey, job);
+        }
+
         viewIrrigationSummary();
     }
 

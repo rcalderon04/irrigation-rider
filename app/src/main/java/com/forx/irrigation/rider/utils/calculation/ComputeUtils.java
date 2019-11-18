@@ -53,7 +53,7 @@ public class ComputeUtils {
         } else {
             //Create default timeseries
             for (int i = 0; i < 256; i++) {
-                finalPumpDataPoints.add(new DataPoint(0, targetRpm));
+                finalPumpDataPoints.add(new DataPoint(0, 0));
             }
         }
 

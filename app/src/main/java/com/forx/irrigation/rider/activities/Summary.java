@@ -276,7 +276,9 @@ public class Summary extends AppCompatActivity {
     }
 
     void stopBluetoothCheck() {
-        bluetoothCheckHandler.removeCallbacks(bluetoothStatusChecker);
+        if (bluetoothCheckHandler != null && bluetoothStatusChecker != null) {
+            bluetoothCheckHandler.removeCallbacks(bluetoothStatusChecker);
+        }
     }
 
     public void processCharacteristic(BluetoothGattService service, int characteristicPosition) {

@@ -20,7 +20,6 @@ import com.mikhaellopez.circularimageview.CircularImageView;
 import java.util.Locale;
 
 import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_COMPLETED;
-import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_PAID;
 import static com.forx.irrigation.rider.utils.Utils.formatNumber;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
 
@@ -77,7 +76,7 @@ public class Rider extends Fragment {
         firebase.getJobsByRider(rider.getKey(), jobs -> {
             amountRiderOwed = 0;
             for (JobItem job : jobs) {
-                if (job.getStatus() != JOB_STATUS_PAID || job.getStatus() != JOB_STATUS_COMPLETED) {
+                if (job.getStatus() == JOB_STATUS_COMPLETED) {
                     amountRiderOwed += job.getMoneyOwedToRider();
                 }
             }
