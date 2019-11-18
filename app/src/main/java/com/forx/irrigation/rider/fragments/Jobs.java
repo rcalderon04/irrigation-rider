@@ -90,6 +90,7 @@ public class Jobs extends Fragment {
             return false;
         });
         toolbar.getMenu().findItem(R.id.mLogOut).setOnMenuItemClickListener(menuItem -> {
+            preferences.setRiderKey(null);
             FirebaseAuth.getInstance().signOut();
             Intent i = new Intent(getActivity(), LandingPage.class);
             startActivity(i);
