@@ -43,6 +43,7 @@ import static com.forx.irrigation.rider.utils.Utils.formatNumber;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
+import static com.forx.irrigation.rider.utils.Utils.showMessageFromString;
 import static com.forx.irrigation.rider.utils.calculation.ComputeUtils.calculateIrrigationCost;
 
 @SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
@@ -348,7 +349,8 @@ public class Summary extends AppCompatActivity {
     }
 
     private void setIrrigationCost() {
-        tvTotalCost.setText(formatNumber(calculateIrrigationCost(priceModel, job, pumpTimeSeries)));
+        totalCost = calculateIrrigationCost(priceModel, job, pumpTimeSeries);
+        tvTotalCost.setText(formatNumber(totalCost));
     }
 
     private void processJob() {
@@ -360,7 +362,7 @@ public class Summary extends AppCompatActivity {
                 updateRiderData();
                 finish();
             } else {
-                showMessage(getApplicationContext(), R.string.text_error_negotiated_price);
+                showMessageFromString(getApplicationContext(), getString(R.string.text_error_negotiated_price_amount) + " " + formatNumber((float) (totalCost * 0.85)));
             }
         } else {
             showMessage(getApplicationContext(), R.string.text_error_negotiated_price);

@@ -353,6 +353,10 @@ public class Utils {
         Toast.makeText(context, context.getString(message), Toast.LENGTH_SHORT).show();
     }
 
+    public static void showMessageFromString(Context context, String message) {
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
+    }
+
     public static int generateRandomInteger() {
         int min = 0;
         int max = 10000;

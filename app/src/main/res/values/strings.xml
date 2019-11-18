@@ -60,6 +60,7 @@
     <string name="text_error_internet">Please connect to the Internet to proceed</string>
     <string name="text_time_place_holder">00:00:00</string>
     <string name="text_error_negotiated_price">Please enter Negotiated Price</string>
+    <string name="text_error_negotiated_price_amount">Cannot be less than UGX</string>
     <string name="text_ble_error">This device doesn\'t support BLE</string>
     <string name="text_bluetooth_success">Bluetooth device connected successfully</string>
     <string name="text_bluetooth_error">Failed to connect to bluetooth device</string>
