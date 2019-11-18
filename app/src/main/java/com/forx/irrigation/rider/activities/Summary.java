@@ -111,6 +111,7 @@ public class Summary extends AppCompatActivity {
         progressDialog = new ProgressDialog(this);
         progressDialog.setTitle(getString(R.string.text_calculating_price));
         progressDialog.setMessage(getString(R.string.text_default_progress));
+        progressDialog.setCancelable(false);
 
         tvTotalCost = findViewById(R.id.tvTotalCost);
         etNegotiatedPrice = findViewById(R.id.etNegotiatedPrice);
@@ -157,8 +158,8 @@ public class Summary extends AppCompatActivity {
         bleManager.scanAndConnect(new BleScanAndConnectCallback() {
             @Override
             public void onScanFinished(BleDevice scanResult) {
-                loadingDialog.dismiss();
                 if (scanResult == null) {
+                    loadingDialog.dismiss();
                     setIrrigationCost();
                 }
             }
@@ -175,7 +176,6 @@ public class Summary extends AppCompatActivity {
 
             @Override
             public void onConnectSuccess(BleDevice bleDeviceItem, BluetoothGatt gatt, int status) {
-                loadingDialog.dismiss();
                 showMessage(getApplicationContext(), R.string.text_bluetooth_success);
                 bleDevice = bleDeviceItem;
                 preferences.setBluetoothMacAddress(bleDevice.getMac());
@@ -297,6 +297,7 @@ public class Summary extends AppCompatActivity {
                         @Override
                         public void onNotifySuccess() {
                             if (!isFinishing()) {
+                                loadingDialog.dismiss();
                                 progressDialog.show();
                             }
                         }
