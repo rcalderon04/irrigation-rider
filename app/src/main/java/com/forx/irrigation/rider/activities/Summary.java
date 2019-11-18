@@ -157,7 +157,10 @@ public class Summary extends AppCompatActivity {
         bleManager.scanAndConnect(new BleScanAndConnectCallback() {
             @Override
             public void onScanFinished(BleDevice scanResult) {
-                //No-op
+                loadingDialog.dismiss();
+                if (scanResult == null) {
+                    setIrrigationCost();
+                }
             }
 
             @Override
@@ -167,11 +170,12 @@ public class Summary extends AppCompatActivity {
 
             @Override
             public void onConnectFail(BleDevice bleDevice, BleException exception) {
-                //No-op
+                loadingDialog.dismiss();
             }
 
             @Override
             public void onConnectSuccess(BleDevice bleDeviceItem, BluetoothGatt gatt, int status) {
+                loadingDialog.dismiss();
                 showMessage(getApplicationContext(), R.string.text_bluetooth_success);
                 bleDevice = bleDeviceItem;
                 preferences.setBluetoothMacAddress(bleDevice.getMac());
@@ -204,7 +208,8 @@ public class Summary extends AppCompatActivity {
 
             @Override
             public void onConnectFail(BleDevice bleDevice, BleException exception) {
-                showMessage(getApplicationContext(), R.string.text_bluetooth_error);
+                loadingDialog.dismiss();
+                setIrrigationCost();
             }
 
             @Override
@@ -344,7 +349,9 @@ public class Summary extends AppCompatActivity {
     private void getRider() {
         firebase.getRider(job.getRiderKey(), riderItem -> {
             rider = riderItem;
-            loadingDialog.dismiss();
+            if (bleDevice != null) {
+                loadingDialog.dismiss();
+            }
         });
     }
 

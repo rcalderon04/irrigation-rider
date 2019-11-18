@@ -18,70 +18,84 @@ import static com.forx.irrigation.rider.utils.calculation.ComputeMotoOpPoint.com
 public class ComputeUtils {
 
     //Constants: To be referenced from the database
+    private static int branchRate = 1000;
+    private static int transportRate = 2000;
+    private static int riderRate = 3000;
+    private static int fuelRate = 4000;
     private static int dt = 64;
 
     public static int calculateIrrigationCost(PriceModelItem priceModel, JobItem job, ArrayList<String> pumpTimeSeries) {
         DateTime timeStart = new DateTime(job.getIrrigationStart());
         DateTime timeStop = new DateTime(job.getIrrigationStop());
 
+        if (pumpTimeSeries.size() > 0) {
 //        Get timeseries data from motorcycle pump hardware
 //        RPM measurements will be evenly spaced in time (dt)
 //                Only use hardware data between start and stop timestamps generated from RIDER APP.
-        //Break down the data into decimal data. We now have decimal timeseries data to process
-        ArrayList<TimeSeries> pumpTimeSeriesData = new ArrayList<>();
-        for (String pumpData : pumpTimeSeries) {
-            pumpTimeSeriesData.add(processBytes(pumpData));
-        }
+            //Break down the data into decimal data. We now have decimal timeseries data to process
 
-        //Make the timeseries one array
-        ArrayList<DataPoint> finalPumpDataPoints = new ArrayList<>();
-        for (TimeSeries timeSeries : pumpTimeSeriesData) {
-            finalPumpDataPoints.add(timeSeries.getDataPoint1());
-            finalPumpDataPoints.add(timeSeries.getDataPoint2());
-            finalPumpDataPoints.add(timeSeries.getDataPoint3());
-            finalPumpDataPoints.add(timeSeries.getDataPoint4());
-        }
+            ArrayList<TimeSeries> pumpTimeSeriesData = new ArrayList<>();
+            for (String pumpData : pumpTimeSeries) {
+                pumpTimeSeriesData.add(processBytes(pumpData));
+            }
+
+            //Make the timeseries one array
+            ArrayList<DataPoint> finalPumpDataPoints = new ArrayList<>();
+            for (TimeSeries timeSeries : pumpTimeSeriesData) {
+                finalPumpDataPoints.add(timeSeries.getDataPoint1());
+                finalPumpDataPoints.add(timeSeries.getDataPoint2());
+                finalPumpDataPoints.add(timeSeries.getDataPoint3());
+                finalPumpDataPoints.add(timeSeries.getDataPoint4());
+            }
 
 //        Input RPM timeseries into computeMotoOpPoint to get operating point timeseries of fuel consumption rate and water flow rate
-        ArrayList<MotoOpPoint> motoOpPoints = new ArrayList<>();
-        for (DataPoint dataPoint : finalPumpDataPoints) {
-            DateTime timestamp = formatIrrigationTime(dataPoint.getTimestamp());
-            if (timestamp.isAfter(timeStart) && timestamp.isBefore(timeStop)) {
-                motoOpPoints.add(computeMotoOpPoint(dataPoint.getRpm(), 1, 2));
+            ArrayList<MotoOpPoint> motoOpPoints = new ArrayList<>();
+            for (DataPoint dataPoint : finalPumpDataPoints) {
+                DateTime timestamp = formatIrrigationTime(dataPoint.getTimestamp());
+                if (timestamp.isAfter(timeStart) && timestamp.isBefore(timeStop)) {
+                    motoOpPoints.add(computeMotoOpPoint(dataPoint.getRpm(), 1, 2));
+                }
             }
-        }
 
 //        Integrate fuel consumption rate based on (dt) to get fuelConsumed
-        int fuelConsumed = calculateFuelConsumed(motoOpPoints);
+            int fuelConsumed = calculateFuelConsumed(motoOpPoints);
 
 //        Integrate water flow rate based on (dt) to get waterDelivered
-        int waterDelivered = calculateWaterConsumed(motoOpPoints);
+            int waterDelivered = calculateWaterConsumed(motoOpPoints);
 
 //        Input RPM timeseries and (dt) into computeServiceTime to get actualServiceTime
-        int actualServiceTimeSeconds = computeServiceTime(finalPumpDataPoints, dt);
+            int actualServiceTimeSeconds = computeServiceTime(finalPumpDataPoints, dt);
 
 //        Convert actualServiceTime to hours for calculation
-        int actualServiceTime = actualServiceTimeSeconds / 3600;
+            int actualServiceTime = actualServiceTimeSeconds / 3600;
 
 //        Compute pricing subcomponents using database priceModel
 //        job🡪costFuel = job 🡪fuelConsumed * priceModel🡪fuelRate
-        float costFuel = fuelConsumed * priceModel.getFuelRate();
+            float costFuel = fuelConsumed * priceModel.getFuelRate();
 
 //        job 🡪costRider = job 🡪actualServiceTime [hours] * priceModel🡪riderRate
-        float costRider = actualServiceTime * priceModel.getRiderRate();
+            float costRider = actualServiceTime * priceModel.getRiderRate();
 
 //        job 🡪costTransport = priceModel🡪transportFee
-        float costTransport = priceModel.getTransportRate();
+            float costTransport = priceModel.getTransportRate();
 
 //        job 🡪costBranch = priceModel🡪branchRate
-        float costBranch = priceModel.getBranchRate();
+            float costBranch = priceModel.getBranchRate();
 
 //        compute irrigationPrice
 //        job🡪irrigationPrice = costFuel + costRider + costTransport + costBranch
-        float irrigationPrice = costFuel + costRider + costTransport + costBranch;
+            float irrigationPrice = costFuel + costRider + costTransport + costBranch;
 
 //        round job 🡪irrigationPrice using priceModel🡪roundToNearest (default 500 UGX)
-        return (int) (Math.round(irrigationPrice / priceModel.getRoundToNearest()) * priceModel.getRoundToNearest());
+            return (int) (Math.round(irrigationPrice / priceModel.getRoundToNearest()) * priceModel.getRoundToNearest());
+        } else {
+//        compute irrigationPrice
+//        job🡪irrigationPrice = costFuel + costRider + costTransport + costBranch
+            float irrigationPrice = transportRate + branchRate;
+
+//        round job 🡪irrigationPrice using priceModel🡪roundToNearest (default 500 UGX)
+            return (int) (Math.round(irrigationPrice / priceModel.getRoundToNearest()) * priceModel.getRoundToNearest());
+        }
     }
 
     private static int calculateFuelConsumed(ArrayList<MotoOpPoint> motoOpPoints) {
