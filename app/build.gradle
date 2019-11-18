@@ -60,10 +60,10 @@ dependencies {
     implementation 'com.google.android.gms:play-services-location:17.0.0'
 
     //Firebase
-    implementation 'com.google.firebase:firebase-core:17.2.0'
+    implementation 'com.google.firebase:firebase-core:17.2.1'
     implementation 'com.google.firebase:firebase-auth:19.1.0'
-    implementation 'com.google.firebase:firebase-firestore:21.1.1'
-    implementation 'com.google.firebase:firebase-messaging:20.0.0'
+    implementation 'com.google.firebase:firebase-firestore:21.3.0'
+    implementation 'com.google.firebase:firebase-messaging:20.0.1'
 
     //User interface libraries
     implementation 'me.itangqi.waveloadingview:library:0.3.5'
