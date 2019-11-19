@@ -1,14 +1,5 @@
 package com.forx.irrigation.rider.utils.firebase;
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-
-import com.forx.irrigation.rider.models.FarmerItem;
-import com.forx.irrigation.rider.models.InventoryItem;
-import com.forx.irrigation.rider.models.JobItem;
-import com.forx.irrigation.rider.models.ManagerItem;
-import com.forx.irrigation.rider.models.PriceModelItem;
-import com.forx.irrigation.rider.models.RiderItem;
 import com.forx.irrigation.rider.interfaces.FarmerQueryListener;
 import com.forx.irrigation.rider.interfaces.FarmersQueryListener;
 import com.forx.irrigation.rider.interfaces.InventoryItemQueryListener;
@@ -19,13 +10,13 @@ import com.forx.irrigation.rider.interfaces.ManagerQueryListener;
 import com.forx.irrigation.rider.interfaces.PriceModelQueryListener;
 import com.forx.irrigation.rider.interfaces.RiderQueryListener;
 import com.forx.irrigation.rider.interfaces.RidersQueryListener;
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.Task;
-import com.google.firebase.firestore.DocumentReference;
+import com.forx.irrigation.rider.models.FarmerItem;
+import com.forx.irrigation.rider.models.InventoryItem;
+import com.forx.irrigation.rider.models.JobItem;
+import com.forx.irrigation.rider.models.ManagerItem;
+import com.forx.irrigation.rider.models.PriceModelItem;
+import com.forx.irrigation.rider.models.RiderItem;
 import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.EventListener;
-import com.google.firebase.firestore.FirebaseFirestoreException;
-import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -279,8 +270,8 @@ public class FirebaseUtils extends FirebaseBase {
         });
     }
 
-    public void getFarmerByBarCode(String barcode, final FarmerQueryListener listener) {
-        queryCollection(COLLECTION_FARMERS, "barCode", barcode, (queryDocumentSnapshots, e) -> {
+    public void getFarmerByBarCode(long barcode, final FarmerQueryListener listener) {
+        queryCollection(COLLECTION_FARMERS, "farmerBarCode", barcode, (queryDocumentSnapshots, e) -> {
             FarmerItem farmer = null;
 
             if (queryDocumentSnapshots != null) {

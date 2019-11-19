@@ -20,7 +20,7 @@ public class FarmerItem {
     private int serviceTime;
     private int recommendedTotalWater;
     private int recommendedPumpFlowRate;
-    private String barCode;
+    private long farmerBarCode;
     private long riderId;
     private String riderName;
 
@@ -164,12 +164,12 @@ public class FarmerItem {
         this.recommendedPumpFlowRate = recommendedPumpFlowRate;
     }
 
-    public String getBarCode() {
-        return barCode;
+    public long getFarmerBarCode() {
+        return farmerBarCode;
     }
 
-    public void setBarCode(String barCode) {
-        this.barCode = barCode;
+    public void setFarmerBarCode(long farmerBarCode) {
+        this.farmerBarCode = farmerBarCode;
     }
 
     public long getRiderId() {

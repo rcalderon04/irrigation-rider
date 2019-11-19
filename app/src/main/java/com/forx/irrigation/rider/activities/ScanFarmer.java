@@ -11,8 +11,6 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.airbnb.lottie.LottieAnimationView;
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.interfaces.FarmerQueryListener;
-import com.forx.irrigation.rider.interfaces.RiderQueryListener;
 import com.forx.irrigation.rider.models.FarmerItem;
 import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.models.RiderItem;
@@ -94,7 +92,7 @@ public class ScanFarmer extends AppCompatActivity implements ZXingScannerView.Re
         firebase.getRider(preferences.getRiderKey(), riderItem -> rider = riderItem);
     }
 
-    private void getFarmer(String farmerBarCode) {
+    private void getFarmer(long farmerBarCode) {
         firebase.getFarmerByBarCode(farmerBarCode, farmer -> {
             isSearching = false;
             if (farmer != null) {
@@ -129,7 +127,7 @@ public class ScanFarmer extends AppCompatActivity implements ZXingScannerView.Re
     public void handleResult(Result rawResult) {
         if (isNetworkActive(getApplicationContext())) {
             if (!isSearching) {
-                getFarmer(rawResult.getText());
+                getFarmer(Long.parseLong(rawResult.getText()));
             } else {
                 isSearching = true;
                 mScannerView.resumeCameraPreview(this);
