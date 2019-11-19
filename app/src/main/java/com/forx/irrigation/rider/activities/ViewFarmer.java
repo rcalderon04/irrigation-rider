@@ -120,10 +120,12 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
                 break;
             case 4:
                 tvJobStatus.setText(R.string.text_paid);
+                llMoistureSelection.setVisibility(View.GONE);
                 bStartIrrigation.setVisibility(View.GONE);
                 break;
             case 5:
                 tvJobStatus.setText(R.string.text_closed);
+                llMoistureSelection.setVisibility(View.GONE);
                 bStartIrrigation.setVisibility(View.GONE);
                 break;
         }
