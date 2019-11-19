@@ -81,8 +81,6 @@ public class Rider extends Fragment {
                 }
             }
 
-            rider.setAmountOwed(amountRiderOwed);
-            firebase.updateRider(rider.getKey(), rider);
             setData();
         });
     }

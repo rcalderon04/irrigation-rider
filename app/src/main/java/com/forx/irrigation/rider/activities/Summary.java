@@ -420,7 +420,6 @@ public class Summary extends AppCompatActivity {
 
     private void setJobCompleted() {
         job.setTotalPrice(totalCost);
-        job.setMoneyOwedToRider(totalCost);
         job.setAdditionalServicesPrice(0);
         job.setStatus(JOB_STATUS_COMPLETED);
 
@@ -435,12 +434,15 @@ public class Summary extends AppCompatActivity {
 
     private void updateRiderData() {
         float amountOwed = job.getAgreedUponPrice() - job.getCostBranch();
+        job.setMoneyOwedToRider((int) amountOwed);
+
         float totalAmountOwed = rider.getAmountOwed() + amountOwed;
         rider.setAmountOwed((int) totalAmountOwed);
 
         int numberOfJobsCompleted = rider.getJobsCompleted() + 1;
         rider.setJobsCompleted(numberOfJobsCompleted);
 
+        firebase.updateJob(jobKey, job);
         firebase.updateRider(job.getRiderKey(), rider);
     }
 
