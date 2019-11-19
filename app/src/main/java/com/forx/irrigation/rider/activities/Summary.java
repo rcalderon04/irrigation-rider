@@ -227,7 +227,7 @@ public class Summary extends AppCompatActivity {
                 bleDevice = bleDeviceItem;
 
                 if (job != null && bleDevice != null) {
-                    job.setHardwareId(bleDevice.getName() + "-" + bleDevice.getMac());
+                    job.setHardwareId(bleDevice.getName());
                 }
 
                 preferences.setBluetoothMacAddress(bleDevice.getMac());
@@ -380,7 +380,7 @@ public class Summary extends AppCompatActivity {
             job = jobItem;
 
             if (job != null && bleDevice != null) {
-                job.setHardwareId(bleDevice.getName() + "-" + bleDevice.getMac());
+                job.setHardwareId(bleDevice.getName());
             }
 
             getRider();
