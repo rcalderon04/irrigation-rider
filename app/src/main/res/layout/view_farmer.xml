@@ -272,14 +272,13 @@
                                 android:orientation="vertical"
                                 android:padding="8dp">
 
-                                <TextView
+                                <ImageView
                                     android:layout_width="56dp"
                                     android:layout_height="56dp"
                                     android:layout_gravity="center"
+                                    android:contentDescription="@string/text_image_content_description"
                                     android:gravity="center"
-                                    android:text="Very Dry"
-                                    android:textColor="@color/colorWhite"
-                                    android:textSize="18dp" />
+                                    android:src="@drawable/very_dry_soil_depletion_icon" />
                             </LinearLayout>
                         </androidx.cardview.widget.CardView>
                     </LinearLayout>
@@ -309,14 +308,13 @@
                                 android:orientation="vertical"
                                 android:padding="8dp">
 
-                                <TextView
+                                <ImageView
                                     android:layout_width="56dp"
                                     android:layout_height="56dp"
                                     android:layout_gravity="center"
+                                    android:contentDescription="@string/text_image_content_description"
                                     android:gravity="center"
-                                    android:text="Dry"
-                                    android:textColor="@color/colorWhite"
-                                    android:textSize="18dp" />
+                                    android:src="@drawable/dry_soil_depletion_icon" />
                             </LinearLayout>
                         </androidx.cardview.widget.CardView>
                     </LinearLayout>
@@ -347,14 +345,13 @@
                                 android:orientation="vertical"
                                 android:padding="8dp">
 
-                                <TextView
+                                <ImageView
                                     android:layout_width="56dp"
                                     android:layout_height="56dp"
                                     android:layout_gravity="center"
+                                    android:contentDescription="@string/text_image_content_description"
                                     android:gravity="center"
-                                    android:text="Moist"
-                                    android:textColor="@color/colorWhite"
-                                    android:textSize="18dp" />
+                                    android:src="@drawable/moist_soil_depletion_icon" />
                             </LinearLayout>
                         </androidx.cardview.widget.CardView>
                     </LinearLayout>
