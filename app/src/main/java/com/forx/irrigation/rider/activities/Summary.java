@@ -434,8 +434,9 @@ public class Summary extends AppCompatActivity {
     }
 
     private void updateRiderData() {
-        int amountOwed = rider.getAmountOwed() + totalCost;
-        rider.setAmountOwed(amountOwed);
+        float amountOwed = job.getAgreedUponPrice() - job.getCostBranch();
+        float totalAmountOwed = rider.getAmountOwed() + amountOwed;
+        rider.setAmountOwed((int) totalAmountOwed);
 
         int numberOfJobsCompleted = rider.getJobsCompleted() + 1;
         rider.setJobsCompleted(numberOfJobsCompleted);
