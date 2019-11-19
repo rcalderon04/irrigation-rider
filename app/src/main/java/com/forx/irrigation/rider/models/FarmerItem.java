@@ -7,20 +7,22 @@ public class FarmerItem {
     private String name;
     private String phoneNumber;
     private String picture;
-    private int groupId;
+    private String groupId;
     private String plotAddress;
-    private LocationItem plotGps;
-    private int waterSourceType;
-    private LocationItem waterSourceGps;
+    private String farmLocation;
+    private String waterSourceType;
+    private String waterSourceLocation;
     private int plotSize;
     private int hoseLengthRequired;
     private int numberOfHoses;
     private int pumpElevationChange;
-    private int soilType;
+    private String soilType;
     private int serviceTime;
     private int recommendedTotalWater;
     private int recommendedPumpFlowRate;
     private String barCode;
+    private long riderId;
+    private String riderName;
 
     public FarmerItem() {
         //No-op
@@ -58,11 +60,11 @@ public class FarmerItem {
         this.picture = picture;
     }
 
-    public int getGroupId() {
+    public String getGroupId() {
         return groupId;
     }
 
-    public void setGroupId(int groupId) {
+    public void setGroupId(String groupId) {
         this.groupId = groupId;
     }
 
@@ -74,28 +76,28 @@ public class FarmerItem {
         this.plotAddress = plotAddress;
     }
 
-    public LocationItem getPlotGps() {
-        return plotGps;
+    public String getFarmLocation() {
+        return farmLocation;
     }
 
-    public void setPlotGps(LocationItem plotGps) {
-        this.plotGps = plotGps;
+    public void setFarmLocation(String farmLocation) {
+        this.farmLocation = farmLocation;
     }
 
-    public int getWaterSourceType() {
+    public String getWaterSourceType() {
         return waterSourceType;
     }
 
-    public void setWaterSourceType(int waterSourceType) {
+    public void setWaterSourceType(String waterSourceType) {
         this.waterSourceType = waterSourceType;
     }
 
-    public LocationItem getWaterSourceGps() {
-        return waterSourceGps;
+    public String getWaterSourceLocation() {
+        return waterSourceLocation;
     }
 
-    public void setWaterSourceGps(LocationItem waterSourceGps) {
-        this.waterSourceGps = waterSourceGps;
+    public void setWaterSourceLocation(String waterSourceLocation) {
+        this.waterSourceLocation = waterSourceLocation;
     }
 
     public int getPlotSize() {
@@ -130,11 +132,11 @@ public class FarmerItem {
         this.pumpElevationChange = pumpElevationChange;
     }
 
-    public int getSoilType() {
+    public String getSoilType() {
         return soilType;
     }
 
-    public void setSoilType(int soilType) {
+    public void setSoilType(String soilType) {
         this.soilType = soilType;
     }
 
@@ -168,5 +170,21 @@ public class FarmerItem {
 
     public void setBarCode(String barCode) {
         this.barCode = barCode;
+    }
+
+    public long getRiderId() {
+        return riderId;
+    }
+
+    public void setRiderId(long riderId) {
+        this.riderId = riderId;
+    }
+
+    public String getRiderName() {
+        return riderName;
+    }
+
+    public void setRiderName(String riderName) {
+        this.riderName = riderName;
     }
 }

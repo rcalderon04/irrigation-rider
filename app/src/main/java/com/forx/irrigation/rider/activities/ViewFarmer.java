@@ -24,7 +24,6 @@ import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
 import static com.forx.irrigation.rider.app.Constants.KEY_TIME;
 import static com.forx.irrigation.rider.utils.Utils.formatNumber;
-import static com.forx.irrigation.rider.utils.Utils.getSoilType;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
 import static com.forx.irrigation.rider.utils.Utils.tintCard;
@@ -141,7 +140,7 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
 
     private void setData() {
         tvFarmerName.setText(farmer.getName());
-        tvSoilType.setText(getSoilType(farmer.getSoilType()));
+        tvSoilType.setText(farmer.getSoilType());
         tvLocation.setText(farmer.getPlotAddress());
         tvPhoneNumber.setText(farmer.getPhoneNumber());
         tvNumberOfHoses.setText(formatNumber(farmer.getNumberOfHoses()));
