@@ -17,7 +17,7 @@ android {
 
     defaultConfig {
         applicationId "com.forx.irrigation.rider"
-        minSdkVersion 18
+        minSdkVersion 19
         targetSdkVersion 28
         versionCode 1
         versionName "0.20.12"
@@ -86,6 +86,7 @@ dependencies {
     }
 
     //Networking
+    implementation "com.github.RideBeeline:android-bluetooth-current-time-service:0.1.2"
     implementation 'no.nordicsemi.android:ble:2.1.1'
     implementation 'no.nordicsemi.android:log:2.2.0'
     implementation 'no.nordicsemi.android.support.v18:scanner:1.4.0'
