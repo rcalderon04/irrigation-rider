@@ -52,14 +52,17 @@ public class Irrigation extends AppCompatActivity {
 
     public static final String CUSTOM_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
     private String TAG = "Irrigation";
+
     //Views
     private TextView tvToolbarText;
     private WaveLoadingView mWaveLoadingView;
     private TextView tvIrrigationTime;
     private CardView bStartIrrigation, bStopIrrigation;
     private ImageView ivStartIcon;
+
     //Strings
     private String jobKey;
+
     //Integers
     private int recommendedIrrigationTime;
     private int secondsElapsed = 0;
