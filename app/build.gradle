@@ -86,7 +86,6 @@ dependencies {
     }
 
     //Networking
-    implementation "com.github.RideBeeline:android-bluetooth-current-time-service:0.1.2"
     implementation 'no.nordicsemi.android:ble:2.1.1'
     implementation 'no.nordicsemi.android:log:2.2.0'
     implementation 'no.nordicsemi.android.support.v18:scanner:1.4.0'

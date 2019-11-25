@@ -46,8 +46,14 @@ import static com.forx.irrigation.rider.utils.Utils.showMessageFromString;
 import static com.forx.irrigation.rider.utils.Utils.showView;
 import static com.forx.irrigation.rider.utils.calculation.ComputeUtils.calculateIrrigationCost;
 
-@SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
+@SuppressWarnings({"FieldCanBeLocal", "CanBeFinal"})
 public class Summary extends AppCompatActivity {
+
+    public static final String CUSTOM_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+
+    //Characteristic Properties
+    public static final int PROPERTY_WRITE = 0;
+    public static final int PROPERTY_NOTIFY = 1;
 
     //Views
     private LinearLayout llLoading, llSummary;
@@ -57,17 +63,11 @@ public class Summary extends AppCompatActivity {
 
     //Strings
     private String jobKey;
-    public static final String DEFAULT_MAC_ADDRESS = "EF:5C:AA:19:86:A6";
-    public static final String CUSTOM_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
 
     //Integers
     private int totalCost;
     private int bluetoothCheckInterval = 3000;
     private int numberOfChecks = 0;
-
-    //Characteristic Properties
-    public static final int PROPERTY_WRITE = 0;
-    public static final int PROPERTY_NOTIFY = 1;
 
     //Boolean
     private boolean isConnecting = false;
@@ -298,7 +298,7 @@ public class Summary extends AppCompatActivity {
 
         switch (characteristicPosition) {
             case PROPERTY_WRITE: {
-                writeToDevice();
+                requestTimeSeriesFromHardware();
             }
             break;
             case PROPERTY_NOTIFY: {
@@ -308,7 +308,7 @@ public class Summary extends AppCompatActivity {
         }
     }
 
-    private void writeToDevice() {
+    private void requestTimeSeriesFromHardware() {
         if (characteristic != null) {
             BleManager.getInstance().write(
                     bleDevice,

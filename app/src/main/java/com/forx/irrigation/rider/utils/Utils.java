@@ -112,7 +112,7 @@ public class Utils {
 
     public static String generateTimestamp() {
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
-        return dateFormat.format(new DateTime(DateTimeZone.UTC));
+        return dateFormat.format(new DateTime(DateTimeZone.UTC).toDate());
     }
 
     public static Date formatTime(String rawTime) {

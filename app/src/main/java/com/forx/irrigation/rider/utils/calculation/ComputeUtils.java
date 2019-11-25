@@ -53,7 +53,7 @@ public class ComputeUtils {
         } else {
             //Create default timeseries
             for (int i = 0; i < 256; i++) {
-                finalPumpDataPoints.add(new DataPoint(0, 0));
+                finalPumpDataPoints.add(new DataPoint(0, targetRpm));
             }
         }
 
@@ -165,9 +165,9 @@ public class ComputeUtils {
     }
 
     //This will convert the Little Endian data into Decimal
-    private static int convertPacketToDecimal(String[] timestamp1) {
+    private static int convertPacketToDecimal(String[] data) {
         StringBuilder strBuilder = new StringBuilder();
-        for (String s : timestamp1) {
+        for (String s : data) {
             strBuilder.append(s);
         }
         String hex = strBuilder.toString();

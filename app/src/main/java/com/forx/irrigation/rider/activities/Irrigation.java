@@ -33,7 +33,6 @@ import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
 
-import co.beeline.android.bluetooth.currenttimeservice.CurrentTimeService;
 import me.itangqi.waveloadingview.WaveLoadingView;
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
@@ -222,11 +221,6 @@ public class Irrigation extends AppCompatActivity {
                 bleDevice = bleDeviceItem;
                 preferences.setBluetoothMacAddress(bleDevice.getMac());
 
-                //Start Current Time Service
-                if (!CurrentTimeService.startServer(getApplicationContext())) {
-                    showMessage(getApplicationContext(), R.string.text_current_time_fail);
-                }
-
                 selectCharacteristic();
             }
 
@@ -267,11 +261,6 @@ public class Irrigation extends AppCompatActivity {
                 showMessage(getApplicationContext(), R.string.text_bluetooth_success);
                 bleDevice = bleDeviceItem;
                 preferences.setBluetoothMacAddress(bleDevice.getMac());
-
-                //Start Current Time Service
-                if (!CurrentTimeService.startServer(getApplicationContext())) {
-                    showMessage(getApplicationContext(), R.string.text_current_time_fail);
-                }
 
                 selectCharacteristic();
             }
@@ -423,8 +412,6 @@ public class Irrigation extends AppCompatActivity {
         if (bleDevice != null) {
             BleManager.getInstance().clearCharacterCallback(bleDevice);
         }
-
-        CurrentTimeService.stopServer();
     }
 
     @Override
