@@ -197,6 +197,7 @@ public class Irrigation extends AppCompatActivity {
                 if (job != null) {
                     loadingDialog.dismiss();
                 }
+
                 if (scanResult == null) {
                     showMessage(getApplicationContext(), R.string.text_no_blutooth_device_message);
                 }

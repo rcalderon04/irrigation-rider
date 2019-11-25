@@ -63,6 +63,7 @@ public class Summary extends AppCompatActivity {
     //Integers
     private int totalCost;
     private int bluetoothCheckInterval = 3000;
+    private int numberOfChecks = 0;
 
     //Characteristic Properties
     public static final int PROPERTY_WRITE = 0;
@@ -97,7 +98,6 @@ public class Summary extends AppCompatActivity {
         setUpToolbar(this);
         getBundle();
         setUp();
-        setUpBluetooth();
         getPriceModel();
     }
 
@@ -146,6 +146,8 @@ public class Summary extends AppCompatActivity {
             } else {
                 connectToBluetoothDeviceWithMac(preferences.getBluetoothMacAddress());
             }
+
+            startBluetoothCheck();
         } else {
             showMessage(getApplicationContext(), R.string.text_ble_error);
         }
@@ -251,7 +253,6 @@ public class Summary extends AppCompatActivity {
 
         if (bluetoothGattService != null) {
             processCharacteristic(bluetoothGattService, characteristicProperty);
-            startBluetoothCheck();
         }
     }
 
@@ -259,8 +260,17 @@ public class Summary extends AppCompatActivity {
         @Override
         public void run() {
             try {
-                if (!bleManager.isConnected(preferences.getBluetoothMacAddress()) && !isConnecting) {
-                    setUpBluetooth();
+                if (!bleManager.isConnected(preferences.getBluetoothMacAddress())) {
+                    if (!isConnecting) {
+                        setUpBluetooth();
+                    }
+
+                    if (numberOfChecks > 20) {
+                        stopBluetoothCheck();
+                        setIrrigationCost();
+                    }
+
+                    numberOfChecks++;
                 }
             } finally {
                 bluetoothCheckHandler.postDelayed(bluetoothStatusChecker, bluetoothCheckInterval);
@@ -270,6 +280,7 @@ public class Summary extends AppCompatActivity {
 
     void startBluetoothCheck() {
         if (bluetoothCheckHandler == null) {
+            numberOfChecks = 0;
             bluetoothCheckHandler = new Handler();
         }
         bluetoothStatusChecker.run();
@@ -370,6 +381,7 @@ public class Summary extends AppCompatActivity {
     private void getPriceModel() {
         firebase.getPriceModel(priceModelItem -> {
             priceModel = priceModelItem;
+            setUpBluetooth();
             getJob();
         });
     }
@@ -394,12 +406,16 @@ public class Summary extends AppCompatActivity {
     }
 
     private void setIrrigationCost() {
-        hideView(llLoading);
-        showView(llSummary);
-        totalCost = calculateIrrigationCost(priceModel, job, pumpTimeSeries);
-        firebase.updateJob(jobKey, job);
-        tvTotalCost.setText(formatNumber(totalCost));
-        stopBluetoothCheck();
+        if (priceModel != null) {
+            hideView(llLoading);
+            showView(llSummary);
+            totalCost = calculateIrrigationCost(priceModel, job, pumpTimeSeries);
+            firebase.updateJob(jobKey, job);
+            tvTotalCost.setText(formatNumber(totalCost));
+            stopBluetoothCheck();
+        } else {
+            showMessage(getApplicationContext(), R.string.text_error_price_model);
+        }
     }
 
     private void processJob() {
