@@ -154,7 +154,7 @@ public class ComputeUtils {
     }
 
     //This will do the conversion from Little Endian to Big Endian by reversing the point values
-    private static String[] reverseArray(String[] copyOfRange) {
+    public static String[] reverseArray(String[] copyOfRange) {
         for (int i = 0; i < copyOfRange.length / 2; i++) {
             String temp = copyOfRange[i];
             copyOfRange[i] = copyOfRange[copyOfRange.length - i - 1];
@@ -165,7 +165,7 @@ public class ComputeUtils {
     }
 
     //This will convert the Little Endian data into Decimal
-    private static int convertPacketToDecimal(String[] data) {
+    public static int convertPacketToDecimal(String[] data) {
         StringBuilder strBuilder = new StringBuilder();
         for (String s : data) {
             strBuilder.append(s);
