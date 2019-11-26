@@ -42,7 +42,6 @@ import com.google.android.gms.maps.model.LatLngBounds;
 import com.google.android.gms.maps.model.Polyline;
 
 import org.joda.time.DateTime;
-import org.joda.time.DateTimeZone;
 import org.joda.time.LocalTime;
 import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
@@ -55,6 +54,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.TimeZone;
 import java.util.UUID;
 
 import io.codetail.animation.ViewAnimationUtils;
@@ -111,8 +111,10 @@ public class Utils {
     }
 
     public static String generateTimestamp() {
+        TimeZone utc = TimeZone.getTimeZone("UTC");
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
-        return dateFormat.format(new DateTime(DateTimeZone.UTC).toDate());
+        dateFormat.setTimeZone(utc);
+        return dateFormat.format(new DateTime().toDate());
     }
 
     public static Date formatTime(String rawTime) {
