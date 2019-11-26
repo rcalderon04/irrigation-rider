@@ -120,11 +120,10 @@ public class Utils {
     public static Date formatTime(String rawTime) {
         try {
             // "2017-03-26 13:11:37"
-
             DateTimeFormatter formatter = DateTimeFormat.forPattern("yyyy-MM-dd HH:mm:ss");
             DateTime dateTime = formatter.parseDateTime(rawTime);
 
-            return dateTime.toLocalDateTime().toDate();
+            return dateTime.toDate();
         } catch (Exception e) {
             e.printStackTrace();
             return new Date();
