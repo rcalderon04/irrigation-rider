@@ -44,6 +44,7 @@ public class ComputeUtils {
             }
 
             //Make the timeseries one array
+            // !!!adjust to 40 data points per packet!!!
             for (TimeSeries timeSeries : pumpTimeSeriesData) {
                 finalPumpDataPoints.add(timeSeries.getDataPoint1());
                 finalPumpDataPoints.add(timeSeries.getDataPoint2());
@@ -56,6 +57,31 @@ public class ComputeUtils {
                 finalPumpDataPoints.add(new DataPoint(0, targetRpm));
             }
         }
+/*
+    [timeStart, 3000],
+    [timeStop, 3000]
+
+    DEFAULT --> serviceTime = job.TimerCounterValue
+                fuelRate, flowRate = computeMotoOpPoint(3000,HOSE,ELEV)
+                fuel = serviceTime * fuelRate
+                water = serviceTime * flowRate
+    
+    Pump data --> 
+    pumpTimeSeries : should be only values between timeStart and timeStop
+    dataArray = [Nov 26, 2019 11am 00 00 ,2600],    --> fuelRate and flowRate
+                [Nov 26, 2019 11am 01 04, 2700],
+                [Nov 26, 2019 11am 02 08, 0],       --> not count for serviceTime
+                [Nov 26, 2019 11am 03 12, 2600],
+    [DATA]
+
+    serviceTime = sum(dataArray[0]) where dataArray[1] > 1100
+    fuelRate, flowRate = computeMotoOpPoint(dataArray[1],HOSE,ELEV)
+    fuel = sum(64 * fuelRate[array])
+    water = sum(64 * flowRate[array])
+
+
+    (timeStop - timeStart)
+*/
 
 //        Input RPM timeseries into computeMotoOpPoint to get operating point timeseries of fuel consumption rate and water flow rate
         ArrayList<MotoOpPoint> motoOpPoints = new ArrayList<>();
@@ -63,6 +89,7 @@ public class ComputeUtils {
             DateTime timestamp = formatIrrigationTime(dataPoint.getTimestamp());
             if (timestamp.isAfter(timeStart) && timestamp.isBefore(timeStop)) {
                 motoOpPoints.add(computeMotoOpPoint(dataPoint.getRpm(), 1, 2));
+                //  motoOpPoints.add(computeMotoOpPoint(dataPoint.getRpm(), farmer.numberOfHoses, farmer.pumpElevationChange));
             }
         }
 
@@ -104,6 +131,9 @@ public class ComputeUtils {
         job.setIrrigationPrice(irrigationPrice);
 
 //        round job 🡪irrigationPrice using priceModel🡪roundToNearest (default 500 UGX)
+        // check to see if this ROUNDS UP??
+        // should round up or down
+        // could look at using MOD instead
         return (int) (Math.round(irrigationPrice / priceModel.getRoundToNearest()) * priceModel.getRoundToNearest());
     }
 
