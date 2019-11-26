@@ -20,7 +20,6 @@ import com.google.zxing.Result;
 
 import me.dm7.barcodescanner.zxing.ZXingScannerView;
 
-import static com.forx.irrigation.rider.utils.Utils.isNetworkActive;
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
 
 public class ScanFarmer extends AppCompatActivity implements ZXingScannerView.ResultHandler {
@@ -43,14 +42,6 @@ public class ScanFarmer extends AppCompatActivity implements ZXingScannerView.Re
         setUpLayout();
         setUp();
         getRider();
-        checkForInternet();
-    }
-
-    private void checkForInternet() {
-        if (!isNetworkActive(getApplicationContext())) {
-            showMessage(getApplicationContext(), R.string.text_error_internet);
-            finish();
-        }
     }
 
     private void setUpLayout() {
@@ -125,16 +116,11 @@ public class ScanFarmer extends AppCompatActivity implements ZXingScannerView.Re
 
     @Override
     public void handleResult(Result rawResult) {
-        if (isNetworkActive(getApplicationContext())) {
-            if (!isSearching) {
-                getFarmer(Long.parseLong(rawResult.getText()));
-            } else {
-                isSearching = true;
-                mScannerView.resumeCameraPreview(this);
-            }
+        if (!isSearching) {
+            getFarmer(Long.parseLong(rawResult.getText()));
         } else {
-            showMessage(getApplicationContext(), R.string.text_error_internet);
-            finish();
+            isSearching = true;
+            mScannerView.resumeCameraPreview(this);
         }
     }
 

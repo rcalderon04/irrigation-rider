@@ -204,7 +204,9 @@ public class FirebaseUtils extends FirebaseBase {
                 }
             }
 
-            listener.onJobsQueryComplete(jobs);
+            if (listener != null) {
+                listener.onJobsQueryComplete(jobs);
+            }
         });
     }
 
@@ -219,7 +221,9 @@ public class FirebaseUtils extends FirebaseBase {
                 }
             }
 
-            listener.onRidersQueryComplete(riders);
+            if (listener != null) {
+                listener.onRidersQueryComplete(riders);
+            }
         });
     }
 
@@ -234,7 +238,9 @@ public class FirebaseUtils extends FirebaseBase {
                 }
             }
 
-            listener.onFarmersQueryComplete(farmers);
+            if (listener != null) {
+                listener.onFarmersQueryComplete(farmers);
+            }
         });
     }
 
@@ -248,8 +254,9 @@ public class FirebaseUtils extends FirebaseBase {
                     inventory.add(inventoryItem);
                 }
             }
-
-            listener.onInventoryQueryComplete(inventory);
+            if (listener != null) {
+                listener.onInventoryQueryComplete(inventory);
+            }
         });
     }
 

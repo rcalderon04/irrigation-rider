@@ -12,15 +12,12 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.airbnb.lottie.LottieAnimationView;
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.interfaces.RiderQueryListener;
-import com.forx.irrigation.rider.models.RiderItem;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 import com.google.zxing.Result;
 
 import me.dm7.barcodescanner.zxing.ZXingScannerView;
 
-import static com.forx.irrigation.rider.utils.Utils.isNetworkActive;
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
 
 public class ScanLogIn extends AppCompatActivity implements ZXingScannerView.ResultHandler {
@@ -41,14 +38,6 @@ public class ScanLogIn extends AppCompatActivity implements ZXingScannerView.Res
 
         setUpLayout();
         setUp();
-        checkForInternet();
-    }
-
-    private void checkForInternet() {
-        if (!isNetworkActive(getApplicationContext())) {
-            showMessage(getApplicationContext(), R.string.text_error_internet);
-            goToLandingPage();
-        }
     }
 
     private void setUpLayout() {
@@ -117,16 +106,11 @@ public class ScanLogIn extends AppCompatActivity implements ZXingScannerView.Res
 
     @Override
     public void handleResult(Result rawResult) {
-        if (isNetworkActive(getApplicationContext())) {
-            if (!isSearching) {
-                getRider(rawResult.getText());
-            } else {
-                isSearching = true;
-                mScannerView.resumeCameraPreview(this);
-            }
+        if (!isSearching) {
+            getRider(rawResult.getText());
         } else {
-            showMessage(getApplicationContext(), R.string.text_error_internet);
-            finish();
+            isSearching = true;
+            mScannerView.resumeCameraPreview(this);
         }
     }
 

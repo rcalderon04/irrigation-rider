@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.utils.PermissionUtils;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
+import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
@@ -28,6 +29,7 @@ public class LandingPage extends AppCompatActivity implements View.OnClickListen
     private Button bLogIn;
 
     //Others
+    private FirebaseUtils firebase;
     private PreferenceUtils preferences;
 
     @Override
@@ -41,13 +43,21 @@ public class LandingPage extends AppCompatActivity implements View.OnClickListen
         setContentView(R.layout.landing_page);
 
         setUp();
+        fetchDatabase();
         authenticateUser();
     }
 
     private void setUp() {
+        firebase = new FirebaseUtils();
         preferences = new PreferenceUtils(getApplicationContext());
         bLogIn = findViewById(R.id.bLogIn);
         bLogIn.setOnClickListener(this);
+    }
+
+    private void fetchDatabase() {
+        firebase.getFarmers(null);
+        firebase.getRiders(null);
+        firebase.getJobs(null);
     }
 
     private void authenticateUser() {
