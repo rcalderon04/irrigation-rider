@@ -7,6 +7,10 @@ public class DataPoint {
     private long timestamp;
     private int rpm;
 
+    public DataPoint() {
+        //No-op
+    }
+
     public DataPoint(long timestamp, int rpm) {
         this.timestamp = timestamp;
         this.rpm = rpm;

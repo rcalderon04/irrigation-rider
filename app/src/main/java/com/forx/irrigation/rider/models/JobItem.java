@@ -27,7 +27,7 @@ public class JobItem {
     private int additionalServicesPrice;
     private int totalPrice;
     private int agreedUponPrice;
-    private ArrayList<String> hardwareTimeSeries;
+    private ArrayList<DataPoint> hardwareTimeSeries;
     private int fuelConsumed;
     private int waterDelivered;
     private int moneyOwedToRider;
@@ -221,11 +221,11 @@ public class JobItem {
         this.agreedUponPrice = agreedUponPrice;
     }
 
-    public ArrayList<String> getHardwareTimeSeries() {
+    public ArrayList<DataPoint> getHardwareTimeSeries() {
         return hardwareTimeSeries;
     }
 
-    public void setHardwareTimeSeries(ArrayList<String> hardwareTimeSeries) {
+    public void setHardwareTimeSeries(ArrayList<DataPoint> hardwareTimeSeries) {
         this.hardwareTimeSeries = hardwareTimeSeries;
     }
 

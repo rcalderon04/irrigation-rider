@@ -32,8 +32,6 @@ public class ComputeUtils {
         ArrayList<TimeSeries> pumpTimeSeriesData = new ArrayList<>();
         ArrayList<DataPoint> finalPumpDataPoints = new ArrayList<>();
 
-        job.setHardwareTimeSeries(pumpTimeSeries);
-
         if (pumpTimeSeries.size() > 0) {
 //        Get timeseries data from motorcycle pump hardware
 //        RPM measurements will be evenly spaced in time (dt)
@@ -56,6 +54,8 @@ public class ComputeUtils {
                 finalPumpDataPoints.add(new DataPoint(0, targetRpm));
             }
         }
+
+        job.setHardwareTimeSeries(finalPumpDataPoints);
 
 //        Input RPM timeseries into computeMotoOpPoint to get operating point timeseries of fuel consumption rate and water flow rate
         ArrayList<MotoOpPoint> motoOpPoints = new ArrayList<>();
