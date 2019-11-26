@@ -43,6 +43,7 @@ public class JobsAdapter extends RecyclerView.Adapter<JobsAdapter.ViewHolder> {
         holder.tvFarmerName.setText(job.getFarmerName());
         holder.tvPhoneNumber.setText(job.getFarmerPhoneNumber());
         holder.tvLocation.setText(job.getLocation());
+        holder.tvPlotSize.setText("Plot: " + job.getPlotSize() + "m\u00B2");
         holder.tvTime.setReferenceTime(formatTime(job.getJobCreationDate()).getTime());
 
         switch (job.getStatus()) {
@@ -76,7 +77,7 @@ public class JobsAdapter extends RecyclerView.Adapter<JobsAdapter.ViewHolder> {
     class ViewHolder extends RecyclerView.ViewHolder {
 
         private CircularImageView ivFarmerPicture;
-        private TextView tvFarmerName, tvPhoneNumber, tvLocation, tvStatus;
+        private TextView tvFarmerName, tvPhoneNumber, tvLocation, tvPlotSize, tvStatus;
         private RelativeTimeTextView tvTime;
 
         ViewHolder(View rootView) {
@@ -86,6 +87,7 @@ public class JobsAdapter extends RecyclerView.Adapter<JobsAdapter.ViewHolder> {
             tvFarmerName = itemView.findViewById(R.id.tvFarmerName);
             tvPhoneNumber = itemView.findViewById(R.id.tvPhoneNumber);
             tvLocation = itemView.findViewById(R.id.tvLocation);
+            tvPlotSize = itemView.findViewById(R.id.tvPlotSize);
             tvStatus = itemView.findViewById(R.id.tvStatus);
             tvTime = itemView.findViewById(R.id.tvTime);
         }

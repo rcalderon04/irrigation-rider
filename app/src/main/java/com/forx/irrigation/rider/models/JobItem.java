@@ -11,6 +11,7 @@ public class JobItem {
     private String riderName;
     private String farmerKey;
     private String farmerName;
+    private int plotSize;
     private String farmerPhoneNumber;
     private String jobCreationDate;
     private String irrigationDate;
@@ -46,6 +47,7 @@ public class JobItem {
         this.riderName = rider.getName();
         this.farmerKey = farmer.getKey();
         this.farmerName = farmer.getName();
+        this.plotSize = farmer.getPlotSize();
         this.farmerPhoneNumber = farmer.getPhoneNumber();
         this.soilType = farmer.getSoilType();
         this.location = farmer.getPlotAddress();
@@ -91,6 +93,14 @@ public class JobItem {
 
     public void setFarmerName(String farmerName) {
         this.farmerName = farmerName;
+    }
+
+    public int getPlotSize() {
+        return plotSize;
+    }
+
+    public void setPlotSize(int plotSize) {
+        this.plotSize = plotSize;
     }
 
     public String getFarmerPhoneNumber() {

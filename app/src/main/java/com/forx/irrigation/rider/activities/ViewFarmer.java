@@ -34,7 +34,7 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
     //Views
     private TextView tvToolbarText;
     private CircularImageView ivFarmerPicture;
-    private TextView tvJobStatus, tvFarmerName, tvSoilType, tvLocation, tvPhoneNumber, tvNumberOfHoses;
+    private TextView tvJobStatus, tvFarmerName, tvSoilType, tvLocation, tvPlotSize, tvPhoneNumber, tvNumberOfHoses;
     private LinearLayout llMoistureSelection;
     private CardView bSoilVeryDry, bSoilDry, bSoilMoist;
     private CardView bStartIrrigation;
@@ -81,6 +81,7 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
         tvFarmerName = findViewById(R.id.tvFarmerName);
         tvSoilType = findViewById(R.id.tvSoilType);
         tvLocation = findViewById(R.id.tvLocation);
+        tvPlotSize = findViewById(R.id.tvPlotSize);
         tvPhoneNumber = findViewById(R.id.tvPhoneNumber);
         tvNumberOfHoses = findViewById(R.id.tvNumberOfHoses);
 
@@ -144,6 +145,7 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
         tvFarmerName.setText(farmer.getName());
         tvSoilType.setText(farmer.getSoilType());
         tvLocation.setText(farmer.getPlotAddress());
+        tvPlotSize.setText(farmer.getPlotSize() + "m\u00B2");
         tvPhoneNumber.setText(farmer.getPhoneNumber());
         tvNumberOfHoses.setText(formatNumber(farmer.getNumberOfHoses()));
         loadingDialog.dismiss();

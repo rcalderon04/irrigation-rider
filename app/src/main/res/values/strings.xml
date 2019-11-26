@@ -71,5 +71,6 @@
     <string name="text_no_blutooth_device_message">No bluetooth device found. Please check that the device is on and try again.</string>
     <string name="text_current_time_fail">Failed to start current time service</string>
     <string name="text_error_price_model">Unable to get price model</string>
+    <string name="text_plot_size">Plot Size</string>
 
 </resources>
