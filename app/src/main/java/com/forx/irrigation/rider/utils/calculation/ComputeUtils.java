@@ -71,7 +71,7 @@ public class ComputeUtils {
             for (DataPoint dataPoint : finalPumpDataPoints) {
                 DateTime timestamp = formatIrrigationTime(dataPoint.getTimestamp());
                 if (timestamp.isAfter(timeStart) && timestamp.isBefore(timeStop)) {
-                    motoOpPoints.add(computeMotoOpPoint(dataPoint.getRpm(), 4, farmer.getPumpElevationChange()));
+                    motoOpPoints.add(computeMotoOpPoint(dataPoint.getRpm(), farmer.getNumberOfHoses(), farmer.getPumpElevationChange()));
                 }
             }
 
@@ -91,7 +91,7 @@ public class ComputeUtils {
             water = serviceTime * flowRate*/
 
             int serviceTime = job.getFinalTimerValue();
-            MotoOpPoint motoOpPoint = computeMotoOpPoint(targetRpm, farmer.getNumberOfHoses(), farmer.getPumpElevationChange());
+            MotoOpPoint motoOpPoint = computeMotoOpPoint(targetRpm, 4, farmer.getPumpElevationChange());
             fuelConsumed = serviceTime * motoOpPoint.getFuelConsumptionRate();
             waterDelivered = serviceTime * motoOpPoint.getWaterFlowRate();
         }

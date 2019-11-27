@@ -72,5 +72,7 @@
     <string name="text_current_time_fail">Failed to start current time service</string>
     <string name="text_error_price_model">Unable to get price model</string>
     <string name="text_plot_size">Plot Size</string>
+    <string name="text_cancel_irrigation_prompt">Cancel Irrigation</string>
+    <string name="text_cancel_irrigation_message">Cancel the irrigation process?</string>
 
 </resources>

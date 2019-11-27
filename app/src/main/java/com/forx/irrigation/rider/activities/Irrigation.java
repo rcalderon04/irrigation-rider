@@ -398,6 +398,28 @@ public class Irrigation extends AppCompatActivity {
     }
 
     @Override
+    public void onBackPressed() {
+        super.onBackPressed();
+        processBackPress();
+    }
+
+    private void processBackPress() {
+        if (isIrrigating || isPaused) {
+            new AlertDialog.Builder(Irrigation.this)
+                    .setTitle(getString(R.string.text_cancel_irrigation_prompt))
+                    .setMessage(getString(R.string.text_cancel_irrigation_message))
+                    .setPositiveButton(android.R.string.yes, (dialog, which) -> finish())
+                    .setNegativeButton(android.R.string.no, (dialogInterface, i) -> {
+                        dialogInterface.dismiss();
+                    })
+                    .setIcon(android.R.drawable.ic_dialog_alert)
+                    .show();
+        } else {
+            finish();
+        }
+    }
+
+    @Override
     protected void onDestroy() {
         super.onDestroy();
         if (characteristic != null) {
