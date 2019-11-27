@@ -91,7 +91,7 @@ public class ComputeUtils {
             water = serviceTime * flowRate*/
 
             int serviceTime = job.getFinalTimerValue() / 60;
-            MotoOpPoint motoOpPoint = computeMotoOpPoint(targetRpm, 4, farmer.getPumpElevationChange());
+            MotoOpPoint motoOpPoint = computeMotoOpPoint(targetRpm, farmer.getNumberOfHoses(), farmer.getPumpElevationChange());
 
             fuelConsumed = serviceTime * motoOpPoint.getFuelConsumptionRate();
             waterDelivered = serviceTime * motoOpPoint.getWaterFlowRate();
