@@ -2,10 +2,12 @@ package com.forx.irrigation.rider.app;
 
 import android.app.Application;
 import android.content.Context;
+
 import androidx.multidex.MultiDex;
 
 import com.forx.irrigation.rider.R;
 
+import co.beeline.android.bluetooth.currenttimeservice.CurrentTimeService;
 import uk.co.chrisjenx.calligraphy.CalligraphyConfig;
 
 public class IrrigationRiderApplication extends Application {
@@ -15,6 +17,7 @@ public class IrrigationRiderApplication extends Application {
         super.onCreate();
 
         setUpFont();
+        CurrentTimeService.startServer(this);
     }
 
     private void setUpFont() {
@@ -29,5 +32,11 @@ public class IrrigationRiderApplication extends Application {
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(base);
         MultiDex.install(this);
+    }
+
+    @Override
+    public void onTerminate() {
+        super.onTerminate();
+        CurrentTimeService.stopServer();
     }
 }
