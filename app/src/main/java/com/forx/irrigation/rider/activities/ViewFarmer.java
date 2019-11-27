@@ -27,6 +27,8 @@ import static com.forx.irrigation.rider.utils.Utils.formatNumber;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
 import static com.forx.irrigation.rider.utils.Utils.tintCard;
+import static com.forx.irrigation.rider.utils.calculation.ComputeMotoOpPoint.computeMotoOpPoint;
+import static com.forx.irrigation.rider.utils.calculation.ComputeUtils.targetRpm;
 
 @SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
 public class ViewFarmer extends AppCompatActivity implements View.OnClickListener {
@@ -176,10 +178,66 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
     }
 
     private void processSoilMoisture(int soilMoisture) {
+        calculateRecommendedServiceTime(soilMoisture);
         tintSelectedCard(soilMoisture);
         bStartIrrigation.setVisibility(View.VISIBLE);
         job.setSoilDepletion(soilMoisture);
         firebase.updateJob(jobKey, job);
+    }
+
+    private void calculateRecommendedServiceTime(int selectedMoisture) {
+        double waterRequired = 0;
+        switch (selectedMoisture) {
+            case SOIL_VERY_DRY:
+                switch (farmer.getSoilType()) {
+                    case "sand":
+                        waterRequired = 25.4;
+                        break;
+                    case "loam":
+                        waterRequired = 27.9;
+                        break;
+                    case "clay":
+                        waterRequired = 30.5;
+                        break;
+                }
+                break;
+            case SOIL_DRY:
+                switch (farmer.getSoilType()) {
+                    case "sand":
+                        waterRequired = 17.8;
+                        break;
+                    case "loam":
+                        waterRequired = 20.3;
+                        break;
+                    case "clay":
+                        waterRequired = 22.33;
+                        break;
+                }
+                break;
+            case SOIL_MOIST:
+                switch (farmer.getSoilType()) {
+                    case "sand":
+                        waterRequired = 7.7;
+                        break;
+                    case "loam":
+                        waterRequired = 10.2;
+                        break;
+                    case "clay":
+                        waterRequired = 11.22;
+                        break;
+                }
+                break;
+        }
+
+//        recommendedTotalWater L=mmWaterRequired mm*plotSize m2
+        double recommendedTotalWater = waterRequired * farmer.getPlotSize();
+
+//        recommendedPumpFlowRate Lmin= computeMotoOpPoint(targetRPM, numHose, elevation)
+        double recommendedPumpFlowRate = computeMotoOpPoint(targetRpm, farmer.getNumberOfHoses(), farmer.getPumpElevationChange()).getWaterFlowRate();
+
+//        serviceTime minutes=recommendedTotalWater [L]/recommendedPumpFlowRate [Lmin]
+        double recommendedServiceTime = recommendedTotalWater / recommendedPumpFlowRate;
+        job.setRecommendedServiceTime(recommendedServiceTime);
     }
 
     private void tintSelectedCard(int selectedMoisture) {

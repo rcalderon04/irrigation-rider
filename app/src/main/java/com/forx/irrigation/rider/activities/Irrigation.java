@@ -39,7 +39,6 @@ import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 import static com.forx.irrigation.rider.app.Constants.DEFAULT_FARM_IMAGE;
 import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_ACTIVE;
 import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
-import static com.forx.irrigation.rider.app.Constants.KEY_TIME;
 import static com.forx.irrigation.rider.utils.Utils.formatTime;
 import static com.forx.irrigation.rider.utils.Utils.generateTimestamp;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
@@ -63,7 +62,6 @@ public class Irrigation extends AppCompatActivity {
     private String jobKey;
 
     //Integers
-    private int recommendedIrrigationTime;
     private int secondsElapsed = 0;
 
     //Boolean
@@ -101,7 +99,6 @@ public class Irrigation extends AppCompatActivity {
         Bundle b = getIntent().getExtras();
         if (b != null) {
             jobKey = b.getString(KEY_JOB);
-            recommendedIrrigationTime = b.getInt(KEY_TIME);
         }
     }
 
@@ -320,11 +317,11 @@ public class Irrigation extends AppCompatActivity {
                     startedTimer = true;
                     secondsElapsed += 1;
                     runOnUiThread(() -> {
-                        float percentageElapsed = ((float) secondsElapsed / (recommendedIrrigationTime * 60)) * 100;
+                        double percentageElapsed = ((float) secondsElapsed / (job.getRecommendedServiceTime() * 60)) * 100;
                         mWaveLoadingView.setProgressValue((int) percentageElapsed);
                         tvIrrigationTime.setText(formatTime(secondsElapsed));
 
-                        if (secondsElapsed >= recommendedIrrigationTime * 60) {
+                        if (secondsElapsed >= job.getRecommendedServiceTime() * 60) {
                             tvIrrigationTime.setTextColor(getResources().getColor(R.color.colorWhite));
                         } else {
                             tvIrrigationTime.setTextColor(getResources().getColor(R.color.colorPrimaryText));

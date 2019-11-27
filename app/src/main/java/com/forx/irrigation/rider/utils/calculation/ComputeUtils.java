@@ -23,8 +23,8 @@ public class ComputeUtils {
     private static int transportRate = 2000;
     private static int riderRate = 3000;
     private static int fuelRate = 4000;
-    private static int targetRpm = 3000;
     private static int dt = 64;
+    public static int targetRpm = 3000;
 
     public static int calculateIrrigationCost(PriceModelItem priceModel, JobItem job, FarmerItem farmer, ArrayList<String> pumpTimeSeries) {
         DateTime timeStart = new DateTime(formatTime(job.getIrrigationStart()));

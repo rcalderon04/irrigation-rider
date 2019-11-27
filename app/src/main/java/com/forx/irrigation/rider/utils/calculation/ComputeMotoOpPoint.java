@@ -5,7 +5,7 @@ import com.forx.irrigation.rider.models.MotoOpPoint;
 
 import java.util.ArrayList;
 
-class ComputeMotoOpPoint {
+public class ComputeMotoOpPoint {
 
     static int computeServiceTime(ArrayList<DataPoint> dataPoints, int dt) {
         int minRPM = 1200;
@@ -32,7 +32,7 @@ class ComputeMotoOpPoint {
         return (segSum * dt);
     }
 
-    static MotoOpPoint computeMotoOpPoint(int RPM, int n_layflat, int z) {
+    public static MotoOpPoint computeMotoOpPoint(int RPM, int n_layflat, int z) {
 //   #% computeMotoOpPoint Computes Fuel Consumption Rate and water flow rate
 //    #   Using an Analytic Multi-Variable Function
 //    #%   Input:  RPM (int)

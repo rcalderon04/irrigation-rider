@@ -38,6 +38,7 @@ public class JobItem {
     private String soilType;
     private String location;
     private int finalTimerValue;
+    private double recommendedServiceTime;
 
     public JobItem() {
         //No-op
@@ -310,5 +311,13 @@ public class JobItem {
 
     public void setFinalTimerValue(int finalTimerValue) {
         this.finalTimerValue = finalTimerValue;
+    }
+
+    public double getRecommendedServiceTime() {
+        return recommendedServiceTime;
+    }
+
+    public void setRecommendedServiceTime(double recommendedServiceTime) {
+        this.recommendedServiceTime = recommendedServiceTime;
     }
 }
