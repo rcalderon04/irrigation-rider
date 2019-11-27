@@ -47,10 +47,18 @@ public class ComputeUtils {
 
             //Make the timeseries one array
             // !!!adjust to 40 data points per packet!!!
+            /*******************************************************************************************
+                This looks like you are looping through each PACKET. Are you storing the finalPumpDataPoints as an
+                array for each PACKET? it looks like you are just storing a single dataPoint for each PACKET, which 
+                is incorrect, there should be 40 data points per PACKET, and 64 PACKETS
+            ********************************************************************************************/
             for (String pumpData : pumpTimeSeries) {
                 finalPumpDataPoints.add(processBytes(pumpData));
             }
-            /*
+        /*  is finalPumpDataPoints sorted by TIMESTAMP??
+            could this be saved as a large ARRAY of sorted TIMESTAMPS. I think that would be easier than handling
+            64 arrays of 40 data points, could just be an array of 2560 data points
+        */
 
 
           /*  Pump data -->
@@ -168,7 +176,15 @@ public class ComputeUtils {
     }
 
     // Process data by splitting it into it's various packets
+    /*  this function looks like its supposed to process the each PACKET, returning 40 DATA POINTS
+    */
     private static DataPoint processBytes(String pumpDataPacket) {
+
+        /*******************************************************************************************
+            DataPoint dataPoint, is it supposed to be an ArrayList<DataPoint>??
+                dataPoint = new DataPoint(timestamp, rpm);
+                when you do this, is it only saving a SINGLE data point and not the entire PACKET array??
+        ********************************************************************************************/
         DataPoint dataPoint = null;
         String dataPacket = pumpDataPacket.substring(2);
 
@@ -183,6 +199,10 @@ public class ComputeUtils {
         for (String dataPointString : dataPoints) {
             int timestamp = convertPacketToDecimal(reverseArray(dataPointString.substring(0, 8)));
             int rpm = convertPacketToDecimal(reverseArray(dataPointString.substring(Math.max(dataPointString.length() - 4, 0))));
+
+            /*     
+            HERE
+            */
             dataPoint = new DataPoint(timestamp, rpm);
         }
 
