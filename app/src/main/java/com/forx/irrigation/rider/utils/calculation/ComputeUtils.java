@@ -34,6 +34,10 @@ public class ComputeUtils {
         double fuelConsumed;
         double waterDelivered;
 
+        /*******************************************************************************************
+            Checking for SIZE of pumpTimeSeries doesn't handle the case where hardwareData was gathered by 
+            0 data is within the START/STOP timestamps. This is listed in the BUG report 
+        ********************************************************************************************/
         if (pumpTimeSeries.size() > 0) {
 //        Get timeseries data from motorcycle pump hardware
 //        RPM measurements will be evenly spaced in time (dt)
@@ -89,7 +93,11 @@ public class ComputeUtils {
             fuelRate, flowRate = computeMotoOpPoint(3000,HOSE,ELEV)
             fuel = serviceTime * fuelRate
             water = serviceTime * flowRate*/
-
+            /*******************************************************************************************
+                looks like serviceTime is not used for job.setActualServiceTime
+                    make sure to convert to HOURS for use with pricing
+                targetRpm should use priceModel.targetRpm()
+            ********************************************************************************************/
             int serviceTime = job.getFinalTimerValue() / 60;
             MotoOpPoint motoOpPoint = computeMotoOpPoint(targetRpm, farmer.getNumberOfHoses(), farmer.getPumpElevationChange());
 
@@ -101,6 +109,9 @@ public class ComputeUtils {
         job.setFuelConsumed(fuelConsumed);
         job.setWaterDelivered(waterDelivered);
 
+        /*******************************************************************************************
+            computeServiceTime() only handles if DATA is extracted from PUMP hardware 
+        ********************************************************************************************/
 //        Input RPM timeseries and (dt) into computeServiceTime to get actualServiceTime
         double actualServiceTimeSeconds = computeServiceTime(finalPumpDataPoints, dt);
 
@@ -130,6 +141,9 @@ public class ComputeUtils {
         double irrigationPrice = costFuel + costRider + costTransport + costBranch;
         job.setIrrigationPrice(irrigationPrice);
 
+/*******************************************************************************************
+ Why is rounding COMMMENTED out???
+********************************************************************************************/
 //        round job 🡪irrigationPrice using priceModel🡪roundToNearest (default 500 UGX)
 //        return (int) (Math.round(irrigationPrice / priceModel.getRoundToNearest()) * priceModel.getRoundToNearest());
         return (int) irrigationPrice;
