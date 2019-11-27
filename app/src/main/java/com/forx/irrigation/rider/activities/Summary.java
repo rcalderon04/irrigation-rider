@@ -32,6 +32,8 @@ import com.forx.irrigation.rider.models.RiderItem;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 
+import org.joda.time.DateTime;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -63,7 +65,7 @@ public class Summary extends AppCompatActivity {
 
     //Integers
     private int totalCost;
-    private int bluetoothCheckInterval = 3000;
+    private int bluetoothCheckInterval = 1000;
     private int numberOfChecks = 0;
 
     //Characteristic Properties
@@ -91,6 +93,7 @@ public class Summary extends AppCompatActivity {
     private FirebaseUtils firebase;
     private PreferenceUtils preferences;
     private Handler bluetoothCheckHandler;
+    private DateTime lastDataPoint = new DateTime();
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -267,12 +270,18 @@ public class Summary extends AppCompatActivity {
                         setUpBluetooth();
                     }
 
-                    if (numberOfChecks > 20) {
+                    if (numberOfChecks > 60) {
                         stopBluetoothCheck();
                         setIrrigationCost();
                     }
 
                     numberOfChecks++;
+                } else {
+                    if(!lastDataPoint.isAfter(new DateTime().minusSeconds(10))){
+                        if (!isConnecting) {
+                            setUpBluetooth();
+                        }
+                    }
                 }
             } finally {
                 bluetoothCheckHandler.postDelayed(bluetoothStatusChecker, bluetoothCheckInterval);
@@ -364,6 +373,7 @@ public class Summary extends AppCompatActivity {
                         @Override
                         public void onCharacteristicChanged(byte[] data) {
                             runOnUiThread(() -> {
+                                lastDataPoint = new DateTime();
                                 float progress = ((float) pumpTimeSeries.size() / 63) * 100;
                                 tvDataProgress.setText("Progress: " + (int) progress + "%");
 
