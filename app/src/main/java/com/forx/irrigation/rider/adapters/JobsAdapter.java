@@ -57,12 +57,15 @@ public class JobsAdapter extends RecyclerView.Adapter<JobsAdapter.ViewHolder> {
                 holder.tvStatus.setText(R.string.text_active);
                 break;
             case 3:
-                holder.tvStatus.setText(R.string.text_completed);
+                holder.tvStatus.setText(R.string.text_calculating);
                 break;
             case 4:
-                holder.tvStatus.setText(R.string.text_paid);
+                holder.tvStatus.setText(R.string.text_completed);
                 break;
             case 5:
+                holder.tvStatus.setText(R.string.text_paid);
+                break;
+            case 6:
                 holder.tvStatus.setText(R.string.text_closed);
                 break;
         }

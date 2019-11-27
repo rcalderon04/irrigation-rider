@@ -145,6 +145,22 @@ public class FirebaseUtils extends FirebaseBase {
         });
     }
 
+    public void getJobOnce(String jobKey, final JobQueryListener listener) {
+        queryCollectionOnce(COLLECTION_JOBS, "key", jobKey, task -> {
+            JobItem job = null;
+
+            if (task.getResult() != null) {
+                List<DocumentSnapshot> documents = task.getResult().getDocuments();
+                for (DocumentSnapshot snapshot : documents) {
+                    job = snapshot.toObject(JobItem.class);
+                    job.setKey(snapshot.getId());
+                }
+            }
+
+            listener.onJobQueryComplete(job);
+        });
+    }
+
     public void getRider(String riderKey, final RiderQueryListener listener) {
         queryCollection(COLLECTION_RIDERS, "key", riderKey, (querySnapshot, e) -> {
             RiderItem rider = null;

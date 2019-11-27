@@ -38,6 +38,7 @@ import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
 import static com.forx.irrigation.rider.app.Constants.DEFAULT_FARM_IMAGE;
 import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_ACTIVE;
+import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_CALCULATION;
 import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
 import static com.forx.irrigation.rider.utils.Utils.formatTime;
 import static com.forx.irrigation.rider.utils.Utils.generateTimestamp;
@@ -364,6 +365,7 @@ public class Irrigation extends AppCompatActivity {
         if (job != null) {
             job.setFinalTimerValue(secondsElapsed);
             job.setIrrigationStop(generateTimestamp());
+            job.setStatus(JOB_STATUS_CALCULATION);
             firebase.updateJob(jobKey, job);
         }
 

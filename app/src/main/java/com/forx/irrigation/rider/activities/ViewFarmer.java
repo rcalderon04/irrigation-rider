@@ -100,16 +100,16 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
     }
 
     private void getJob() {
-        firebase.getJob(jobKey, jobItem -> {
+        firebase.getJobOnce(jobKey, jobItem -> {
             if (jobItem != null) {
                 job = jobItem;
-                setStatus();
+                procesStatus();
                 getFarmer();
             }
         });
     }
 
-    private void setStatus() {
+    private void procesStatus() {
         switch (job.getStatus()) {
             case 1:
                 tvJobStatus.setText(R.string.text_assigned);
@@ -118,20 +118,32 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
                 tvJobStatus.setText(R.string.text_active);
                 break;
             case 3:
+                viewIrrigationSummary();
+                break;
+            case 4:
                 tvJobStatus.setText(R.string.text_completed);
                 llMoistureSelection.setVisibility(View.GONE);
                 break;
-            case 4:
+            case 5:
                 tvJobStatus.setText(R.string.text_paid);
                 llMoistureSelection.setVisibility(View.GONE);
                 bStartIrrigation.setVisibility(View.GONE);
                 break;
-            case 5:
+            case 6:
                 tvJobStatus.setText(R.string.text_closed);
                 llMoistureSelection.setVisibility(View.GONE);
                 bStartIrrigation.setVisibility(View.GONE);
                 break;
         }
+    }
+
+    private void viewIrrigationSummary() {
+        Intent i = new Intent(getApplicationContext(), Summary.class);
+        Bundle b = new Bundle();
+        b.putString(KEY_JOB, jobKey);
+        i.putExtras(b);
+        startActivity(i);
+        finish();
     }
 
     private void getFarmer() {

@@ -74,5 +74,6 @@
     <string name="text_plot_size">Plot Size</string>
     <string name="text_cancel_irrigation_prompt">Cancel Irrigation</string>
     <string name="text_cancel_irrigation_message">Cancel the irrigation process?</string>
+    <string name="text_calculating">Calculating</string>
 
 </resources>
