@@ -1,13 +1,11 @@
 package com.forx.irrigation.rider.activities;
 
 import android.bluetooth.BluetoothGatt;
-import android.bluetooth.BluetoothGattCallback;
 import android.bluetooth.BluetoothGattCharacteristic;
 import android.bluetooth.BluetoothGattService;
 import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
-import android.util.Log;
 import android.view.MenuItem;
 import android.widget.Button;
 import android.widget.EditText;
@@ -27,17 +25,13 @@ import com.clj.fastble.exception.BleException;
 import com.clj.fastble.scan.BleScanRuleConfig;
 import com.clj.fastble.utils.HexUtil;
 import com.forx.irrigation.rider.R;
+import com.forx.irrigation.rider.models.FarmerItem;
 import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.models.PriceModelItem;
 import com.forx.irrigation.rider.models.RiderItem;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 
-import org.joda.time.DateTime;
-import org.joda.time.DateTimeZone;
-
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -52,17 +46,9 @@ import static com.forx.irrigation.rider.utils.Utils.showMessage;
 import static com.forx.irrigation.rider.utils.Utils.showMessageFromString;
 import static com.forx.irrigation.rider.utils.Utils.showView;
 import static com.forx.irrigation.rider.utils.calculation.ComputeUtils.calculateIrrigationCost;
-import static com.forx.irrigation.rider.utils.calculation.ComputeUtils.convertPacketToDecimal;
-import static com.forx.irrigation.rider.utils.calculation.ComputeUtils.reverseArray;
 
-@SuppressWarnings({"FieldCanBeLocal", "CanBeFinal"})
+@SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
 public class Summary extends AppCompatActivity {
-
-    public static final String CUSTOM_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
-
-    //Characteristic Properties
-    public static final int PROPERTY_WRITE = 0;
-    public static final int PROPERTY_NOTIFY = 1;
 
     //Views
     private LinearLayout llLoading, llSummary;
@@ -72,11 +58,17 @@ public class Summary extends AppCompatActivity {
 
     //Strings
     private String jobKey;
+    public static final String DEFAULT_MAC_ADDRESS = "EF:5C:AA:19:86:A6";
+    public static final String CUSTOM_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
 
     //Integers
     private int totalCost;
     private int bluetoothCheckInterval = 3000;
     private int numberOfChecks = 0;
+
+    //Characteristic Properties
+    public static final int PROPERTY_WRITE = 0;
+    public static final int PROPERTY_NOTIFY = 1;
 
     //Boolean
     private boolean isConnecting = false;
@@ -95,6 +87,7 @@ public class Summary extends AppCompatActivity {
     private PriceModelItem priceModel;
     private JobItem job;
     private RiderItem rider;
+    private FarmerItem farmer;
     private FirebaseUtils firebase;
     private PreferenceUtils preferences;
     private Handler bluetoothCheckHandler;
@@ -253,9 +246,7 @@ public class Summary extends AppCompatActivity {
     }
 
     public void selectCharacteristic(int characteristicProperty) {
-//        gatt = BleManager.getInstance().getBluetoothGatt(bleDevice);
-        gatt = bleDevice.getDevice().connectGatt(this, true, bleGattCallback);
-
+        gatt = BleManager.getInstance().getBluetoothGatt(bleDevice);
         for (BluetoothGattService serviceItem : gatt.getServices()) {
             if (serviceItem.getUuid().toString().equals(CUSTOM_SERVICE_UUID)) {
                 bluetoothGattService = serviceItem;
@@ -309,7 +300,7 @@ public class Summary extends AppCompatActivity {
 
         switch (characteristicPosition) {
             case PROPERTY_WRITE: {
-                requestTimeSeriesFromHardware();
+                requestTimeseriesFromHardware();
             }
             break;
             case PROPERTY_NOTIFY: {
@@ -319,110 +310,18 @@ public class Summary extends AppCompatActivity {
         }
     }
 
-    private final BluetoothGattCallback bleGattCallback = new BluetoothGattCallback() {
-
-        @Override
-        public void onCharacteristicRead(BluetoothGatt gatt, BluetoothGattCharacteristic characteristic, int status) {
-            super.onCharacteristicRead(gatt, characteristic, status);
-            Log.d("onCharacteristicRead", HexUtil.formatHexString(characteristic.getValue(), true));
-        }
-
-        @Override
-        public void onCharacteristicWrite(BluetoothGatt gatt, BluetoothGattCharacteristic characteristic, int status) {
-            if (status != BluetoothGatt.GATT_SUCCESS) {
-                Log.d("onCharacteristicWrite", "Failed write, retrying");
-                gatt.writeCharacteristic(characteristic);
-            }
-            Log.d("onCharacteristicYAYA", HexUtil.formatHexString(characteristic.getValue(), true));
-            super.onCharacteristicWrite(gatt, characteristic, status);
-        }
-
-        @Override
-        public void onCharacteristicChanged(BluetoothGatt gatt, BluetoothGattCharacteristic characteristic) {
-            super.onCharacteristicChanged(gatt, characteristic);
-            Log.d("onCharacteristicChanged", HexUtil.formatHexString(characteristic.getValue(), true));
-//            broadcastUpdate(ACTION_DATA_AVAILABLE, characteristic);
-        }
-
-    };
-
-    private void requestTimeSeriesFromHardware() {
-//        let date = Date()
-        DateTime currentDate = new DateTime(DateTimeZone.UTC);
-
-
-        ByteBuffer buf = ByteBuffer.allocate(8);
-
-// Depending on the device you may need to include the following line
-        buf.order(ByteOrder.LITTLE_ENDIAN);
-
-//        [2019 11 13 23 40 55 3 231 3]
-
-        buf.putShort((short) 2019);
-        buf.put((byte) 11); // (# days in month)
-        buf.put((byte) 13);  // (number of users)
-        buf.put((byte) 23);  // (number of users)
-        buf.put((byte) 40);  // (number of users)
-        buf.put((byte) 55);  // (number of users)
-        buf.put((byte) 3);  // (number of users)
-
-        byte[] byteArray = buf.array();
-
+    private void requestTimeseriesFromHardware() {
         if (characteristic != null) {
             BleManager.getInstance().write(
                     bleDevice,
                     characteristic.getService().getUuid().toString(),
                     characteristic.getUuid().toString(),
-                    new byte[]{84},
+                    new byte[]{72},
                     new BleWriteCallback() {
 
                         @Override
                         public void onWriteSuccess(final int current, final int total, final byte[] justWrite) {
-//                            runOnUiThread(() -> selectCharacteristic(PROPERTY_NOTIFY));
-                            Log.d("YAYA", "Sucessfully request to send time");
-
-                            characteristic.setValue(byteArray);
-                            gatt.writeCharacteristic(characteristic);
-
-//                            mBluetoothLeService.writeCharacteristic(characteristic_write);
-
-//                            BleManager.getInstance().write(
-//                                    bleDevice,
-//                                    characteristic.getService().getUuid().toString(),
-//                                    characteristic.getUuid().toString(),
-//                                    byteArray,
-//                                    new BleWriteCallback() {
-//
-//                                        @Override
-//                                        public void onWriteSuccess(final int current, final int total, final byte[] justWrite) {
-//                                            Log.d("YAYA", "Sucessfully write time");
-//
-                                            BleManager.getInstance().write(
-                                                    bleDevice,
-                                                    characteristic.getService().getUuid().toString(),
-                                                    characteristic.getUuid().toString(),
-                                                    new byte[]{87},
-                                                    new BleWriteCallback() {
-
-                                                        @Override
-                                                        public void onWriteSuccess(final int current, final int total, final byte[] justWrite) {
-                                                            runOnUiThread(() -> selectCharacteristic(PROPERTY_NOTIFY));
-                                                        }
-
-                                                        @Override
-                                                        public void onWriteFailure(final BleException exception) {
-                                                            showMessage(getApplicationContext(), R.string.text_bluetooth_error);
-                                                            setIrrigationCost();
-                                                        }
-                                                    });
-//                                        }
-//
-//                                        @Override
-//                                        public void onWriteFailure(final BleException exception) {
-//                                            showMessage(getApplicationContext(), R.string.text_bluetooth_error);
-//                                            setIrrigationCost();
-//                                        }
-//                                    });
+                            runOnUiThread(() -> selectCharacteristic(PROPERTY_NOTIFY));
                         }
 
                         @Override
@@ -464,20 +363,18 @@ public class Summary extends AppCompatActivity {
 
                         @Override
                         public void onCharacteristicChanged(byte[] data) {
-                            Log.d("YAYA", "Date: " + new DateTime(convertPacketToDecimal(reverseArray(HexUtil.formatHexString(data, true).split(" ")))));
+                            runOnUiThread(() -> {
+                                float progress = ((float) pumpTimeSeries.size() / 63) * 100;
+                                tvDataProgress.setText("Progress: " + (int) progress + "%");
 
-//                            runOnUiThread(() -> {
-//                                float progress = ((float) pumpTimeSeries.size() / 63) * 100;
-//                                tvDataProgress.setText("Progress: " + (int) progress + "%");
-//
-//                                if (pumpTimeSeries.size() <= 64) {
-//                                    pumpTimeSeries.add(HexUtil.formatHexString(data, true));
-//
-//                                    if (pumpTimeSeries.size() == 64) {
-//                                        setIrrigationCost();
-//                                    }
-//                                }
-//                            });
+                                if (pumpTimeSeries.size() <= 64) {
+                                    pumpTimeSeries.add(HexUtil.formatHexString(data));
+
+                                    if (pumpTimeSeries.size() == 64) {
+                                        setIrrigationCost();
+                                    }
+                                }
+                            });
                         }
                     });
         }
@@ -501,20 +398,23 @@ public class Summary extends AppCompatActivity {
             }
 
             getRider();
+            getFarmer();
         });
     }
 
     private void getRider() {
-        firebase.getRider(job.getRiderKey(), riderItem -> {
-            rider = riderItem;
-        });
+        firebase.getRider(job.getRiderKey(), riderItem -> rider = riderItem);
+    }
+
+    private void getFarmer() {
+        firebase.getFarmer(job.getFarmerKey(), farmerItem -> farmer = farmerItem);
     }
 
     private void setIrrigationCost() {
-        if (priceModel != null) {
+        if (priceModel != null && job != null && farmer != null) {
             hideView(llLoading);
             showView(llSummary);
-            totalCost = calculateIrrigationCost(priceModel, job, pumpTimeSeries);
+            totalCost = calculateIrrigationCost(priceModel, job, farmer, pumpTimeSeries);
             firebase.updateJob(jobKey, job);
             tvTotalCost.setText(formatNumber(totalCost));
             stopBluetoothCheck();
@@ -554,10 +454,10 @@ public class Summary extends AppCompatActivity {
     }
 
     private void updateRiderData() {
-        float amountOwed = job.getAgreedUponPrice() - job.getCostBranch();
+        double amountOwed = job.getAgreedUponPrice() - job.getCostBranch();
         job.setMoneyOwedToRider((int) amountOwed);
 
-        float totalAmountOwed = rider.getAmountOwed() + amountOwed;
+        double totalAmountOwed = rider.getAmountOwed() + amountOwed;
         rider.setAmountOwed((int) totalAmountOwed);
 
         int numberOfJobsCompleted = rider.getJobsCompleted() + 1;

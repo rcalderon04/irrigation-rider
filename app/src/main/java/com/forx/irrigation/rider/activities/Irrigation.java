@@ -365,6 +365,7 @@ public class Irrigation extends AppCompatActivity {
         irrigationTimer.cancel();
 
         if (job != null) {
+            job.setFinalTimerValue(secondsElapsed);
             job.setIrrigationStop(generateTimestamp());
             firebase.updateJob(jobKey, job);
         }

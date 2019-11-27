@@ -18,25 +18,26 @@ public class JobItem {
     private int status;
     private String irrigationStart;
     private String irrigationStop;
-    private int actualServiceTime;
+    private double actualServiceTime;
     private String hardwareId;
-    private float costFuel;
-    private float costRider;
-    private float costTransport;
-    private float costBranch;
-    private float irrigationPrice;
+    private double costFuel;
+    private double costRider;
+    private double costTransport;
+    private double costBranch;
+    private double irrigationPrice;
     private int additionalServicesPrice;
     private int totalPrice;
     private int agreedUponPrice;
     private ArrayList<DataPoint> hardwareTimeSeries;
-    private int fuelConsumed;
-    private int waterDelivered;
+    private double fuelConsumed;
+    private double waterDelivered;
     private int moneyOwedToRider;
     private int soilDepletion;
     private int weedPresenceLevel;
     private String farmPhotograph;
     private String soilType;
     private String location;
+    private int finalTimerValue;
 
     public JobItem() {
         //No-op
@@ -151,11 +152,11 @@ public class JobItem {
         this.irrigationStop = irrigationStop;
     }
 
-    public int getActualServiceTime() {
+    public double getActualServiceTime() {
         return actualServiceTime;
     }
 
-    public void setActualServiceTime(int actualServiceTime) {
+    public void setActualServiceTime(double actualServiceTime) {
         this.actualServiceTime = actualServiceTime;
     }
 
@@ -167,43 +168,43 @@ public class JobItem {
         this.hardwareId = hardwareId;
     }
 
-    public float getCostFuel() {
+    public double getCostFuel() {
         return costFuel;
     }
 
-    public void setCostFuel(float costFuel) {
+    public void setCostFuel(double costFuel) {
         this.costFuel = costFuel;
     }
 
-    public float getCostRider() {
+    public double getCostRider() {
         return costRider;
     }
 
-    public void setCostRider(float costRider) {
+    public void setCostRider(double costRider) {
         this.costRider = costRider;
     }
 
-    public float getCostTransport() {
+    public double getCostTransport() {
         return costTransport;
     }
 
-    public void setCostTransport(float costTransport) {
+    public void setCostTransport(double costTransport) {
         this.costTransport = costTransport;
     }
 
-    public float getCostBranch() {
+    public double getCostBranch() {
         return costBranch;
     }
 
-    public void setCostBranch(float costBranch) {
+    public void setCostBranch(double costBranch) {
         this.costBranch = costBranch;
     }
 
-    public float getIrrigationPrice() {
+    public double getIrrigationPrice() {
         return irrigationPrice;
     }
 
-    public void setIrrigationPrice(float irrigationPrice) {
+    public void setIrrigationPrice(double irrigationPrice) {
         this.irrigationPrice = irrigationPrice;
     }
 
@@ -239,19 +240,19 @@ public class JobItem {
         this.hardwareTimeSeries = hardwareTimeSeries;
     }
 
-    public int getFuelConsumed() {
+    public double getFuelConsumed() {
         return fuelConsumed;
     }
 
-    public void setFuelConsumed(int fuelConsumed) {
+    public void setFuelConsumed(double fuelConsumed) {
         this.fuelConsumed = fuelConsumed;
     }
 
-    public int getWaterDelivered() {
+    public double getWaterDelivered() {
         return waterDelivered;
     }
 
-    public void setWaterDelivered(int waterDelivered) {
+    public void setWaterDelivered(double waterDelivered) {
         this.waterDelivered = waterDelivered;
     }
 
@@ -301,5 +302,13 @@ public class JobItem {
 
     public void setLocation(String location) {
         this.location = location;
+    }
+
+    public int getFinalTimerValue() {
+        return finalTimerValue;
+    }
+
+    public void setFinalTimerValue(int finalTimerValue) {
+        this.finalTimerValue = finalTimerValue;
     }
 }
