@@ -26,18 +26,32 @@ public class ComputeUtils {
     private static int dt = 64;
     public static int targetRpm = 3000;
 
-    public static int calculateIrrigationCost(PriceModelItem priceModel, JobItem job, FarmerItem farmer, ArrayList<String> pumpTimeSeries) {
-        DateTime timeStart = new DateTime(formatTime(job.getIrrigationStart()));
-        DateTime timeStop = new DateTime(formatTime(job.getIrrigationStop()));
-        ArrayList<DataPoint> finalPumpDataPoints = new ArrayList<>();
+    private static double fuelConsumed;
+    private static double waterDelivered;
+    private static double actualServiceTimeSeconds;
+    private PriceModelItem priceModel;
+    private JobItem job;
+    private FarmerItem farmer;
+    private DateTime timeStart = new DateTime();
+    private DateTime timeStop = new DateTime();
+    private ArrayList<DataPoint> finalPumpDataPoints;
+    private ArrayList<String> pumpTimeSeries;
 
-        double fuelConsumed;
-        double waterDelivered;
+    public ComputeUtils(PriceModelItem priceModel, JobItem job, FarmerItem farmer, ArrayList<String> pumpTimeSeries) {
+        this.priceModel = priceModel;
+        this.job = job;
+        this.farmer = farmer;
+        this.pumpTimeSeries = pumpTimeSeries;
+        this.timeStart = new DateTime(formatTime(job.getIrrigationStart()));
+        this.timeStop = new DateTime(formatTime(job.getIrrigationStop()));
+        this.finalPumpDataPoints = new ArrayList<>();
+    }
 
+    public int calculateIrrigationCost() {
         /*******************************************************************************************
-            Checking for SIZE of pumpTimeSeries doesn't handle the case where hardwareData was gathered by 
-            0 data is within the START/STOP timestamps. This is listed in the BUG report 
-        ********************************************************************************************/
+         Checking for SIZE of pumpTimeSeries doesn't handle the case where hardwareData was gathered by
+         0 data is within the START/STOP timestamps. This is listed in the BUG report
+         ********************************************************************************************/
         if (pumpTimeSeries.size() > 0) {
 //        Get timeseries data from motorcycle pump hardware
 //        RPM measurements will be evenly spaced in time (dt)
@@ -48,13 +62,14 @@ public class ComputeUtils {
             //Make the timeseries one array
             // !!!adjust to 40 data points per packet!!!
             /*******************************************************************************************
-                This looks like you are looping through each PACKET. Are you storing the finalPumpDataPoints as an
-                array for each PACKET? it looks like you are just storing a single dataPoint for each PACKET, which 
-                is incorrect, there should be 40 data points per PACKET, and 64 PACKETS
-            ********************************************************************************************/
+             This looks like you are looping through each PACKET. Are you storing the finalPumpDataPoints as an
+             array for each PACKET? it looks like you are just storing a single dataPoint for each PACKET, which
+             is incorrect, there should be 40 data points per PACKET, and 64 PACKETS
+             ********************************************************************************************/
             for (String pumpData : pumpTimeSeries) {
-                finalPumpDataPoints.add(processBytes(pumpData));
+                finalPumpDataPoints.addAll(processBytes(pumpData));
             }
+
         /*  is finalPumpDataPoints sorted by TIMESTAMP??
             could this be saved as a large ARRAY of sorted TIMESTAMPS. I think that would be easier than handling
             64 arrays of 40 data points, could just be an array of 2560 data points
@@ -83,45 +98,36 @@ public class ComputeUtils {
             for (DataPoint dataPoint : finalPumpDataPoints) {
                 DateTime timestamp = formatIrrigationTime(dataPoint.getTimestamp());
                 if (timestamp.isAfter(timeStart) && timestamp.isBefore(timeStop)) {
-                    motoOpPoints.add(computeMotoOpPoint(dataPoint.getRpm(), farmer.getNumberOfHoses(), farmer.getPumpElevationChange()));
+                    MotoOpPoint motoOpPoint = computeMotoOpPoint(dataPoint.getRpm(), farmer.getNumberOfHoses(), farmer.getPumpElevationChange());
+                    //Only add moto op points that contain values
+                    if (motoOpPoint.getFuelConsumptionRate() > 0 && motoOpPoint.getWaterFlowRate() > 0) {
+                        motoOpPoints.add(motoOpPoint);
+                    }
                 }
             }
 
+            if (motoOpPoints.size() > 0) {
 //        Integrate fuel consumption rate based on (dt) to get fuelConsumed
-            fuelConsumed = calculateFuelConsumed(motoOpPoints);
+                fuelConsumed = calculateFuelConsumed(motoOpPoints);
 
 //        Integrate water flow rate based on (dt) to get waterDelivered
-            waterDelivered = calculateWaterConsumed(motoOpPoints);
+                waterDelivered = calculateWaterConsumed(motoOpPoints);
+
+                /*******************************************************************************************
+                 computeServiceTime() only handles if DATA is extracted from PUMP hardware
+                 ********************************************************************************************/
+//        Input RPM timeseries and (dt) into computeServiceTime to get actualServiceTime
+                actualServiceTimeSeconds = computeServiceTime(finalPumpDataPoints, dt);
+            } else {
+                calculateDefaultPrice();
+            }
         } else {
-           /* Create default timeseries
-                [timeStart, 3000],
-                [timeStop, 3000]
-
-            DEFAULT --> serviceTime = job.TimerCounterValue
-            fuelRate, flowRate = computeMotoOpPoint(3000,HOSE,ELEV)
-            fuel = serviceTime * fuelRate
-            water = serviceTime * flowRate*/
-            /*******************************************************************************************
-                looks like serviceTime is not used for job.setActualServiceTime
-                    make sure to convert to HOURS for use with pricing
-                targetRpm should use priceModel.targetRpm()
-            ********************************************************************************************/
-            int serviceTime = job.getFinalTimerValue() / 60;
-            MotoOpPoint motoOpPoint = computeMotoOpPoint(targetRpm, farmer.getNumberOfHoses(), farmer.getPumpElevationChange());
-
-            fuelConsumed = serviceTime * motoOpPoint.getFuelConsumptionRate();
-            waterDelivered = serviceTime * motoOpPoint.getWaterFlowRate();
+            calculateDefaultPrice();
         }
 
         job.setHardwareTimeSeries(finalPumpDataPoints);
         job.setFuelConsumed(fuelConsumed);
         job.setWaterDelivered(waterDelivered);
-
-        /*******************************************************************************************
-            computeServiceTime() only handles if DATA is extracted from PUMP hardware 
-        ********************************************************************************************/
-//        Input RPM timeseries and (dt) into computeServiceTime to get actualServiceTime
-        double actualServiceTimeSeconds = computeServiceTime(finalPumpDataPoints, dt);
 
 //        Convert actualServiceTime to hours for calculation
         double actualServiceTime = actualServiceTimeSeconds / 3600;
@@ -151,10 +157,30 @@ public class ComputeUtils {
 
 /*******************************************************************************************
  Why is rounding COMMMENTED out???
-********************************************************************************************/
+ ********************************************************************************************/
 //        round job 🡪irrigationPrice using priceModel🡪roundToNearest (default 500 UGX)
 //        return (int) (Math.round(irrigationPrice / priceModel.getRoundToNearest()) * priceModel.getRoundToNearest());
         return (int) irrigationPrice;
+    }
+
+    private void calculateDefaultPrice() {
+                   /* Create default timeseries
+                [timeStart, 3000],
+                [timeStop, 3000]
+
+            DEFAULT --> serviceTime = job.TimerCounterValue
+            fuelRate, flowRate = computeMotoOpPoint(3000,HOSE,ELEV)
+            fuel = serviceTime * fuelRate
+            water = serviceTime * flowRate*/
+        /*******************************************************************************************
+         looks like serviceTime is not used for job.setActualServiceTime
+         make sure to convert to HOURS for use with pricing
+         targetRpm should use priceModel.targetRpm()
+         ********************************************************************************************/
+        actualServiceTimeSeconds = job.getFinalTimerValue() / 3600;
+        MotoOpPoint motoOpPoint = computeMotoOpPoint((int) priceModel.getTargetRpm(), 4, farmer.getPumpElevationChange());
+        fuelConsumed = actualServiceTimeSeconds * motoOpPoint.getFuelConsumptionRate();
+        waterDelivered = actualServiceTimeSeconds * motoOpPoint.getWaterFlowRate();
     }
 
     private static int calculateFuelConsumed(ArrayList<MotoOpPoint> motoOpPoints) {
@@ -177,15 +203,15 @@ public class ComputeUtils {
 
     // Process data by splitting it into it's various packets
     /*  this function looks like its supposed to process the each PACKET, returning 40 DATA POINTS
-    */
-    private static DataPoint processBytes(String pumpDataPacket) {
+     */
+    private static ArrayList<DataPoint> processBytes(String pumpDataPacket) {
 
         /*******************************************************************************************
-            DataPoint dataPoint, is it supposed to be an ArrayList<DataPoint>??
-                dataPoint = new DataPoint(timestamp, rpm);
-                when you do this, is it only saving a SINGLE data point and not the entire PACKET array??
-        ********************************************************************************************/
-        DataPoint dataPoint = null;
+         DataPoint dataPoint, is it supposed to be an ArrayList<DataPoint>??
+         dataPoint = new DataPoint(timestamp, rpm);
+         when you do this, is it only saving a SINGLE data point and not the entire PACKET array??
+         ********************************************************************************************/
+        ArrayList<DataPoint> finalDataPoints = new ArrayList<>();
         String dataPacket = pumpDataPacket.substring(2);
 
         List<String> dataPoints = new ArrayList<>();
@@ -203,10 +229,10 @@ public class ComputeUtils {
             /*     
             HERE
             */
-            dataPoint = new DataPoint(timestamp, rpm);
+            finalDataPoints.add(new DataPoint(timestamp, rpm));
         }
 
-        return dataPoint;
+        return finalDataPoints;
     }
 
     //This will do the conversion from Little Endian to Big Endian by reversing the point values

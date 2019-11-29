@@ -30,6 +30,7 @@ import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.models.PriceModelItem;
 import com.forx.irrigation.rider.models.RiderItem;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
+import com.forx.irrigation.rider.utils.calculation.ComputeUtils;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 
 import org.joda.time.DateTime;
@@ -47,7 +48,6 @@ import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
 import static com.forx.irrigation.rider.utils.Utils.showMessageFromString;
 import static com.forx.irrigation.rider.utils.Utils.showView;
-import static com.forx.irrigation.rider.utils.calculation.ComputeUtils.calculateIrrigationCost;
 
 @SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
 public class Summary extends AppCompatActivity {
@@ -277,7 +277,7 @@ public class Summary extends AppCompatActivity {
 
                     numberOfChecks++;
                 } else {
-                    if(!lastDataPoint.isAfter(new DateTime().minusSeconds(10))){
+                    if (!lastDataPoint.isAfter(new DateTime().minusSeconds(10))) {
                         if (!isConnecting) {
                             setUpBluetooth();
                         }
@@ -424,7 +424,7 @@ public class Summary extends AppCompatActivity {
         if (priceModel != null && job != null && farmer != null) {
             hideView(llLoading);
             showView(llSummary);
-            totalCost = calculateIrrigationCost(priceModel, job, farmer, pumpTimeSeries);
+            totalCost = new ComputeUtils(priceModel, job, farmer, pumpTimeSeries).calculateIrrigationCost();
             firebase.updateJob(jobKey, job);
             tvTotalCost.setText(formatNumber(totalCost));
             stopBluetoothCheck();
