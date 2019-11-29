@@ -55,6 +55,7 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
     private JobItem job;
     private LoadingDialog loadingDialog;
     private FirebaseUtils firebase;
+    private double recommendedServiceTime;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -181,7 +182,7 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
                 Intent i = new Intent(getApplicationContext(), Irrigation.class);
                 Bundle b = new Bundle();
                 b.putString(KEY_JOB, jobKey);
-                b.putInt(KEY_TIME, 2);
+                b.putDouble(KEY_TIME, recommendedServiceTime);
                 i.putExtras(b);
                 startActivity(i);
                 finish();
@@ -248,8 +249,9 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
         double recommendedPumpFlowRate = computeMotoOpPoint(targetRpm, farmer.getNumberOfHoses(), farmer.getPumpElevationChange()).getWaterFlowRate();
 
 //        serviceTime minutes=recommendedTotalWater [L]/recommendedPumpFlowRate [Lmin]
-        double recommendedServiceTime = recommendedTotalWater / recommendedPumpFlowRate;
+        recommendedServiceTime = recommendedTotalWater / recommendedPumpFlowRate;
         job.setRecommendedServiceTime(recommendedServiceTime);
+        firebase.updateJob(jobKey, job);
     }
 
     private void tintSelectedCard(int selectedMoisture) {

@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothGattService;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.ImageView;
@@ -40,6 +41,7 @@ import static com.forx.irrigation.rider.app.Constants.DEFAULT_FARM_IMAGE;
 import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_ACTIVE;
 import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_CALCULATION;
 import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
+import static com.forx.irrigation.rider.app.Constants.KEY_TIME;
 import static com.forx.irrigation.rider.utils.Utils.formatTime;
 import static com.forx.irrigation.rider.utils.Utils.generateTimestamp;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
@@ -64,6 +66,9 @@ public class Irrigation extends AppCompatActivity {
 
     //Integers
     private int secondsElapsed = 0;
+
+    //Double
+    private double recommendedIrrigationTime;
 
     //Boolean
     private Boolean isIrrigating = false;
@@ -100,6 +105,7 @@ public class Irrigation extends AppCompatActivity {
         Bundle b = getIntent().getExtras();
         if (b != null) {
             jobKey = b.getString(KEY_JOB);
+            recommendedIrrigationTime = b.getDouble(KEY_TIME);
         }
     }
 
@@ -318,11 +324,14 @@ public class Irrigation extends AppCompatActivity {
                     startedTimer = true;
                     secondsElapsed += 1;
                     runOnUiThread(() -> {
-                        double percentageElapsed = ((float) secondsElapsed / (job.getRecommendedServiceTime() * 60)) * 100;
+                        double recommendedServiceTimeSeconds = recommendedIrrigationTime * 60;
+                        double percentageElapsed = ((float) secondsElapsed / recommendedServiceTimeSeconds) * 100;
                         mWaveLoadingView.setProgressValue((int) percentageElapsed);
                         tvIrrigationTime.setText(formatTime(secondsElapsed));
 
-                        if (secondsElapsed >= job.getRecommendedServiceTime() * 60) {
+                        Log.d("YAYA", secondsElapsed + " vs " + recommendedServiceTimeSeconds);
+
+                        if (secondsElapsed >= recommendedServiceTimeSeconds) {
                             tvIrrigationTime.setTextColor(getResources().getColor(R.color.colorWhite));
                         } else {
                             tvIrrigationTime.setTextColor(getResources().getColor(R.color.colorPrimaryText));
