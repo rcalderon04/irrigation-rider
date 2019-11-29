@@ -6,7 +6,6 @@ import android.bluetooth.BluetoothGattService;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.ImageView;
@@ -329,8 +328,6 @@ public class Irrigation extends AppCompatActivity {
                         mWaveLoadingView.setProgressValue((int) percentageElapsed);
                         tvIrrigationTime.setText(formatTime(secondsElapsed));
 
-                        Log.d("YAYA", secondsElapsed + " vs " + recommendedServiceTimeSeconds);
-
                         if (secondsElapsed >= recommendedServiceTimeSeconds) {
                             tvIrrigationTime.setTextColor(getResources().getColor(R.color.colorWhite));
                         } else {
@@ -403,14 +400,13 @@ public class Irrigation extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            finish();
+            processBackPress();
         }
         return super.onOptionsItemSelected(item);
     }
 
     @Override
     public void onBackPressed() {
-        super.onBackPressed();
         processBackPress();
     }
 
@@ -419,10 +415,8 @@ public class Irrigation extends AppCompatActivity {
             new AlertDialog.Builder(Irrigation.this)
                     .setTitle(getString(R.string.text_cancel_irrigation_prompt))
                     .setMessage(getString(R.string.text_cancel_irrigation_message))
-                    .setPositiveButton(android.R.string.yes, (dialog, which) -> finish())
-                    .setNegativeButton(android.R.string.no, (dialogInterface, i) -> {
-                        dialogInterface.dismiss();
-                    })
+                    .setPositiveButton(getString(R.string.text_yes), (dialog, which) -> finish())
+                    .setNegativeButton(getString(R.string.text_no), (dialogInterface, i) -> dialogInterface.dismiss())
                     .setIcon(android.R.drawable.ic_dialog_alert)
                     .show();
         } else {
