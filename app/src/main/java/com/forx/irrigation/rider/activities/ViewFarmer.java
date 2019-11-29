@@ -22,7 +22,7 @@ import com.mikhaellopez.circularimageview.CircularImageView;
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
 import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
-import static com.forx.irrigation.rider.app.Constants.KEY_TIME;
+import static com.forx.irrigation.rider.app.Constants.KEY_RECOMMENDED_SERVICE_TIME;
 import static com.forx.irrigation.rider.utils.Utils.formatNumber;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
@@ -182,7 +182,7 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
                 Intent i = new Intent(getApplicationContext(), Irrigation.class);
                 Bundle b = new Bundle();
                 b.putString(KEY_JOB, jobKey);
-                b.putDouble(KEY_TIME, recommendedServiceTime);
+                b.putDouble(KEY_RECOMMENDED_SERVICE_TIME, recommendedServiceTime);
                 i.putExtras(b);
                 startActivity(i);
                 finish();

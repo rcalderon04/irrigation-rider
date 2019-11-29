@@ -26,22 +26,28 @@ public class ComputeUtils {
     private static int dt = 64;
     public static int targetRpm = 3000;
 
-    private static double fuelConsumed;
-    private static double waterDelivered;
-    private static double actualServiceTimeSeconds;
+    //Values
+    private double fuelConsumed;
+    private double waterDelivered;
+    private double actualServiceTimeSeconds;
+    private double actualServiceTime;
+    private double actualServiceTimeCounted;
+
+    //Others
     private PriceModelItem priceModel;
     private JobItem job;
     private FarmerItem farmer;
-    private DateTime timeStart = new DateTime();
-    private DateTime timeStop = new DateTime();
+    private DateTime timeStart;
+    private DateTime timeStop;
     private ArrayList<DataPoint> finalPumpDataPoints;
     private ArrayList<String> pumpTimeSeries;
 
-    public ComputeUtils(PriceModelItem priceModel, JobItem job, FarmerItem farmer, ArrayList<String> pumpTimeSeries) {
+    public ComputeUtils(PriceModelItem priceModel, JobItem job, FarmerItem farmer, ArrayList<String> pumpTimeSeries, double actualServiceTime) {
         this.priceModel = priceModel;
         this.job = job;
         this.farmer = farmer;
         this.pumpTimeSeries = pumpTimeSeries;
+        this.actualServiceTimeCounted = actualServiceTime;
         this.timeStart = new DateTime(formatTime(job.getIrrigationStart()));
         this.timeStop = new DateTime(formatTime(job.getIrrigationStop()));
         this.finalPumpDataPoints = new ArrayList<>();
@@ -118,6 +124,8 @@ public class ComputeUtils {
                  ********************************************************************************************/
 //        Input RPM timeseries and (dt) into computeServiceTime to get actualServiceTime
                 actualServiceTimeSeconds = computeServiceTime(finalPumpDataPoints, dt);
+                //        Convert actualServiceTime to hours for calculation
+                actualServiceTime = actualServiceTimeSeconds / 3600;
             } else {
                 calculateDefaultPrice();
             }
@@ -125,42 +133,38 @@ public class ComputeUtils {
             calculateDefaultPrice();
         }
 
-        job.setHardwareTimeSeries(finalPumpDataPoints);
-        job.setFuelConsumed(fuelConsumed);
-        job.setWaterDelivered(waterDelivered);
-
-//        Convert actualServiceTime to hours for calculation
-        double actualServiceTime = actualServiceTimeSeconds / 3600;
-        job.setActualServiceTime(actualServiceTime);
-
 //        Compute pricing subcomponents using database priceModel
 //        job🡪costFuel = job 🡪fuelConsumed * priceModel🡪fuelRate
         double costFuel = fuelConsumed * priceModel.getFuelRate();
-        job.setCostFuel(costFuel);
 
 //        job 🡪costRider = job 🡪actualServiceTime [hours] * priceModel🡪riderRate
         double costRider = actualServiceTime * priceModel.getRiderRate();
-        job.setCostRider(costRider);
 
 //        job 🡪costTransport = priceModel🡪transportFee
         double costTransport = priceModel.getTransportRate();
-        job.setCostTransport(costTransport);
 
 //        job 🡪costBranch = priceModel🡪branchRate
         double costBranch = priceModel.getBranchRate();
-        job.setCostBranch(costBranch);
 
 //        compute irrigationPrice
 //        job🡪irrigationPrice = costFuel + costRider + costTransport + costBranch
         double irrigationPrice = costFuel + costRider + costTransport + costBranch;
+
+        job.setCostFuel(costFuel);
+        job.setCostRider(costRider);
+        job.setCostTransport(costTransport);
+        job.setCostBranch(costBranch);
+        job.setHardwareTimeSeries(finalPumpDataPoints);
+        job.setFuelConsumed(fuelConsumed);
+        job.setWaterDelivered(waterDelivered);
+        job.setActualServiceTime(actualServiceTime);
         job.setIrrigationPrice(irrigationPrice);
 
 /*******************************************************************************************
  Why is rounding COMMMENTED out???
  ********************************************************************************************/
 //        round job 🡪irrigationPrice using priceModel🡪roundToNearest (default 500 UGX)
-//        return (int) (Math.round(irrigationPrice / priceModel.getRoundToNearest()) * priceModel.getRoundToNearest());
-        return (int) irrigationPrice;
+        return (int) (Math.round(irrigationPrice / priceModel.getRoundToNearest()) * priceModel.getRoundToNearest());
     }
 
     private void calculateDefaultPrice() {
@@ -177,13 +181,15 @@ public class ComputeUtils {
          make sure to convert to HOURS for use with pricing
          targetRpm should use priceModel.targetRpm()
          ********************************************************************************************/
-        actualServiceTimeSeconds = job.getFinalTimerValue() / 3600;
-        MotoOpPoint motoOpPoint = computeMotoOpPoint((int) priceModel.getTargetRpm(), 4, farmer.getPumpElevationChange());
-        fuelConsumed = actualServiceTimeSeconds * motoOpPoint.getFuelConsumptionRate();
-        waterDelivered = actualServiceTimeSeconds * motoOpPoint.getWaterFlowRate();
+        actualServiceTimeSeconds = actualServiceTimeCounted;
+        //        Convert actualServiceTime to hours for calculation
+        actualServiceTime = actualServiceTimeSeconds / 3600;
+        MotoOpPoint motoOpPoint = computeMotoOpPoint((int) priceModel.getTargetRpm(), farmer.getNumberOfHoses(), farmer.getPumpElevationChange());
+        fuelConsumed = actualServiceTime * motoOpPoint.getFuelConsumptionRate();
+        waterDelivered = actualServiceTime * motoOpPoint.getWaterFlowRate();
     }
 
-    private static int calculateFuelConsumed(ArrayList<MotoOpPoint> motoOpPoints) {
+    private int calculateFuelConsumed(ArrayList<MotoOpPoint> motoOpPoints) {
         int fuelConsumed = 0;
         for (MotoOpPoint motoOpPoint : motoOpPoints) {
             fuelConsumed += motoOpPoint.getFuelConsumptionRate() * dt;
@@ -192,7 +198,7 @@ public class ComputeUtils {
         return fuelConsumed;
     }
 
-    private static int calculateWaterConsumed(ArrayList<MotoOpPoint> motoOpPoints) {
+    private int calculateWaterConsumed(ArrayList<MotoOpPoint> motoOpPoints) {
         int waterConsumed = 0;
         for (MotoOpPoint motoOpPoint : motoOpPoints) {
             waterConsumed += motoOpPoint.getWaterFlowRate() * dt;
@@ -204,7 +210,7 @@ public class ComputeUtils {
     // Process data by splitting it into it's various packets
     /*  this function looks like its supposed to process the each PACKET, returning 40 DATA POINTS
      */
-    private static ArrayList<DataPoint> processBytes(String pumpDataPacket) {
+    private ArrayList<DataPoint> processBytes(String pumpDataPacket) {
 
         /*******************************************************************************************
          DataPoint dataPoint, is it supposed to be an ArrayList<DataPoint>??
@@ -236,7 +242,7 @@ public class ComputeUtils {
     }
 
     //This will do the conversion from Little Endian to Big Endian by reversing the point values
-    private static String[] reverseArray(String stringOfBytes) {
+    private String[] reverseArray(String stringOfBytes) {
         String[] copyOfRange = new String[stringOfBytes.length() / 2];
         int index = 0;
         int splitBy = 2;
@@ -255,7 +261,7 @@ public class ComputeUtils {
     }
 
     //This will convert the Little Endian data into Decimal
-    private static int convertPacketToDecimal(String[] data) {
+    private int convertPacketToDecimal(String[] data) {
         StringBuilder strBuilder = new StringBuilder();
         for (String s : data) {
             strBuilder.append(s);

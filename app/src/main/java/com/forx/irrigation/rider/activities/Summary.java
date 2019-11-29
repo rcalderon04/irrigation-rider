@@ -41,6 +41,7 @@ import java.util.List;
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
 import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_COMPLETED;
+import static com.forx.irrigation.rider.app.Constants.KEY_ACTUAL_SERVICE_TIME;
 import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
 import static com.forx.irrigation.rider.utils.Utils.formatNumber;
 import static com.forx.irrigation.rider.utils.Utils.hideView;
@@ -67,6 +68,9 @@ public class Summary extends AppCompatActivity {
     private int totalCost;
     private int bluetoothCheckInterval = 1000;
     private int numberOfChecks = 0;
+
+    //Doubles
+    private double actualServiceTime;
 
     //Characteristic Properties
     public static final int PROPERTY_WRITE = 0;
@@ -110,6 +114,7 @@ public class Summary extends AppCompatActivity {
         Bundle b = getIntent().getExtras();
         if (b != null) {
             jobKey = b.getString(KEY_JOB);
+            actualServiceTime = b.getDouble(KEY_ACTUAL_SERVICE_TIME);
         }
     }
 
@@ -424,7 +429,7 @@ public class Summary extends AppCompatActivity {
         if (priceModel != null && job != null && farmer != null) {
             hideView(llLoading);
             showView(llSummary);
-            totalCost = new ComputeUtils(priceModel, job, farmer, pumpTimeSeries).calculateIrrigationCost();
+            totalCost = new ComputeUtils(priceModel, job, farmer, pumpTimeSeries, actualServiceTime).calculateIrrigationCost();
             firebase.updateJob(jobKey, job);
             tvTotalCost.setText(formatNumber(totalCost));
             stopBluetoothCheck();
