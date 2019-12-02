@@ -137,7 +137,7 @@ public class ComputeUtils {
 //        job🡪costFuel = job 🡪fuelConsumed * priceModel🡪fuelRate
         double costFuel = fuelConsumed * priceModel.getFuelRate();
 
-//        job 🡪costRider = job 🡪actualServiceTime [hours] * priceModel🡪riderRate
+//        job 🡪costRider = job 🡪actualServiceTime [hours] * priceModel🡪riderRate [UGX/hour]
         double costRider = actualServiceTime * priceModel.getRiderRate();
 
 //        job 🡪costTransport = priceModel🡪transportFee
@@ -185,14 +185,15 @@ public class ComputeUtils {
         //        Convert actualServiceTime to hours for calculation
         actualServiceTime = actualServiceTimeSeconds / 3600;
         MotoOpPoint motoOpPoint = computeMotoOpPoint((int) priceModel.getTargetRpm(), farmer.getNumberOfHoses(), farmer.getPumpElevationChange());
-        fuelConsumed = actualServiceTime * motoOpPoint.getFuelConsumptionRate();
-        waterDelivered = actualServiceTime * motoOpPoint.getWaterFlowRate();
+        // actualServiceTime [min] * fuleConsumptionRate [min]
+        fuelConsumed = actualServiceTime*60 * motoOpPoint.getFuelConsumptionRate();
+        waterDelivered = actualServiceTime*60 * motoOpPoint.getWaterFlowRate();
     }
 
     private int calculateFuelConsumed(ArrayList<MotoOpPoint> motoOpPoints) {
         int fuelConsumed = 0;
         for (MotoOpPoint motoOpPoint : motoOpPoints) {
-            fuelConsumed += motoOpPoint.getFuelConsumptionRate() * dt;
+            fuelConsumed += motoOpPoint.getFuelConsumptionRate() * (dt/60);//(64/60)
         }
 
         return fuelConsumed;
@@ -201,7 +202,7 @@ public class ComputeUtils {
     private int calculateWaterConsumed(ArrayList<MotoOpPoint> motoOpPoints) {
         int waterConsumed = 0;
         for (MotoOpPoint motoOpPoint : motoOpPoints) {
-            waterConsumed += motoOpPoint.getWaterFlowRate() * dt;
+            waterConsumed += motoOpPoint.getWaterFlowRate() * (dt/60);//(64/60)
         }
 
         return waterConsumed;
