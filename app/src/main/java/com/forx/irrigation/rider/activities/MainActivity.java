@@ -3,7 +3,6 @@ package com.forx.irrigation.rider.activities;
 import android.content.Context;
 import android.os.Bundle;
 
-import androidx.annotation.IdRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
@@ -11,8 +10,8 @@ import androidx.fragment.app.FragmentManager;
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.fragments.Jobs;
 import com.forx.irrigation.rider.fragments.Rider;
+import com.forx.irrigation.rider.fragments.Status;
 import com.roughike.bottombar.BottomBar;
-import com.roughike.bottombar.OnTabSelectListener;
 
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
@@ -26,6 +25,7 @@ public class MainActivity extends AppCompatActivity {
     private Fragment currentFragment;
     private Fragment jobsFragment = new Jobs();
     private Fragment riderFragment = new Rider();
+    private Fragment statusFragment = new Status();
 
     //Others
     private BottomBar bottomBar;
@@ -44,6 +44,7 @@ public class MainActivity extends AppCompatActivity {
         fragmentManager = getSupportFragmentManager();
 
         addHideFragment(riderFragment, "riders");
+        addHideFragment(statusFragment, "status");
 
         fragmentManager.beginTransaction().add(R.id.container, jobsFragment, "jobs").commit();
         currentFragment = jobsFragment;
@@ -70,6 +71,10 @@ public class MainActivity extends AppCompatActivity {
                 case R.id.mRiders:
                     hideShowFragment(currentFragment, riderFragment);
                     currentFragment = riderFragment;
+                    break;
+                case R.id.mStatus:
+                    hideShowFragment(currentFragment, statusFragment);
+                    currentFragment = statusFragment;
                     break;
             }
         });

@@ -77,5 +77,11 @@
     <string name="text_calculating">Calculating</string>
     <string name="text_yes">Yes</string>
     <string name="text_no">No</string>
+    <string name="text_status">Status</string>
+    <string name="text_bluetooth">Bluetooth</string>
+    <string name="text_current_time_service">Current Time Service</string>
+    <string name="text_battery">Battery</string>
+    <string name="text_scan_ble_fail">No bluetooth device found.</string>
+    <string name="text_recheck">Recheck</string>
 
 </resources>

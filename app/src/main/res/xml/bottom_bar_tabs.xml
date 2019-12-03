@@ -17,4 +17,13 @@
         id="@+id/mRiders"
         inActiveColor="@color/colorGrey"
         title="@string/text_profile" />
+
+    <tab
+        activeColor="@color/colorAccent"
+        badgeHidesWhenActive="true"
+        barColorWhenSelected="@color/colorWhite"
+        icon="@drawable/ic_status"
+        id="@+id/mStatus"
+        inActiveColor="@color/colorGrey"
+        title="@string/text_status" />
 </tabs>

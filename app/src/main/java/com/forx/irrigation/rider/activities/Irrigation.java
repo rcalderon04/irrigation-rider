@@ -180,7 +180,6 @@ public class Irrigation extends AppCompatActivity {
         } else {
             showMessage(getApplicationContext(), R.string.text_ble_error);
         }
-
     }
 
     private void setUpScanRuleConfig() {

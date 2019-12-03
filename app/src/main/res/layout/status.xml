@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/colorWhite"
+    android:descendantFocusability="blocksDescendants"
+    android:orientation="vertical"
+    tools:ignore="Overdraw">
+
+    <include layout="@layout/toolbar_riders" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="16dp"
+                tools:ignore="UseCompoundDrawables">
+
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="center"
+                    android:layout_marginLeft="4dp"
+                    android:layout_marginRight="16dp"
+                    android:contentDescription="@string/text_image_content_description"
+                    android:tint="@color/colorSecondaryText"
+                    app:srcCompat="@drawable/ic_bluetooth"
+                    tools:ignore="RtlHardcoded" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    tools:ignore="UseCompoundDrawables">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="start"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="@string/text_bluetooth"
+                        android:textColor="@color/colorPrimaryText"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/tvBluetoothStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="start"
+                        android:gravity="center"
+                        android:text="@string/text_placeholder"
+                        android:textColor="@color/colorSecondaryText"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/ivBluetoothConnected"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center|end"
+                android:layout_marginRight="16dp"
+                android:contentDescription="@string/text_image_content_description"
+                android:tint="@color/colorGreen"
+                android:visibility="gone"
+                app:srcCompat="@drawable/ic_done"
+                tools:ignore="RtlHardcoded" />
+
+            <ImageView
+                android:id="@+id/ivBluetoothDisconnected"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center|end"
+                android:layout_marginRight="16dp"
+                android:contentDescription="@string/text_image_content_description"
+                android:tint="@color/colorRed"
+                android:visibility="gone"
+                app:srcCompat="@drawable/ic_close"
+                tools:ignore="RtlHardcoded" />
+        </FrameLayout>
+
+        <include layout="@layout/divider" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="16dp"
+                tools:ignore="UseCompoundDrawables">
+
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="center"
+                    android:layout_marginLeft="4dp"
+                    android:layout_marginRight="16dp"
+                    android:contentDescription="@string/text_image_content_description"
+                    android:tint="@color/colorSecondaryText"
+                    app:srcCompat="@drawable/ic_time"
+                    tools:ignore="RtlHardcoded" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    tools:ignore="UseCompoundDrawables">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="start"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="@string/text_current_time_service"
+                        android:textColor="@color/colorPrimaryText"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/tvCurrentTimeServiceStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="start"
+                        android:gravity="center"
+                        android:text="@string/text_placeholder"
+                        android:textColor="@color/colorSecondaryText"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/ivCurrentTimeServiceConnected"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center|end"
+                android:layout_marginRight="16dp"
+                android:contentDescription="@string/text_image_content_description"
+                android:tint="@color/colorGreen"
+                android:visibility="gone"
+                app:srcCompat="@drawable/ic_done"
+                tools:ignore="RtlHardcoded" />
+
+            <ImageView
+                android:id="@+id/ivCurrentTimeServiceDisconnected"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center|end"
+                android:layout_marginRight="16dp"
+                android:contentDescription="@string/text_image_content_description"
+                android:tint="@color/colorRed"
+                android:visibility="gone"
+                app:srcCompat="@drawable/ic_close"
+                tools:ignore="RtlHardcoded" />
+        </FrameLayout>
+
+        <include layout="@layout/divider" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="16dp"
+                tools:ignore="UseCompoundDrawables">
+
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="center"
+                    android:layout_marginLeft="4dp"
+                    android:layout_marginRight="16dp"
+                    android:contentDescription="@string/text_image_content_description"
+                    android:tint="@color/colorSecondaryText"
+                    app:srcCompat="@drawable/ic_battery"
+                    tools:ignore="RtlHardcoded" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    tools:ignore="UseCompoundDrawables">
+
+                    <TextView
+                        android:id="@+id/tvRiderPhoneNumber"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="start"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="@string/text_battery"
+                        android:textColor="@color/colorPrimaryText"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/tvBatteryStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="start"
+                        android:gravity="center"
+                        android:text="@string/text_placeholder"
+                        android:textColor="@color/colorSecondaryText"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/ivBatteryConnected"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center|end"
+                android:layout_marginRight="16dp"
+                android:contentDescription="@string/text_image_content_description"
+                android:tint="@color/colorGreen"
+                android:visibility="gone"
+                app:srcCompat="@drawable/ic_done"
+                tools:ignore="RtlHardcoded" />
+
+            <ImageView
+                android:id="@+id/ivBatteryDisconnected"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center|end"
+                android:layout_marginRight="16dp"
+                android:contentDescription="@string/text_image_content_description"
+                android:tint="@color/colorRed"
+                android:visibility="gone"
+                app:srcCompat="@drawable/ic_close"
+                tools:ignore="RtlHardcoded" />
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>
