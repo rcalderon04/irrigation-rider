@@ -170,6 +170,7 @@ public class ComputeUtils {
     }
 
     private void calculateDefaultPrice() {
+        job.setDefaultPricing(true);
                    /* Create default timeseries
                 [timeStart, 3000],
                 [timeStop, 3000]

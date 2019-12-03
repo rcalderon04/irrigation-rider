@@ -39,6 +39,7 @@ public class JobItem {
     private String location;
     private int finalTimerValue;
     private double recommendedServiceTime;
+    private boolean defaultPricing;
 
     public JobItem() {
         //No-op
@@ -319,5 +320,13 @@ public class JobItem {
 
     public void setRecommendedServiceTime(double recommendedServiceTime) {
         this.recommendedServiceTime = recommendedServiceTime;
+    }
+
+    public boolean isDefaultPricing() {
+        return defaultPricing;
+    }
+
+    public void setDefaultPricing(boolean defaultPricing) {
+        this.defaultPricing = defaultPricing;
     }
 }
