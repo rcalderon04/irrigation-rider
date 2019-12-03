@@ -23,7 +23,7 @@ public class ComputeUtils {
     private static int transportRate = 2000;
     private static int riderRate = 3000;
     private static int fuelRate = 4000;
-    private static int dt = 64;
+    private static double dt = 64;
     public static int targetRpm = 3000;
 
     //Values
@@ -164,7 +164,9 @@ public class ComputeUtils {
  Why is rounding COMMMENTED out???
  ********************************************************************************************/
 //        round job 🡪irrigationPrice using priceModel🡪roundToNearest (default 500 UGX)
-        return (int) (Math.round(irrigationPrice / priceModel.getRoundToNearest()) * priceModel.getRoundToNearest());
+//        return (int) (Math.round(irrigationPrice / priceModel.getRoundToNearest()) * priceModel.getRoundToNearest());
+
+        return (int) irrigationPrice;
     }
 
     private void calculateDefaultPrice() {
@@ -186,14 +188,14 @@ public class ComputeUtils {
         actualServiceTime = actualServiceTimeSeconds / 3600;
         MotoOpPoint motoOpPoint = computeMotoOpPoint((int) priceModel.getTargetRpm(), farmer.getNumberOfHoses(), farmer.getPumpElevationChange());
         // actualServiceTime [min] * fuleConsumptionRate [min]
-        fuelConsumed = actualServiceTime*60 * motoOpPoint.getFuelConsumptionRate();
-        waterDelivered = actualServiceTime*60 * motoOpPoint.getWaterFlowRate();
+        fuelConsumed = actualServiceTime * 60 * motoOpPoint.getFuelConsumptionRate();
+        waterDelivered = actualServiceTime * 60 * motoOpPoint.getWaterFlowRate();
     }
 
     private int calculateFuelConsumed(ArrayList<MotoOpPoint> motoOpPoints) {
         int fuelConsumed = 0;
         for (MotoOpPoint motoOpPoint : motoOpPoints) {
-            fuelConsumed += motoOpPoint.getFuelConsumptionRate() * (dt/60);//(64/60)
+            fuelConsumed += motoOpPoint.getFuelConsumptionRate() * (dt / 60);//(64/60)
         }
 
         return fuelConsumed;
@@ -202,7 +204,7 @@ public class ComputeUtils {
     private int calculateWaterConsumed(ArrayList<MotoOpPoint> motoOpPoints) {
         int waterConsumed = 0;
         for (MotoOpPoint motoOpPoint : motoOpPoints) {
-            waterConsumed += motoOpPoint.getWaterFlowRate() * (dt/60);//(64/60)
+            waterConsumed += motoOpPoint.getWaterFlowRate() * (dt / 60);//(64/60)
         }
 
         return waterConsumed;

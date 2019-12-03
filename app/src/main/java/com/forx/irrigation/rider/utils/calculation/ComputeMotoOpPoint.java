@@ -7,7 +7,7 @@ import java.util.ArrayList;
 
 public class ComputeMotoOpPoint {
 
-    static int computeServiceTime(ArrayList<DataPoint> dataPoints, int dt) {
+    static int computeServiceTime(ArrayList<DataPoint> dataPoints, double dt) {
         int minRPM = 1200;
         ArrayList<Boolean> seg = new ArrayList<>();
 
@@ -29,7 +29,7 @@ public class ComputeMotoOpPoint {
         }
 
 //        boolean seg = RPM >= minRPM;
-        return (segSum * dt);
+        return (int) (segSum * dt);
     }
 
     public static MotoOpPoint computeMotoOpPoint(int RPM, int n_layflat, int z) {
