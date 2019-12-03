@@ -29,6 +29,7 @@ import androidx.cardview.widget.CardView;
 import androidx.core.content.ContextCompat;
 
 import com.bumptech.glide.Glide;
+import com.forx.irrigation.rider.BuildConfig;
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.models.JobItem;
@@ -328,6 +329,10 @@ public class Utils {
 
         final CameraUpdate cu = CameraUpdateFactory.newLatLngBounds(bounds, 100);
         map.setOnMapLoadedCallback(() -> map.animateCamera(cu));
+    }
+
+    public static String getVersionName() {
+        return BuildConfig.VERSION_NAME;
     }
 
     public static Rect locateView(View v) {

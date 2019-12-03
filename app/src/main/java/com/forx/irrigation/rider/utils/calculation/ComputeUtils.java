@@ -13,6 +13,7 @@ import java.util.List;
 
 import static com.forx.irrigation.rider.utils.Utils.formatIrrigationTime;
 import static com.forx.irrigation.rider.utils.Utils.formatTime;
+import static com.forx.irrigation.rider.utils.Utils.getVersionName;
 import static com.forx.irrigation.rider.utils.calculation.ComputeMotoOpPoint.computeMotoOpPoint;
 import static com.forx.irrigation.rider.utils.calculation.ComputeMotoOpPoint.computeServiceTime;
 
@@ -159,6 +160,7 @@ public class ComputeUtils {
         job.setWaterDelivered(waterDelivered);
         job.setActualServiceTime(actualServiceTime);
         job.setIrrigationPrice(irrigationPrice);
+        job.setAppVersion(getVersionName());
 
 /*******************************************************************************************
  Why is rounding COMMMENTED out???

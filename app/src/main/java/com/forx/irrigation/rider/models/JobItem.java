@@ -40,6 +40,7 @@ public class JobItem {
     private int finalTimerValue;
     private double recommendedServiceTime;
     private boolean defaultPricing;
+    private String appVersion;
 
     public JobItem() {
         //No-op
@@ -328,5 +329,13 @@ public class JobItem {
 
     public void setDefaultPricing(boolean defaultPricing) {
         this.defaultPricing = defaultPricing;
+    }
+
+    public String getAppVersion() {
+        return appVersion;
+    }
+
+    public void setAppVersion(String appVersion) {
+        this.appVersion = appVersion;
     }
 }
