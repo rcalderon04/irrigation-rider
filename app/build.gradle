@@ -20,7 +20,7 @@ android {
         minSdkVersion 19
         targetSdkVersion 28
         versionCode 1
-        versionName "0.21.18"
+        versionName "0.21.22"
         vectorDrawables.useSupportLibrary = true
         multiDexEnabled true
     }

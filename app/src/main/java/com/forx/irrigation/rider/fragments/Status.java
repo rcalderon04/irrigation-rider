@@ -145,7 +145,6 @@ public class Status extends Fragment {
                     ivBluetoothConnected.setVisibility(View.GONE);
                     ivBluetoothDisconnected.setVisibility(View.VISIBLE);
                     tvBluetoothStatus.setText(R.string.text_scan_ble_fail);
-                    showMessage(getActivity(), R.string.text_no_blutooth_device_message);
                 }
             }
 
@@ -200,7 +199,6 @@ public class Status extends Fragment {
                 ivBluetoothConnected.setVisibility(View.GONE);
                 ivBluetoothDisconnected.setVisibility(View.VISIBLE);
                 tvBluetoothStatus.setText(R.string.text_scan_ble_fail);
-                showMessage(getActivity(), R.string.text_bluetooth_error);
             }
 
             @Override
