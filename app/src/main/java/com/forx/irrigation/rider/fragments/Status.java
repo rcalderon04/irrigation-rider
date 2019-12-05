@@ -16,16 +16,20 @@ import androidx.fragment.app.Fragment;
 
 import com.clj.fastble.BleManager;
 import com.clj.fastble.callback.BleGattCallback;
+import com.clj.fastble.callback.BleReadCallback;
 import com.clj.fastble.callback.BleScanAndConnectCallback;
 import com.clj.fastble.data.BleDevice;
 import com.clj.fastble.exception.BleException;
 import com.clj.fastble.scan.BleScanRuleConfig;
+import com.clj.fastble.utils.HexUtil;
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.models.RiderItem;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.github.curioustechizen.ago.RelativeTimeTextView;
 
-import static com.forx.irrigation.rider.utils.Utils.getBatteryLevel;
+import java.util.List;
+
+import static com.forx.irrigation.rider.activities.Summary.PROPERTY_WRITE;
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
 
 @SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
@@ -39,6 +43,9 @@ public class Status extends Fragment {
     private ImageView ivBatteryConnected, ivBatteryDisconnected;
     private TextView tvBluetoothStatus, tvCurrentTimeServiceStatus, tvBatteryStatus;
     private RelativeTimeTextView tvLastRiderOrder;
+
+    //Constants
+    public static final String BATTERY_SERVICE_UUID = "0000180f-0000-1000-8000-00805f9b34fb";
 
     //Strings
     private String riderKey;
@@ -101,7 +108,6 @@ public class Status extends Fragment {
     private void checkStatuses() {
         checkBluetoothStatus();
         checkCurrentTimeServiceStatus();
-        checkBatteryStatus();
     }
 
     private void checkBluetoothStatus() {
@@ -168,6 +174,7 @@ public class Status extends Fragment {
                 ivBluetoothConnected.setVisibility(View.VISIBLE);
                 ivBluetoothDisconnected.setVisibility(View.GONE);
                 tvBluetoothStatus.setText("Bluetooth connected to " + bleDeviceItem.getName());
+                selectCharacteristic(PROPERTY_WRITE);
             }
 
             @Override
@@ -209,6 +216,7 @@ public class Status extends Fragment {
                 ivBluetoothConnected.setVisibility(View.VISIBLE);
                 ivBluetoothDisconnected.setVisibility(View.GONE);
                 tvBluetoothStatus.setText("Bluetooth connected to " + bleDeviceItem.getName());
+                selectCharacteristic(PROPERTY_WRITE);
             }
 
             @Override
@@ -218,13 +226,46 @@ public class Status extends Fragment {
         });
     }
 
+    private void processCharacteristic(BluetoothGattService service, int characteristicPosition) {
+        List<BluetoothGattCharacteristic> characteristics = service.getCharacteristics();
+        characteristic = characteristics.get(characteristicPosition);
+        requestForBatteryStatus();
+    }
+
+    private void selectCharacteristic(int characteristicProperty) {
+        gatt = BleManager.getInstance().getBluetoothGatt(bleDevice);
+        for (BluetoothGattService serviceItem : gatt.getServices()) {
+            if (serviceItem.getUuid().toString().equals(BATTERY_SERVICE_UUID)) {
+                bluetoothGattService = serviceItem;
+            }
+        }
+
+        if (bluetoothGattService != null) {
+            processCharacteristic(bluetoothGattService, characteristicProperty);
+        }
+    }
+
+    private void requestForBatteryStatus() {
+        if (characteristic != null) {
+            BleManager.getInstance().read(bleDevice, characteristic.getService().getUuid().toString(), characteristic.getUuid().toString(), new BleReadCallback() {
+                @Override
+                public void onReadSuccess(byte[] data) {
+                    setBatteryStatus(Integer.parseInt(HexUtil.formatHexString(data), 16));
+                }
+
+                @Override
+                public void onReadFailure(BleException exception) {
+                    //No-op
+                }
+            });
+        }
+    }
+
     private void checkCurrentTimeServiceStatus() {
         tvCurrentTimeServiceStatus.setText("To be implemented");
     }
 
-    private void checkBatteryStatus() {
-        float batteryLevel = getBatteryLevel(getActivity());
-
+    private void setBatteryStatus(int batteryLevel) {
         if (batteryLevel > 20) {
             ivBatteryConnected.setVisibility(View.VISIBLE);
             ivBatteryDisconnected.setVisibility(View.GONE);
