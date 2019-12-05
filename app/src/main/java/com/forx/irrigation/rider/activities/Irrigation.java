@@ -19,7 +19,6 @@ import androidx.cardview.widget.CardView;
 import com.clj.fastble.BleManager;
 import com.clj.fastble.callback.BleGattCallback;
 import com.clj.fastble.callback.BleScanAndConnectCallback;
-import com.clj.fastble.callback.BleWriteCallback;
 import com.clj.fastble.data.BleDevice;
 import com.clj.fastble.exception.BleException;
 import com.clj.fastble.scan.BleScanRuleConfig;
@@ -293,28 +292,6 @@ public class Irrigation extends AppCompatActivity {
         characteristic = characteristics.get(0);
     }
 
-    private void writeToDevice() {
-        if (characteristic != null) {
-            BleManager.getInstance().write(
-                    bleDevice,
-                    characteristic.getService().getUuid().toString(),
-                    characteristic.getUuid().toString(),
-                    new byte[]{50},
-                    new BleWriteCallback() {
-
-                        @Override
-                        public void onWriteSuccess(final int current, final int total, final byte[] justWrite) {
-                            //No-op
-                        }
-
-                        @Override
-                        public void onWriteFailure(final BleException exception) {
-                            showMessage(getApplicationContext(), R.string.text_bluetooth_error);
-                        }
-                    });
-        }
-    }
-
     private TimerTask createTimerTask() {
         return new TimerTask() {
             @Override
@@ -362,7 +339,6 @@ public class Irrigation extends AppCompatActivity {
     }
 
     private void stopIrrigation() {
-        writeToDevice();
         isIrrigating = false;
         bStartIrrigation.setVisibility(View.INVISIBLE);
         bStopIrrigation.setVisibility(View.INVISIBLE);
