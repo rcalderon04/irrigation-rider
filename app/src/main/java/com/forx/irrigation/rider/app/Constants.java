@@ -14,8 +14,6 @@ public class Constants {
 
     //Bundle Keys
     public static String KEY_JOB = "jobKey";
-    public static String KEY_RIDER = "riderKey";
-    public static String KEY_FARMER = "farmerKey";
     public static String KEY_RECOMMENDED_SERVICE_TIME = "recommendedServiceTimeKey";
     public static String KEY_ACTUAL_SERVICE_TIME = "actualServiceTimeKey";
 

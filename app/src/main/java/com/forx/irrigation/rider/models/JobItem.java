@@ -1,9 +1,5 @@
 package com.forx.irrigation.rider.models;
 
-import java.util.ArrayList;
-
-import static com.forx.irrigation.rider.utils.Utils.generateTimestamp;
-
 public class JobItem {
 
     private String key;
@@ -28,7 +24,6 @@ public class JobItem {
     private int additionalServicesPrice;
     private int totalPrice;
     private int agreedUponPrice;
-    private ArrayList<DataPoint> hardwareTimeSeries;
     private double fuelConsumed;
     private double waterDelivered;
     private int moneyOwedToRider;
@@ -41,22 +36,48 @@ public class JobItem {
     private double recommendedServiceTime;
     private boolean defaultPricing;
     private String appVersion;
+    private String transactionKey;
 
     public JobItem() {
         //No-op
     }
 
-    public JobItem(FarmerItem farmer, RiderItem rider) {
-        this.riderKey = rider.getKey();
-        this.riderName = rider.getName();
-        this.farmerKey = farmer.getKey();
-        this.farmerName = farmer.getName();
-        this.plotSize = farmer.getPlotSize();
-        this.farmerPhoneNumber = farmer.getPhoneNumber();
-        this.soilType = farmer.getSoilType();
-        this.location = farmer.getPlotAddress();
-        this.status = 1;
-        this.jobCreationDate = generateTimestamp();
+    public JobItem(TransactionItem transaction) {
+        this.key = transaction.getJobKey();
+        this.riderKey = transaction.getRiderKey();
+        this.riderName = transaction.getRiderName();
+        this.farmerKey = transaction.getFarmerKey();
+        this.farmerName = transaction.getFarmerName();
+        this.plotSize = transaction.getPlotSize();
+        this.farmerPhoneNumber = transaction.getFarmerPhoneNumber();
+        this.jobCreationDate = transaction.getJobCreationDate();
+        this.irrigationDate = transaction.getIrrigationDate();
+        this.status = transaction.getStatus();
+        this.irrigationStart = transaction.getIrrigationStart();
+        this.irrigationStop = transaction.getIrrigationStop();
+        this.actualServiceTime = transaction.getActualServiceTime();
+        this.hardwareId = transaction.getHardwareId();
+        this.costFuel = transaction.getCostFuel();
+        this.costRider = transaction.getCostRider();
+        this.costTransport = transaction.getCostTransport();
+        this.costBranch = transaction.getCostBranch();
+        this.irrigationPrice = transaction.getIrrigationPrice();
+        this.additionalServicesPrice = transaction.getAdditionalServicesPrice();
+        this.totalPrice = transaction.getTotalPrice();
+        this.agreedUponPrice = transaction.getAgreedUponPrice();
+        this.fuelConsumed = transaction.getFuelConsumed();
+        this.waterDelivered = transaction.getWaterDelivered();
+        this.moneyOwedToRider = transaction.getMoneyOwedToRider();
+        this.soilDepletion = transaction.getSoilDepletion();
+        this.weedPresenceLevel = transaction.getWeedPresenceLevel();
+        this.farmPhotograph = transaction.getFarmPhotograph();
+        this.soilType = transaction.getSoilType();
+        this.location = transaction.getLocation();
+        this.finalTimerValue = transaction.getFinalTimerValue();
+        this.recommendedServiceTime = transaction.getRecommendedServiceTime();
+        this.defaultPricing = transaction.isDefaultPricing();
+        this.appVersion = transaction.getAppVersion();
+        this.transactionKey = transaction.getKey();
     }
 
     public String getKey() {
@@ -235,14 +256,6 @@ public class JobItem {
         this.agreedUponPrice = agreedUponPrice;
     }
 
-    public ArrayList<DataPoint> getHardwareTimeSeries() {
-        return hardwareTimeSeries;
-    }
-
-    public void setHardwareTimeSeries(ArrayList<DataPoint> hardwareTimeSeries) {
-        this.hardwareTimeSeries = hardwareTimeSeries;
-    }
-
     public double getFuelConsumed() {
         return fuelConsumed;
     }
@@ -337,5 +350,13 @@ public class JobItem {
 
     public void setAppVersion(String appVersion) {
         this.appVersion = appVersion;
+    }
+
+    public String getTransactionKey() {
+        return transactionKey;
+    }
+
+    public void setTransactionKey(String transactionKey) {
+        this.transactionKey = transactionKey;
     }
 }

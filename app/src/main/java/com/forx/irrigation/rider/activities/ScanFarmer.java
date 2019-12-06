@@ -12,7 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.airbnb.lottie.LottieAnimationView;
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.models.FarmerItem;
-import com.forx.irrigation.rider.models.JobItem;
+import com.forx.irrigation.rider.models.TransactionItem;
 import com.forx.irrigation.rider.models.RiderItem;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
@@ -96,8 +96,8 @@ public class ScanFarmer extends AppCompatActivity implements ZXingScannerView.Re
     }
 
     private void createJob(FarmerItem farmer) {
-        JobItem job = new JobItem(farmer, rider);
-        firebase.addJob(job);
+        TransactionItem job = new TransactionItem(farmer, rider);
+        firebase.addTransaction(job);
         finish();
     }
 

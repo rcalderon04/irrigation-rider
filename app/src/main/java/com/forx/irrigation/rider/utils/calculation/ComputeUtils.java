@@ -2,9 +2,9 @@ package com.forx.irrigation.rider.utils.calculation;
 
 import com.forx.irrigation.rider.models.DataPoint;
 import com.forx.irrigation.rider.models.FarmerItem;
-import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.models.MotoOpPoint;
 import com.forx.irrigation.rider.models.PriceModelItem;
+import com.forx.irrigation.rider.models.TransactionItem;
 
 import org.joda.time.DateTime;
 
@@ -36,29 +36,25 @@ public class ComputeUtils {
 
     //Others
     private PriceModelItem priceModel;
-    private JobItem job;
+    private TransactionItem transaction;
     private FarmerItem farmer;
     private DateTime timeStart;
     private DateTime timeStop;
     private ArrayList<DataPoint> finalPumpDataPoints;
     private ArrayList<String> pumpTimeSeries;
 
-    public ComputeUtils(PriceModelItem priceModel, JobItem job, FarmerItem farmer, ArrayList<String> pumpTimeSeries, double actualServiceTime) {
+    public ComputeUtils(PriceModelItem priceModel, TransactionItem transaction, FarmerItem farmer, ArrayList<String> pumpTimeSeries, double actualServiceTime) {
         this.priceModel = priceModel;
-        this.job = job;
+        this.transaction = transaction;
         this.farmer = farmer;
         this.pumpTimeSeries = pumpTimeSeries;
         this.actualServiceTimeCounted = actualServiceTime;
-        this.timeStart = new DateTime(formatTime(job.getIrrigationStart()));
-        this.timeStop = new DateTime(formatTime(job.getIrrigationStop()));
+        this.timeStart = new DateTime(formatTime(transaction.getIrrigationStart()));
+        this.timeStop = new DateTime(formatTime(transaction.getIrrigationStop()));
         this.finalPumpDataPoints = new ArrayList<>();
     }
 
     public int calculateIrrigationCost() {
-        /*******************************************************************************************
-         Checking for SIZE of pumpTimeSeries doesn't handle the case where hardwareData was gathered by
-         0 data is within the START/STOP timestamps. This is listed in the BUG report
-         ********************************************************************************************/
         if (pumpTimeSeries.size() > 0) {
 //        Get timeseries data from motorcycle pump hardware
 //        RPM measurements will be evenly spaced in time (dt)
@@ -135,54 +131,51 @@ public class ComputeUtils {
         }
 
 //        Compute pricing subcomponents using database priceModel
-//        job🡪costFuel = job 🡪fuelConsumed * priceModel🡪fuelRate
+//        transaction🡪costFuel = transaction 🡪fuelConsumed * priceModel🡪fuelRate
         double costFuel = fuelConsumed * priceModel.getFuelRate();
 
-//        job 🡪costRider = job 🡪actualServiceTime [hours] * priceModel🡪riderRate [UGX/hour]
+//        transaction 🡪costRider = transaction 🡪actualServiceTime [hours] * priceModel🡪riderRate [UGX/hour]
         double costRider = actualServiceTime * priceModel.getRiderRate();
 
-//        job 🡪costTransport = priceModel🡪transportFee
+//        transaction 🡪costTransport = priceModel🡪transportFee
         double costTransport = priceModel.getTransportRate();
 
-//        job 🡪costBranch = priceModel🡪branchRate
+//        transaction 🡪costBranch = priceModel🡪branchRate
         double costBranch = priceModel.getBranchRate();
 
 //        compute irrigationPrice
-//        job🡪irrigationPrice = costFuel + costRider + costTransport + costBranch
+//        transaction🡪irrigationPrice = costFuel + costRider + costTransport + costBranch
         double irrigationPrice = costFuel + costRider + costTransport + costBranch;
 
-        job.setCostFuel(costFuel);
-        job.setCostRider(costRider);
-        job.setCostTransport(costTransport);
-        job.setCostBranch(costBranch);
-        job.setHardwareTimeSeries(finalPumpDataPoints);
-        job.setFuelConsumed(fuelConsumed);
-        job.setWaterDelivered(waterDelivered);
-        job.setActualServiceTime(actualServiceTime);
-        job.setIrrigationPrice(irrigationPrice);
-        job.setAppVersion(getVersionName());
-
+        transaction.setCostFuel(costFuel);
+        transaction.setCostRider(costRider);
+        transaction.setCostTransport(costTransport);
+        transaction.setCostBranch(costBranch);
+        transaction.setHardwareTimeSeries(finalPumpDataPoints);
+        transaction.setFuelConsumed(fuelConsumed);
+        transaction.setWaterDelivered(waterDelivered);
+        transaction.setActualServiceTime(actualServiceTime);
+        transaction.setIrrigationPrice(irrigationPrice);
+        transaction.setAppVersion(getVersionName());
 /*******************************************************************************************
  Why is rounding COMMMENTED out???
  ********************************************************************************************/
-//        round job 🡪irrigationPrice using priceModel🡪roundToNearest (default 500 UGX)
-//        return (int) (Math.round(irrigationPrice / priceModel.getRoundToNearest()) * priceModel.getRoundToNearest());
-
-        return (int) irrigationPrice;
+//        round transaction 🡪irrigationPrice using priceModel🡪roundToNearest (default 500 UGX)
+        return (int) (Math.round(irrigationPrice / priceModel.getRoundToNearest()) * priceModel.getRoundToNearest());
     }
 
     private void calculateDefaultPrice() {
-        job.setDefaultPricing(true);
+        transaction.setDefaultPricing(true);
                    /* Create default timeseries
                 [timeStart, 3000],
                 [timeStop, 3000]
 
-            DEFAULT --> serviceTime = job.TimerCounterValue
+            DEFAULT --> serviceTime = transaction.TimerCounterValue
             fuelRate, flowRate = computeMotoOpPoint(3000,HOSE,ELEV)
             fuel = serviceTime * fuelRate
             water = serviceTime * flowRate*/
         /*******************************************************************************************
-         looks like serviceTime is not used for job.setActualServiceTime
+         looks like serviceTime is not used for transaction.setActualServiceTime
          make sure to convert to HOURS for use with pricing
          targetRpm should use priceModel.targetRpm()
          ********************************************************************************************/

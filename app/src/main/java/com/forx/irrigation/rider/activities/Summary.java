@@ -25,10 +25,12 @@ import com.clj.fastble.exception.BleException;
 import com.clj.fastble.scan.BleScanRuleConfig;
 import com.clj.fastble.utils.HexUtil;
 import com.forx.irrigation.rider.R;
+import com.forx.irrigation.rider.models.DataPoint;
 import com.forx.irrigation.rider.models.FarmerItem;
 import com.forx.irrigation.rider.models.JobItem;
 import com.forx.irrigation.rider.models.PriceModelItem;
 import com.forx.irrigation.rider.models.RiderItem;
+import com.forx.irrigation.rider.models.TransactionItem;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.calculation.ComputeUtils;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
@@ -88,16 +90,19 @@ public class Summary extends AppCompatActivity {
 
     //List
     private ArrayList<String> pumpTimeSeries = new ArrayList<>();
+    private ArrayList<DataPoint> finalTimeSeries = new ArrayList<>();
 
     //Others
     private PriceModelItem priceModel;
     private JobItem job;
+    private TransactionItem transaction;
     private RiderItem rider;
     private FarmerItem farmer;
     private FirebaseUtils firebase;
     private PreferenceUtils preferences;
     private Handler bluetoothCheckHandler;
     private DateTime lastDataPoint = new DateTime();
+
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -403,7 +408,6 @@ public class Summary extends AppCompatActivity {
         });
     }
 
-
     private void getJob() {
         firebase.getJob(jobKey, jobItem -> {
             job = jobItem;
@@ -429,8 +433,11 @@ public class Summary extends AppCompatActivity {
         if (priceModel != null && job != null && farmer != null) {
             hideView(llLoading);
             showView(llSummary);
-            totalCost = new ComputeUtils(priceModel, job, farmer, pumpTimeSeries, actualServiceTime).calculateIrrigationCost();
-            firebase.updateJob(jobKey, job);
+
+            transaction = new TransactionItem(job);
+            totalCost = new ComputeUtils(priceModel, transaction, farmer, pumpTimeSeries, actualServiceTime).calculateIrrigationCost();
+            finalTimeSeries = transaction.getHardwareTimeSeries();
+            firebase.updateTransaction(transaction.getKey(), transaction);
             tvTotalCost.setText(formatNumber(totalCost));
             stopBluetoothCheck();
         } else {
@@ -465,7 +472,9 @@ public class Summary extends AppCompatActivity {
             job.setAgreedUponPrice(negotiatedPrice);
         }
 
-        firebase.updateJob(jobKey, job);
+        transaction = new TransactionItem(job);
+        transaction.setHardwareTimeSeries(finalTimeSeries);
+        firebase.updateTransaction(transaction.getKey(), transaction);
     }
 
     private void updateRiderData() {
@@ -478,7 +487,9 @@ public class Summary extends AppCompatActivity {
         int numberOfJobsCompleted = rider.getJobsCompleted() + 1;
         rider.setJobsCompleted(numberOfJobsCompleted);
 
-        firebase.updateJob(jobKey, job);
+        transaction = new TransactionItem(job);
+        transaction.setHardwareTimeSeries(finalTimeSeries);
+        firebase.updateTransaction(transaction.getKey(), transaction);
         firebase.updateRider(job.getRiderKey(), rider);
     }
 

@@ -16,6 +16,7 @@ import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.models.FarmerItem;
 import com.forx.irrigation.rider.models.JobItem;
+import com.forx.irrigation.rider.models.TransactionItem;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 import com.mikhaellopez.circularimageview.CircularImageView;
 
@@ -53,6 +54,7 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
     //Others
     private FarmerItem farmer;
     private JobItem job;
+    private TransactionItem transaction;
     private LoadingDialog loadingDialog;
     private FirebaseUtils firebase;
     private double recommendedServiceTime;
@@ -195,7 +197,9 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
         tintSelectedCard(soilMoisture);
         bStartIrrigation.setVisibility(View.VISIBLE);
         job.setSoilDepletion(soilMoisture);
-        firebase.updateJob(jobKey, job);
+
+        transaction = new TransactionItem(job);
+        firebase.updateTransaction(transaction.getKey(), transaction);
     }
 
     private void calculateRecommendedServiceTime(int selectedMoisture) {
@@ -251,7 +255,9 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
 //        serviceTime minutes=recommendedTotalWater [L]/recommendedPumpFlowRate [Lmin]
         recommendedServiceTime = recommendedTotalWater / recommendedPumpFlowRate;
         job.setRecommendedServiceTime(recommendedServiceTime);
-        firebase.updateJob(jobKey, job);
+
+        transaction = new TransactionItem(job);
+        firebase.updateTransaction(transaction.getKey(), transaction);
     }
 
     private void tintSelectedCard(int selectedMoisture) {

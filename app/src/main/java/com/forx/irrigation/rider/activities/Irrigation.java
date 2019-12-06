@@ -25,6 +25,7 @@ import com.clj.fastble.scan.BleScanRuleConfig;
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.models.JobItem;
+import com.forx.irrigation.rider.models.TransactionItem;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
 
@@ -83,6 +84,7 @@ public class Irrigation extends AppCompatActivity {
 
     //Others
     private JobItem job;
+    private TransactionItem transaction;
     private Timer irrigationTimer = new Timer();
     private TimerTask irrigationTimerTask;
     private LoadingDialog loadingDialog;
@@ -135,7 +137,7 @@ public class Irrigation extends AppCompatActivity {
     }
 
     private void getJob() {
-        firebase.getJob(jobKey, jobItem -> {
+        firebase.getJobOnce(jobKey, jobItem -> {
             job = jobItem;
             if (job != null) {
                 loadingDialog.dismiss();
@@ -348,7 +350,8 @@ public class Irrigation extends AppCompatActivity {
             job.setFinalTimerValue(secondsElapsed);
             job.setIrrigationStop(generateTimestamp());
             job.setStatus(JOB_STATUS_CALCULATION);
-            firebase.updateJob(jobKey, job);
+            transaction = new TransactionItem(job);
+            firebase.updateTransaction(transaction.getKey(), transaction);
         }
 
         viewIrrigationSummary();
@@ -360,7 +363,8 @@ public class Irrigation extends AppCompatActivity {
             job.setIrrigationDate(generateTimestamp());
             job.setIrrigationStart(generateTimestamp());
             job.setFarmPhotograph(DEFAULT_FARM_IMAGE);
-            firebase.updateJob(jobKey, job);
+            transaction = new TransactionItem(job);
+            firebase.updateTransaction(transaction.getKey(), transaction);
         }
     }
 
