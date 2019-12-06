@@ -111,6 +111,10 @@ public class Status extends Fragment {
     }
 
     private void checkBluetoothStatus() {
+        ivBluetoothConnected.setVisibility(View.GONE);
+        ivBluetoothDisconnected.setVisibility(View.GONE);
+        tvBluetoothStatus.setText(R.string.text_checking);
+
         bleManager = BleManager.getInstance();
         bleManager.init(getActivity().getApplication());
 
