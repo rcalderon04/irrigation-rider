@@ -7,6 +7,7 @@ import android.bluetooth.BluetoothGattCharacteristic;
 import android.bluetooth.BluetoothGattService;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -28,10 +29,8 @@ import com.clj.fastble.exception.BleException;
 import com.clj.fastble.utils.HexUtil;
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.activities.CurrentTimeServiceStatus;
-import com.forx.irrigation.rider.models.RiderItem;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.currentTimeService.CurrentTimeService;
-import com.github.curioustechizen.ago.RelativeTimeTextView;
 
 import org.joda.time.DateTime;
 
@@ -42,7 +41,7 @@ import java.util.Set;
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
 import static com.forx.irrigation.rider.utils.calculation.ComputeUtils.convertPacketToDecimal;
 
-@SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
+@SuppressWarnings({"FieldCanBeLocal", "CanBeFinal"})
 public class Status extends Fragment {
 
     //Views
@@ -53,7 +52,6 @@ public class Status extends Fragment {
     private ImageView ivBatteryConnected, ivBatteryDisconnected;
     private TextView tvBluetoothStatus, tvCurrentTimeServiceStatus, tvBatteryStatus;
     private FrameLayout flCheckCurrentTimeService;
-    private RelativeTimeTextView tvLastRiderOrder;
 
     //Constants
     private static final String BATTERY_SERVICE_UUID = "0000180f-0000-1000-8000-00805f9b34fb";
@@ -61,12 +59,6 @@ public class Status extends Fragment {
 
     //Lists
     private List<BluetoothGattCharacteristic> customServiceCharacteristics;
-
-    //Strings
-    private String riderKey;
-
-    //Products
-    private RiderItem rider;
 
     //BLE
     private BleManager bleManager;
@@ -98,6 +90,7 @@ public class Status extends Fragment {
     private void processToolBarMenu() {
         toolbar.getMenu().findItem(R.id.mRecheck).setOnMenuItemClickListener(menuItem -> {
             checkStatuses();
+            startActivity(new Intent(getActivity(), CurrentTimeServiceStatus.class));
             return false;
         });
     }
@@ -117,9 +110,6 @@ public class Status extends Fragment {
         tvBluetoothStatus = rootView.findViewById(R.id.tvBluetoothStatus);
         tvCurrentTimeServiceStatus = rootView.findViewById(R.id.tvCurrentTimeServiceStatus);
         tvBatteryStatus = rootView.findViewById(R.id.tvBatteryStatus);
-
-        flCheckCurrentTimeService = rootView.findViewById(R.id.flCheckCurrentTimeService);
-        flCheckCurrentTimeService.setOnClickListener(view -> startActivity(new Intent(getActivity(), CurrentTimeServiceStatus.class)));
     }
 
     private void checkStatuses() {
@@ -222,8 +212,7 @@ public class Status extends Fragment {
 
         if (customService != null) {
             customServiceCharacteristics = customService.getCharacteristics();
-            writeDeviceTime(customServiceCharacteristics.get(0));
-            readDeviceTime(customServiceCharacteristics.get(0));
+            syncServerServices(customServiceCharacteristics.get(0));
         }
     }
 
@@ -243,6 +232,29 @@ public class Status extends Fragment {
         }
     }
 
+    private void syncServerServices(BluetoothGattCharacteristic characteristic) {
+        if (characteristic != null) {
+            bleManager.write(
+                    bleDevice,
+                    characteristic.getService().getUuid().toString(),
+                    characteristic.getUuid().toString(),
+                    new byte[]{48},
+                    new BleWriteCallback() {
+
+                        @Override
+                        public void onWriteSuccess(final int current, final int total, final byte[] justWrite) {
+                            Handler handler = new Handler();
+                            handler.postDelayed(() -> writeDeviceTime(customServiceCharacteristics.get(0)), 2000);
+                        }
+
+                        @Override
+                        public void onWriteFailure(final BleException exception) {
+                            selectCharacteristic();
+                        }
+                    });
+        }
+    }
+
     private void writeDeviceTime(BluetoothGattCharacteristic characteristic) {
         if (characteristic != null) {
             bleManager.write(
@@ -254,7 +266,8 @@ public class Status extends Fragment {
 
                         @Override
                         public void onWriteSuccess(final int current, final int total, final byte[] justWrite) {
-                            //No-op
+                            Handler handler = new Handler();
+                            handler.postDelayed(() -> readDeviceTime(customServiceCharacteristics.get(0)), 2000);
                         }
 
                         @Override

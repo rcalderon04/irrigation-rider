@@ -194,7 +194,6 @@ public class CurrentTimeServiceStatus extends AppCompatActivity {
         switch (characteristicPosition) {
             case PROPERTY_WRITE: {
                 writeDeviceTime();
-                readDeviceTime();
             }
             break;
             case PROPERTY_NOTIFY: {
@@ -215,7 +214,8 @@ public class CurrentTimeServiceStatus extends AppCompatActivity {
 
                         @Override
                         public void onWriteSuccess(final int current, final int total, final byte[] justWrite) {
-                            //No-op
+                            Handler handler = new Handler();
+                            handler.postDelayed(() -> readDeviceTime(), 2000);
                         }
 
                         @Override

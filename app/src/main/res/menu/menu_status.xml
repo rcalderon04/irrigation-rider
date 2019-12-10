@@ -5,5 +5,5 @@
         android:id="@+id/mRecheck"
         android:icon="@drawable/ic_refresh"
         android:title="@string/text_recheck"
-        app:showAsAction="never" />
+        app:showAsAction="always" />
 </menu>

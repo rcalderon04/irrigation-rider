@@ -94,7 +94,6 @@
         <include layout="@layout/divider" />
 
         <FrameLayout
-            android:id="@+id/flCheckCurrentTimeService"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
@@ -246,5 +245,7 @@
                 app:srcCompat="@drawable/ic_close"
                 tools:ignore="RtlHardcoded" />
         </FrameLayout>
+
+        <include layout="@layout/divider" />
     </LinearLayout>
 </LinearLayout>
