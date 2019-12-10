@@ -267,7 +267,8 @@
                 android:id="@+id/llMoistureSelection"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:visibility="visible">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -294,13 +295,15 @@
 
                         <androidx.cardview.widget.CardView
                             android:id="@+id/bSoilVeryDry"
-                            android:layout_width="100dp"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
                             android:layout_marginLeft="8dp"
+                            android:layout_marginTop="4dp"
                             android:layout_marginRight="4dp"
+                            android:layout_marginBottom="4dp"
                             android:foreground="?android:attr/selectableItemBackground"
-                            app:cardBackgroundColor="@color/colorPrimary"
+                            app:cardBackgroundColor="@color/colorPrimaryBackground"
                             app:cardCornerRadius="8dp"
                             tools:ignore="RtlHardcoded">
 
@@ -313,12 +316,22 @@
                                 android:padding="8dp">
 
                                 <ImageView
-                                    android:layout_width="56dp"
-                                    android:layout_height="56dp"
+                                    android:layout_width="84dp"
+                                    android:layout_height="84dp"
                                     android:layout_gravity="center"
                                     android:contentDescription="@string/text_image_content_description"
                                     android:gravity="center"
                                     android:src="@drawable/very_dry_soil_depletion_icon" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="center"
+                                    android:layout_marginTop="8dp"
+                                    android:gravity="center"
+                                    android:text="Very Dry"
+                                    android:textColor="@color/colorPrimary"
+                                    android:textStyle="bold" />
                             </LinearLayout>
                         </androidx.cardview.widget.CardView>
                     </LinearLayout>
@@ -331,13 +344,15 @@
 
                         <androidx.cardview.widget.CardView
                             android:id="@+id/bSoilDry"
-                            android:layout_width="100dp"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
                             android:layout_marginLeft="4dp"
+                            android:layout_marginTop="4dp"
                             android:layout_marginRight="4dp"
+                            android:layout_marginBottom="4dp"
                             android:foreground="?android:attr/selectableItemBackground"
-                            app:cardBackgroundColor="@color/colorPrimary"
+                            app:cardBackgroundColor="@color/colorPrimaryBackground"
                             app:cardCornerRadius="8dp">
 
                             <LinearLayout
@@ -349,12 +364,22 @@
                                 android:padding="8dp">
 
                                 <ImageView
-                                    android:layout_width="56dp"
-                                    android:layout_height="56dp"
+                                    android:layout_width="84dp"
+                                    android:layout_height="84dp"
                                     android:layout_gravity="center"
                                     android:contentDescription="@string/text_image_content_description"
                                     android:gravity="center"
                                     android:src="@drawable/dry_soil_depletion_icon" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="center"
+                                    android:layout_marginTop="8dp"
+                                    android:gravity="center"
+                                    android:text="Dry"
+                                    android:textColor="@color/colorPrimary"
+                                    android:textStyle="bold" />
                             </LinearLayout>
                         </androidx.cardview.widget.CardView>
                     </LinearLayout>
@@ -367,13 +392,15 @@
 
                         <androidx.cardview.widget.CardView
                             android:id="@+id/bSoilMoist"
-                            android:layout_width="100dp"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
                             android:layout_marginLeft="4dp"
+                            android:layout_marginTop="4dp"
                             android:layout_marginRight="8dp"
+                            android:layout_marginBottom="4dp"
                             android:foreground="?android:attr/selectableItemBackground"
-                            app:cardBackgroundColor="@color/colorPrimary"
+                            app:cardBackgroundColor="@color/colorPrimaryBackground"
                             app:cardCornerRadius="8dp"
                             tools:ignore="RtlHardcoded">
 
@@ -386,12 +413,22 @@
                                 android:padding="8dp">
 
                                 <ImageView
-                                    android:layout_width="56dp"
-                                    android:layout_height="56dp"
+                                    android:layout_width="84dp"
+                                    android:layout_height="84dp"
                                     android:layout_gravity="center"
                                     android:contentDescription="@string/text_image_content_description"
                                     android:gravity="center"
                                     android:src="@drawable/moist_soil_depletion_icon" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="center"
+                                    android:layout_marginTop="8dp"
+                                    android:gravity="center"
+                                    android:text="Moist"
+                                    android:textColor="@color/colorPrimary"
+                                    android:textStyle="bold" />
                             </LinearLayout>
                         </androidx.cardview.widget.CardView>
                     </LinearLayout>

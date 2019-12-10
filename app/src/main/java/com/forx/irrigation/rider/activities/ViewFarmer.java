@@ -116,9 +116,11 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
         switch (job.getStatus()) {
             case 1:
                 tvJobStatus.setText(R.string.text_assigned);
+                llMoistureSelection.setVisibility(View.VISIBLE);
                 break;
             case 2:
                 tvJobStatus.setText(R.string.text_active);
+                llMoistureSelection.setVisibility(View.VISIBLE);
                 break;
             case 3:
                 viewIrrigationSummary();
@@ -260,41 +262,41 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
         switch (selectedMoisture) {
             case SOIL_VERY_DRY:
                 if (SELECTED_SOIL_MOISTURE != SOIL_VERY_DRY) {
-                    tintCard(bSoilVeryDry, getResources().getColor(R.color.colorPrimary), getResources().getColor(R.color.colorGreen));
+                    tintCard(bSoilVeryDry, getResources().getColor(R.color.colorPrimaryBackground), getResources().getColor(R.color.colorLightGreen));
                 }
 
                 if (SELECTED_SOIL_MOISTURE == SOIL_DRY) {
-                    tintCard(bSoilDry, getResources().getColor(R.color.colorGreen), getResources().getColor(R.color.colorPrimary));
+                    tintCard(bSoilDry, getResources().getColor(R.color.colorLightGreen), getResources().getColor(R.color.colorPrimaryBackground));
                 }
 
                 if (SELECTED_SOIL_MOISTURE == SOIL_MOIST) {
-                    tintCard(bSoilMoist, getResources().getColor(R.color.colorGreen), getResources().getColor(R.color.colorPrimary));
+                    tintCard(bSoilMoist, getResources().getColor(R.color.colorLightGreen), getResources().getColor(R.color.colorPrimaryBackground));
                 }
                 break;
             case SOIL_DRY:
                 if (SELECTED_SOIL_MOISTURE == SOIL_VERY_DRY) {
-                    tintCard(bSoilVeryDry, getResources().getColor(R.color.colorGreen), getResources().getColor(R.color.colorPrimary));
+                    tintCard(bSoilVeryDry, getResources().getColor(R.color.colorLightGreen), getResources().getColor(R.color.colorPrimaryBackground));
                 }
 
                 if (SELECTED_SOIL_MOISTURE != SOIL_DRY) {
-                    tintCard(bSoilDry, getResources().getColor(R.color.colorPrimary), getResources().getColor(R.color.colorGreen));
+                    tintCard(bSoilDry, getResources().getColor(R.color.colorPrimaryBackground), getResources().getColor(R.color.colorLightGreen));
                 }
 
                 if (SELECTED_SOIL_MOISTURE == SOIL_MOIST) {
-                    tintCard(bSoilMoist, getResources().getColor(R.color.colorGreen), getResources().getColor(R.color.colorPrimary));
+                    tintCard(bSoilMoist, getResources().getColor(R.color.colorLightGreen), getResources().getColor(R.color.colorPrimaryBackground));
                 }
                 break;
             case SOIL_MOIST:
                 if (SELECTED_SOIL_MOISTURE == SOIL_VERY_DRY) {
-                    tintCard(bSoilVeryDry, getResources().getColor(R.color.colorGreen), getResources().getColor(R.color.colorPrimary));
+                    tintCard(bSoilVeryDry, getResources().getColor(R.color.colorLightGreen), getResources().getColor(R.color.colorPrimaryBackground));
                 }
 
                 if (SELECTED_SOIL_MOISTURE == SOIL_DRY) {
-                    tintCard(bSoilDry, getResources().getColor(R.color.colorGreen), getResources().getColor(R.color.colorPrimary));
+                    tintCard(bSoilDry, getResources().getColor(R.color.colorLightGreen), getResources().getColor(R.color.colorPrimaryBackground));
                 }
 
                 if (SELECTED_SOIL_MOISTURE != SOIL_MOIST) {
-                    tintCard(bSoilMoist, getResources().getColor(R.color.colorPrimary), getResources().getColor(R.color.colorGreen));
+                    tintCard(bSoilMoist, getResources().getColor(R.color.colorPrimaryBackground), getResources().getColor(R.color.colorLightGreen));
                 }
                 break;
         }

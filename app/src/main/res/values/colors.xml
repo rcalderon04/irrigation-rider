@@ -7,6 +7,7 @@
     <color name="colorPrimaryLight">#50C0CF</color>
     <color name="colorPrimaryBackground">#EFFBFF</color>
     <color name="colorAccent">#FB8C00</color>
+    <color name="colorLightGreen">#ACF1AE</color>
     <color name="colorPrimaryText">#212121</color>
     <color name="colorSecondaryText">#757575</color>
     <color name="colorAccentText">#757575</color>
