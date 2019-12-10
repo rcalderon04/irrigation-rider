@@ -55,29 +55,24 @@ import static com.forx.irrigation.rider.utils.Utils.showView;
 @SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
 public class Summary extends AppCompatActivity {
 
+    public static final String DEFAULT_MAC_ADDRESS = "EF:5C:AA:19:86:A6";
+    public static final String CUSTOM_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+    //Characteristic Properties
+    public static final int PROPERTY_WRITE = 0;
+    public static final int PROPERTY_NOTIFY = 1;
     //Views
     private LinearLayout llLoading, llSummary;
     private TextView tvDataProgress, tvTotalCost;
     private EditText etNegotiatedPrice;
     private Button bFinish;
-
     //Strings
     private String jobKey;
-    public static final String DEFAULT_MAC_ADDRESS = "EF:5C:AA:19:86:A6";
-    public static final String CUSTOM_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
-
     //Integers
     private int totalCost;
     private int bluetoothCheckInterval = 1000;
     private int numberOfChecks = 0;
-
     //Doubles
     private double actualServiceTime;
-
-    //Characteristic Properties
-    public static final int PROPERTY_WRITE = 0;
-    public static final int PROPERTY_NOTIFY = 1;
-
     //Boolean
     private boolean isConnecting = false;
 
@@ -102,7 +97,33 @@ public class Summary extends AppCompatActivity {
     private PreferenceUtils preferences;
     private Handler bluetoothCheckHandler;
     private DateTime lastDataPoint = new DateTime();
+    Runnable bluetoothStatusChecker = new Runnable() {
+        @Override
+        public void run() {
+            try {
+                if (!bleManager.isConnected(preferences.getBluetoothMacAddress())) {
+                    if (!isConnecting) {
+                        setUpBluetooth();
+                    }
 
+                    if (numberOfChecks > 60) {
+                        stopBluetoothCheck();
+                        setIrrigationCost();
+                    }
+
+                    numberOfChecks++;
+                } else {
+                    if (!lastDataPoint.isAfter(new DateTime().minusSeconds(10))) {
+                        if (!isConnecting) {
+                            setUpBluetooth();
+                        }
+                    }
+                }
+            } finally {
+                bluetoothCheckHandler.postDelayed(bluetoothStatusChecker, bluetoothCheckInterval);
+            }
+        }
+    };
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -271,34 +292,6 @@ public class Summary extends AppCompatActivity {
         }
     }
 
-    Runnable bluetoothStatusChecker = new Runnable() {
-        @Override
-        public void run() {
-            try {
-                if (!bleManager.isConnected(preferences.getBluetoothMacAddress())) {
-                    if (!isConnecting) {
-                        setUpBluetooth();
-                    }
-
-                    if (numberOfChecks > 60) {
-                        stopBluetoothCheck();
-                        setIrrigationCost();
-                    }
-
-                    numberOfChecks++;
-                } else {
-                    if (!lastDataPoint.isAfter(new DateTime().minusSeconds(10))) {
-                        if (!isConnecting) {
-                            setUpBluetooth();
-                        }
-                    }
-                }
-            } finally {
-                bluetoothCheckHandler.postDelayed(bluetoothStatusChecker, bluetoothCheckInterval);
-            }
-        }
-    };
-
     void startBluetoothCheck() {
         if (bluetoothCheckHandler == null) {
             numberOfChecks = 0;
@@ -412,12 +405,18 @@ public class Summary extends AppCompatActivity {
         firebase.getJob(jobKey, jobItem -> {
             job = jobItem;
 
-            if (job != null && bleDevice != null) {
-                job.setHardwareId(bleDevice.getName());
-            }
+            if (job != null) {
+                if (job.getTransactionKey() == null) {
+                    firebase.addTransaction(new TransactionItem(job));
+                }
 
-            getRider();
-            getFarmer();
+                if (bleDevice != null) {
+                    job.setHardwareId(bleDevice.getName());
+                }
+
+                getRider();
+                getFarmer();
+            }
         });
     }
 

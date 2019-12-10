@@ -197,9 +197,7 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
         tintSelectedCard(soilMoisture);
         bStartIrrigation.setVisibility(View.VISIBLE);
         job.setSoilDepletion(soilMoisture);
-
-        transaction = new TransactionItem(job);
-        firebase.updateTransaction(transaction.getKey(), transaction);
+        firebase.updateJob(job.getKey(), job);
     }
 
     private void calculateRecommendedServiceTime(int selectedMoisture) {
@@ -255,9 +253,7 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
 //        serviceTime minutes=recommendedTotalWater [L]/recommendedPumpFlowRate [Lmin]
         recommendedServiceTime = recommendedTotalWater / recommendedPumpFlowRate;
         job.setRecommendedServiceTime(recommendedServiceTime);
-
-        transaction = new TransactionItem(job);
-        firebase.updateTransaction(transaction.getKey(), transaction);
+        firebase.updateJob(job.getKey(), job);
     }
 
     private void tintSelectedCard(int selectedMoisture) {

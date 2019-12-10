@@ -58,6 +58,7 @@ public class LandingPage extends AppCompatActivity implements View.OnClickListen
         firebase.getFarmers(null);
         firebase.getRiders(null);
         firebase.getJobs(null);
+        firebase.getPriceModel(null);
     }
 
     private void authenticateUser() {

@@ -53,11 +53,10 @@ public class FirebaseUtils extends FirebaseBase {
             String transactionKey = task.getResult().getId();
             transaction.setKey(transactionKey);
             updateTransaction(transactionKey, transaction);
-            createJob(transaction);
         });
     }
 
-    private void createJob(TransactionItem transaction) {
+    public void createJob(TransactionItem transaction) {
         JobItem job = new JobItem(transaction);
         addJob(job, transaction);
     }
@@ -100,13 +99,15 @@ public class FirebaseUtils extends FirebaseBase {
     }
 
     public void updateTransaction(String transactionKey, TransactionItem transaction) {
-        mergeDataToDocument(COLLECTION_TRANSACTIONS, transactionKey, transaction);
-        if (transaction.getJobKey() != null) {
-            updateJob(transaction.getJobKey(), new JobItem(transaction));
+        if (transactionKey != null) {
+            mergeDataToDocument(COLLECTION_TRANSACTIONS, transactionKey, transaction);
+            if (transaction.getJobKey() != null) {
+                updateJob(transaction.getJobKey(), new JobItem(transaction));
+            }
         }
     }
 
-    private void updateJob(String jobKey, JobItem job) {
+    public void updateJob(String jobKey, JobItem job) {
         mergeDataToDocument(COLLECTION_JOBS, jobKey, job);
     }
 
@@ -134,7 +135,9 @@ public class FirebaseUtils extends FirebaseBase {
                 }
             }
 
-            listener.onPriceModelQueryComplete(priceModel);
+            if (listener != null) {
+                listener.onPriceModelQueryComplete(priceModel);
+            }
         });
     }
 
@@ -171,35 +174,39 @@ public class FirebaseUtils extends FirebaseBase {
     }
 
     public void getJob(String jobKey, final JobQueryListener listener) {
-        queryCollection(COLLECTION_JOBS, "key", jobKey, (querySnapshot, e) -> {
-            JobItem job = null;
+        if (jobKey != null) {
+            queryCollection(COLLECTION_JOBS, "key", jobKey, (querySnapshot, e) -> {
+                JobItem job = null;
 
-            if (querySnapshot != null) {
-                List<DocumentSnapshot> documents = querySnapshot.getDocuments();
-                for (DocumentSnapshot snapshot : documents) {
-                    job = snapshot.toObject(JobItem.class);
-                    job.setKey(snapshot.getId());
+                if (querySnapshot != null) {
+                    List<DocumentSnapshot> documents = querySnapshot.getDocuments();
+                    for (DocumentSnapshot snapshot : documents) {
+                        job = snapshot.toObject(JobItem.class);
+                        job.setKey(snapshot.getId());
+                    }
                 }
-            }
 
-            listener.onJobQueryComplete(job);
-        });
+                listener.onJobQueryComplete(job);
+            });
+        }
     }
 
     public void getJobOnce(String jobKey, final JobQueryListener listener) {
-        queryCollectionOnce(COLLECTION_JOBS, "key", jobKey, task -> {
-            JobItem job = null;
+        if (jobKey != null) {
+            queryCollectionOnce(COLLECTION_JOBS, "key", jobKey, task -> {
+                JobItem job = null;
 
-            if (task.getResult() != null) {
-                List<DocumentSnapshot> documents = task.getResult().getDocuments();
-                for (DocumentSnapshot snapshot : documents) {
-                    job = snapshot.toObject(JobItem.class);
-                    job.setKey(snapshot.getId());
+                if (task.getResult() != null) {
+                    List<DocumentSnapshot> documents = task.getResult().getDocuments();
+                    for (DocumentSnapshot snapshot : documents) {
+                        job = snapshot.toObject(JobItem.class);
+                        job.setKey(snapshot.getId());
+                    }
                 }
-            }
 
-            listener.onJobQueryComplete(job);
-        });
+                listener.onJobQueryComplete(job);
+            });
+        }
     }
 
     public void getTransactionOnce(String transactionKey, final TransactionQueryListener listener) {
@@ -284,7 +291,7 @@ public class FirebaseUtils extends FirebaseBase {
     }
 
     public void getJobs(final JobsQueryListener listener) {
-        getCollection(COLLECTION_TRANSACTIONS, (querySnapshot, e) -> {
+        getCollection(COLLECTION_JOBS, (querySnapshot, e) -> {
             ArrayList<JobItem> jobs = new ArrayList<>();
             if (querySnapshot != null) {
                 List<DocumentSnapshot> documents = querySnapshot.getDocuments();
