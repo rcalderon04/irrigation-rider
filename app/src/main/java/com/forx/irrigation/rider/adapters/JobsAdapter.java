@@ -44,7 +44,7 @@ public class JobsAdapter extends RecyclerView.Adapter<JobsAdapter.ViewHolder> {
         holder.tvFarmerName.setText(job.getFarmerName());
         holder.tvPhoneNumber.setText(job.getFarmerPhoneNumber());
         holder.tvLocation.setText(job.getLocation());
-        holder.tvPlotSize.setText(String.format("Plot: %sm²", formatNumber(job.getPlotSize())));
+        holder.tvPlotSize.setText(String.format("Plot Size: %sm²", formatNumber(job.getPlotSize())));
         holder.tvTime.setReferenceTime(formatTime(job.getJobCreationDate()).getTime());
 
         switch (job.getStatus()) {
