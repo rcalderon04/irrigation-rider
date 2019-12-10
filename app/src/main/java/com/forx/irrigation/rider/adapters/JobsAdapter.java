@@ -17,6 +17,7 @@ import com.mikhaellopez.circularimageview.CircularImageView;
 
 import java.util.List;
 
+import static com.forx.irrigation.rider.utils.Utils.formatNumber;
 import static com.forx.irrigation.rider.utils.Utils.formatTime;
 
 public class JobsAdapter extends RecyclerView.Adapter<JobsAdapter.ViewHolder> {
@@ -43,7 +44,7 @@ public class JobsAdapter extends RecyclerView.Adapter<JobsAdapter.ViewHolder> {
         holder.tvFarmerName.setText(job.getFarmerName());
         holder.tvPhoneNumber.setText(job.getFarmerPhoneNumber());
         holder.tvLocation.setText(job.getLocation());
-        holder.tvPlotSize.setText("Plot: " + job.getPlotSize() + "m\u00B2");
+        holder.tvPlotSize.setText(String.format("Plot: %sm²", formatNumber(job.getPlotSize())));
         holder.tvTime.setReferenceTime(formatTime(job.getJobCreationDate()).getTime());
 
         switch (job.getStatus()) {
