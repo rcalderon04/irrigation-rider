@@ -5,6 +5,7 @@ import android.bluetooth.BluetoothGattCharacteristic;
 import android.bluetooth.BluetoothGattService;
 import android.content.Context;
 import android.os.Bundle;
+import android.os.Handler;
 import android.view.MenuItem;
 
 import androidx.annotation.Nullable;
@@ -18,12 +19,14 @@ import com.clj.fastble.data.BleDevice;
 import com.clj.fastble.exception.BleException;
 import com.clj.fastble.scan.BleScanRuleConfig;
 import com.forx.irrigation.rider.R;
+import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 
 import java.util.List;
 
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
+import static com.forx.irrigation.rider.utils.Utils.showLoading;
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
 
 @SuppressWarnings({"FieldCanBeLocal", "CanBeFinal"})
@@ -43,6 +46,7 @@ public class CurrentTimeServiceStatus extends AppCompatActivity {
     private BluetoothGattCharacteristic characteristic;
 
     //Others
+    private LoadingDialog loadingDialog;
     private PreferenceUtils preferences;
 
     @Override
@@ -51,9 +55,21 @@ public class CurrentTimeServiceStatus extends AppCompatActivity {
         setContentView(R.layout.current_time_service_status);
 
         setUpBluetooth();
+        checkBluetoothStatus();
+    }
+
+    private void checkBluetoothStatus() {
+        Handler handler = new Handler();
+        handler.postDelayed(() -> {
+            if (bleDevice == null) {
+                loadingDialog.dismiss();
+                finish();
+            }
+        }, 10000);
     }
 
     private void setUpBluetooth() {
+        loadingDialog = showLoading(this);
         preferences = new PreferenceUtils(this);
 
         bleManager = BleManager.getInstance();
@@ -102,7 +118,7 @@ public class CurrentTimeServiceStatus extends AppCompatActivity {
 
             @Override
             public void onConnectFail(BleDevice bleDevice, BleException exception) {
-                //No-op
+                finish();
             }
 
             @Override
@@ -115,7 +131,8 @@ public class CurrentTimeServiceStatus extends AppCompatActivity {
 
             @Override
             public void onDisConnected(boolean isActiveDisConnected, BleDevice device, BluetoothGatt gatt, int status) {
-                //No-op
+                loadingDialog.dismiss();
+                finish();
             }
 
             @Override
@@ -203,7 +220,8 @@ public class CurrentTimeServiceStatus extends AppCompatActivity {
 
                         @Override
                         public void onWriteFailure(final BleException exception) {
-                            //No-op
+                            loadingDialog.dismiss();
+                            finish();
                         }
                     });
         }
@@ -220,12 +238,14 @@ public class CurrentTimeServiceStatus extends AppCompatActivity {
 
                         @Override
                         public void onWriteSuccess(final int current, final int total, final byte[] justWrite) {
+                            loadingDialog.dismiss();
                             finish();
                         }
 
                         @Override
                         public void onWriteFailure(final BleException exception) {
-                            //No-op
+                            loadingDialog.dismiss();
+                            finish();
                         }
                     });
         }
