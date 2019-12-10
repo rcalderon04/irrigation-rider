@@ -57,22 +57,28 @@ public class Summary extends AppCompatActivity {
 
     public static final String DEFAULT_MAC_ADDRESS = "EF:5C:AA:19:86:A6";
     public static final String CUSTOM_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+
     //Characteristic Properties
     public static final int PROPERTY_WRITE = 0;
     public static final int PROPERTY_NOTIFY = 1;
+
     //Views
     private LinearLayout llLoading, llSummary;
     private TextView tvDataProgress, tvTotalCost;
     private EditText etNegotiatedPrice;
     private Button bFinish;
+
     //Strings
     private String jobKey;
+
     //Integers
     private int totalCost;
     private int bluetoothCheckInterval = 1000;
     private int numberOfChecks = 0;
+
     //Doubles
     private double actualServiceTime;
+
     //Boolean
     private boolean isConnecting = false;
 
@@ -97,6 +103,7 @@ public class Summary extends AppCompatActivity {
     private PreferenceUtils preferences;
     private Handler bluetoothCheckHandler;
     private DateTime lastDataPoint = new DateTime();
+
     Runnable bluetoothStatusChecker = new Runnable() {
         @Override
         public void run() {
@@ -339,7 +346,9 @@ public class Summary extends AppCompatActivity {
                         @Override
                         public void onWriteFailure(final BleException exception) {
                             showMessage(getApplicationContext(), R.string.text_bluetooth_error);
-                            setIrrigationCost();
+                            if (!isConnecting) {
+                                setUpBluetooth();
+                            }
                         }
                     });
         }
