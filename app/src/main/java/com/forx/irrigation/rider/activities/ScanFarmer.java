@@ -83,7 +83,7 @@ public class ScanFarmer extends AppCompatActivity implements ZXingScannerView.Re
         firebase.getRider(preferences.getRiderKey(), riderItem -> rider = riderItem);
     }
 
-    private void getFarmer(long farmerBarCode) {
+    private void getFarmer(String farmerBarCode) {
         firebase.getFarmerByBarCode(farmerBarCode, farmer -> {
             isSearching = false;
             if (farmer != null) {
@@ -117,7 +117,7 @@ public class ScanFarmer extends AppCompatActivity implements ZXingScannerView.Re
     @Override
     public void handleResult(Result rawResult) {
         if (!isSearching) {
-            getFarmer(Long.parseLong(rawResult.getText()));
+            getFarmer(rawResult.getText());
         } else {
             isSearching = true;
             mScannerView.resumeCameraPreview(this);

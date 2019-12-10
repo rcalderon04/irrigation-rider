@@ -377,7 +377,7 @@ public class FirebaseUtils extends FirebaseBase {
         });
     }
 
-    public void getFarmerByBarCode(long barcode, final FarmerQueryListener listener) {
+    public void getFarmerByBarCode(String barcode, final FarmerQueryListener listener) {
         queryCollection(COLLECTION_FARMERS, "farmerBarCode", barcode, (queryDocumentSnapshots, e) -> {
             FarmerItem farmer = null;
 
