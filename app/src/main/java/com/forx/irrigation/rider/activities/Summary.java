@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothGattService;
 import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
+import android.util.Log;
 import android.view.MenuItem;
 import android.widget.Button;
 import android.widget.EditText;
@@ -194,7 +195,6 @@ public class Summary extends AppCompatActivity {
         } else {
             showMessage(getApplicationContext(), R.string.text_ble_error);
         }
-
     }
 
     private void setUpScanRuleConfig() {
@@ -287,7 +287,7 @@ public class Summary extends AppCompatActivity {
     }
 
     public void selectCharacteristic(int characteristicProperty) {
-        gatt = BleManager.getInstance().getBluetoothGatt(bleDevice);
+        gatt = bleManager.getBluetoothGatt(bleDevice);
         for (BluetoothGattService serviceItem : gatt.getServices()) {
             if (serviceItem.getUuid().toString().equals(CUSTOM_SERVICE_UUID)) {
                 bluetoothGattService = serviceItem;
@@ -331,7 +331,11 @@ public class Summary extends AppCompatActivity {
 
     private void requestTimeseriesFromHardware() {
         if (characteristic != null) {
-            BleManager.getInstance().write(
+            Log.d("YAYA", "Summary Service: " + characteristic.getService().getUuid().toString());
+            Log.d("YAYA", "SummaryCharacteristic: " + characteristic.getUuid().toString());
+            Log.d("YAYA", "Summary BLE: " + bleDevice.getMac());
+
+            bleManager.write(
                     bleDevice,
                     characteristic.getService().getUuid().toString(),
                     characteristic.getUuid().toString(),
@@ -364,7 +368,7 @@ public class Summary extends AppCompatActivity {
         }, 10000);
 
         if (characteristic != null) {
-            BleManager.getInstance().notify(
+            bleManager.notify(
                     bleDevice,
                     characteristic.getService().getUuid().toString(),
                     characteristic.getUuid().toString(),
@@ -514,14 +518,14 @@ public class Summary extends AppCompatActivity {
         super.onDestroy();
         stopBluetoothCheck();
         if (characteristic != null) {
-            BleManager.getInstance().stopNotify(
+            bleManager.stopNotify(
                     bleDevice,
                     characteristic.getService().getUuid().toString(),
                     characteristic.getUuid().toString());
         }
 
         if (bleDevice != null) {
-            BleManager.getInstance().clearCharacterCallback(bleDevice);
+            bleManager.clearCharacterCallback(bleDevice);
         }
     }
 

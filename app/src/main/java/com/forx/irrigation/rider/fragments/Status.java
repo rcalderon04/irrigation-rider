@@ -4,7 +4,6 @@ import android.bluetooth.BluetoothGatt;
 import android.bluetooth.BluetoothGattCharacteristic;
 import android.bluetooth.BluetoothGattService;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,10 +30,12 @@ import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.currentTimeService.CurrentTimeService;
 import com.github.curioustechizen.ago.RelativeTimeTextView;
 
+import org.joda.time.DateTime;
+
 import java.util.List;
 
-import static com.forx.irrigation.rider.activities.Summary.PROPERTY_WRITE;
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
+import static com.forx.irrigation.rider.utils.calculation.ComputeUtils.convertPacketToDecimal;
 
 @SuppressWarnings({"FieldCanBeLocal", "CanBeFinal", "unused"})
 public class Status extends Fragment {
@@ -51,6 +52,9 @@ public class Status extends Fragment {
     //Constants
     public static final String BATTERY_SERVICE_UUID = "0000180f-0000-1000-8000-00805f9b34fb";
     public static final String CUSTOM_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+
+    //Lists
+    private List<BluetoothGattCharacteristic> customServiceCharacteristics;
 
     //Strings
     private String riderKey;
@@ -110,6 +114,7 @@ public class Status extends Fragment {
     }
 
     private void checkStatuses() {
+        CurrentTimeService.startServer(getActivity());
         checkBluetoothStatus();
     }
 
@@ -181,7 +186,7 @@ public class Status extends Fragment {
                 ivBluetoothConnected.setVisibility(View.VISIBLE);
                 ivBluetoothDisconnected.setVisibility(View.GONE);
                 tvBluetoothStatus.setText("Bluetooth connected to " + bleDeviceItem.getName());
-                selectCharacteristic(PROPERTY_WRITE);
+                selectCharacteristic();
             }
 
             @Override
@@ -223,7 +228,7 @@ public class Status extends Fragment {
                 ivBluetoothConnected.setVisibility(View.VISIBLE);
                 ivBluetoothDisconnected.setVisibility(View.GONE);
                 tvBluetoothStatus.setText("Bluetooth connected to " + bleDeviceItem.getName());
-                selectCharacteristic(PROPERTY_WRITE);
+                selectCharacteristic();
             }
 
             @Override
@@ -233,11 +238,9 @@ public class Status extends Fragment {
         });
     }
 
-    private void selectCharacteristic(int characteristicProperty) {
-        gatt = BleManager.getInstance().getBluetoothGatt(bleDevice);
+    private void selectCharacteristic() {
+        gatt = bleManager.getBluetoothGatt(bleDevice);
         for (BluetoothGattService serviceItem : gatt.getServices()) {
-            Log.d("YAYA", "Service: " + serviceItem.getUuid().toString());
-
             if (serviceItem.getUuid().toString().equals(BATTERY_SERVICE_UUID)) {
                 batteryService = serviceItem;
             }
@@ -253,19 +256,14 @@ public class Status extends Fragment {
         }
 
         if (customService != null) {
-            List<BluetoothGattCharacteristic> characteristics = customService.getCharacteristics();
-
-            for (BluetoothGattCharacteristic characteristic : characteristics) {
-                Log.d("YAYA", "Custom Characteristic: " + characteristic.getUuid().toString());
-            }
-
-            checkCurrentTimeServiceStatus(characteristics.get(0));
+            customServiceCharacteristics = customService.getCharacteristics();
+            readDeviceTime(customServiceCharacteristics.get(0));
         }
     }
 
     private void requestForBatteryStatus(BluetoothGattCharacteristic characteristic) {
         if (characteristic != null) {
-            BleManager.getInstance().read(bleDevice, characteristic.getService().getUuid().toString(), characteristic.getUuid().toString(), new BleReadCallback() {
+            bleManager.read(bleDevice, characteristic.getService().getUuid().toString(), characteristic.getUuid().toString(), new BleReadCallback() {
                 @Override
                 public void onReadSuccess(byte[] data) {
                     setBatteryStatus(Integer.parseInt(HexUtil.formatHexString(data), 16));
@@ -279,15 +277,9 @@ public class Status extends Fragment {
         }
     }
 
-    private void checkCurrentTimeServiceStatus(BluetoothGattCharacteristic characteristic) {
-        boolean success = CurrentTimeService.startServer(getActivity());
-        tvCurrentTimeServiceStatus.setText("Current Time Service: " + success);
-        readDeviceTime(characteristic);
-    }
-
     private void readDeviceTime(BluetoothGattCharacteristic characteristic) {
         if (characteristic != null) {
-            BleManager.getInstance().write(
+            bleManager.write(
                     bleDevice,
                     characteristic.getService().getUuid().toString(),
                     characteristic.getUuid().toString(),
@@ -296,20 +288,21 @@ public class Status extends Fragment {
 
                         @Override
                         public void onWriteSuccess(final int current, final int total, final byte[] justWrite) {
-                            notifyDevice(characteristic);
+                            notifyDevice();
                         }
 
                         @Override
                         public void onWriteFailure(final BleException exception) {
-                            Log.d("YAYA", "Fail: " + exception.toString());
+                            selectCharacteristic();
                         }
                     });
         }
     }
 
-    private void notifyDevice(BluetoothGattCharacteristic characteristic) {
+    private void notifyDevice() {
+        BluetoothGattCharacteristic characteristic = customServiceCharacteristics.get(1);
         if (characteristic != null) {
-            BleManager.getInstance().notify(
+            bleManager.notify(
                     bleDevice,
                     characteristic.getService().getUuid().toString(),
                     characteristic.getUuid().toString(),
@@ -317,19 +310,32 @@ public class Status extends Fragment {
 
                         @Override
                         public void onNotifySuccess() {
-
+                            //No-op
                         }
 
                         @Override
                         public void onNotifyFailure(final BleException exception) {
+                            //No-op
                         }
 
                         @Override
                         public void onCharacteristicChanged(byte[] data) {
-                            tvCurrentTimeServiceStatus.setText("Current Time Service: " + HexUtil.formatHexString(data));
+                            DateTime time = new DateTime(convertPacketToDecimal(reverseArray(HexUtil.formatHexString(data, true).split(" "))));
+                            tvCurrentTimeServiceStatus.setText(String.format("Time: %s", time.toString()));
                         }
                     });
         }
+    }
+
+    //This will do the conversion from Little Endian to Big Endian by reversing the point values
+    private static String[] reverseArray(String[] copyOfRange) {
+        for (int i = 0; i < copyOfRange.length / 2; i++) {
+            String temp = copyOfRange[i];
+            copyOfRange[i] = copyOfRange[copyOfRange.length - i - 1];
+            copyOfRange[copyOfRange.length - i - 1] = temp;
+        }
+
+        return copyOfRange;
     }
 
     private void setBatteryStatus(int batteryLevel) {
@@ -341,6 +347,6 @@ public class Status extends Fragment {
             ivBatteryConnected.setVisibility(View.GONE);
         }
 
-        tvBatteryStatus.setText("Battery level at " + (int) batteryLevel + "%");
+        tvBatteryStatus.setText(String.format("Battery level at %d%%", batteryLevel));
     }
 }

@@ -241,7 +241,7 @@ public class ComputeUtils {
     }
 
     //This will do the conversion from Little Endian to Big Endian by reversing the point values
-    private String[] reverseArray(String stringOfBytes) {
+    private static String[] reverseArray(String stringOfBytes) {
         String[] copyOfRange = new String[stringOfBytes.length() / 2];
         int index = 0;
         int splitBy = 2;
@@ -260,7 +260,7 @@ public class ComputeUtils {
     }
 
     //This will convert the Little Endian data into Decimal
-    private int convertPacketToDecimal(String[] data) {
+    public static int convertPacketToDecimal(String[] data) {
         StringBuilder strBuilder = new StringBuilder();
         for (String s : data) {
             strBuilder.append(s);
