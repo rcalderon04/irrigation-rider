@@ -65,6 +65,9 @@ public class FirebaseUtils extends FirebaseBase {
         addDataToCollection(COLLECTION_JOBS, job).addOnCompleteListener(task -> {
             String jobKey = task.getResult().getId();
             transaction.setJobKey(jobKey);
+            job.setKey(jobKey);
+
+            updateJob(jobKey, job);
             updateTransaction(transaction.getKey(), transaction);
         });
     }
