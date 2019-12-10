@@ -37,35 +37,43 @@
         <activity
             android:name="com.forx.irrigation.rider.activities.ScanLogIn"
             android:configChanges="keyboardHidden|orientation|screenSize"
-            android:label="@string/app_name" />
+            android:label="@string/app_name"
+            android:screenOrientation="portrait" />
         <activity
             android:name="com.forx.irrigation.rider.activities.SignUp"
             android:configChanges="keyboardHidden|orientation|screenSize"
-            android:label="@string/text_sign_up" />
+            android:label="@string/text_sign_up"
+            android:screenOrientation="portrait" />
         <activity
             android:name="com.forx.irrigation.rider.activities.LogIn"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:label="@string/text_log_in"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
         <activity
             android:name="com.forx.irrigation.rider.activities.ScanFarmer"
             android:configChanges="keyboardHidden|orientation|screenSize"
-            android:label="@string/app_name" />
+            android:label="@string/app_name"
+            android:screenOrientation="portrait" />
         <activity
             android:name="com.forx.irrigation.rider.activities.ViewFarmer"
             android:configChanges="keyboardHidden|orientation|screenSize"
-            android:label="@string/text_view_farmer" />
+            android:label="@string/text_view_farmer"
+            android:screenOrientation="portrait" />
         <activity
             android:name="com.forx.irrigation.rider.activities.Irrigation"
             android:configChanges="keyboardHidden|orientation|screenSize"
-            android:label="@string/app_name" />
+            android:label="@string/app_name"
+            android:screenOrientation="portrait" />
         <activity
             android:name="com.forx.irrigation.rider.activities.Summary"
             android:configChanges="keyboardHidden|orientation|screenSize"
-            android:label="@string/text_total" />
+            android:label="@string/text_total"
+            android:screenOrientation="portrait" />
         <activity
             android:name="com.forx.irrigation.rider.activities.CurrentTimeServiceStatus"
             android:configChanges="keyboardHidden|orientation|screenSize"
-            android:label="@string/text_total" />
+            android:label="@string/app_name"
+            android:screenOrientation="portrait" />
     </application>
 </manifest>
