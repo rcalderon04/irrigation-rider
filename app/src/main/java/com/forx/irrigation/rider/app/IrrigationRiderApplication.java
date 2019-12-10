@@ -6,8 +6,8 @@ import android.content.Context;
 import androidx.multidex.MultiDex;
 
 import com.forx.irrigation.rider.R;
+import com.forx.irrigation.rider.utils.currentTimeService.CurrentTimeService;
 
-import co.beeline.android.bluetooth.currenttimeservice.CurrentTimeService;
 import uk.co.chrisjenx.calligraphy.CalligraphyConfig;
 
 public class IrrigationRiderApplication extends Application {

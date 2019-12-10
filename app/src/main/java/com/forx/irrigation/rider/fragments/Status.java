@@ -28,11 +28,10 @@ import com.clj.fastble.utils.HexUtil;
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.models.RiderItem;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
+import com.forx.irrigation.rider.utils.currentTimeService.CurrentTimeService;
 import com.github.curioustechizen.ago.RelativeTimeTextView;
 
 import java.util.List;
-
-import co.beeline.android.bluetooth.currenttimeservice.CurrentTimeService;
 
 import static com.forx.irrigation.rider.activities.Summary.PROPERTY_WRITE;
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
