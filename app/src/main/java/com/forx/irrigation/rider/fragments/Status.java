@@ -3,10 +3,12 @@ package com.forx.irrigation.rider.fragments;
 import android.bluetooth.BluetoothGatt;
 import android.bluetooth.BluetoothGattCharacteristic;
 import android.bluetooth.BluetoothGattService;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -25,6 +27,7 @@ import com.clj.fastble.exception.BleException;
 import com.clj.fastble.scan.BleScanRuleConfig;
 import com.clj.fastble.utils.HexUtil;
 import com.forx.irrigation.rider.R;
+import com.forx.irrigation.rider.activities.CurrentTimeServiceStatus;
 import com.forx.irrigation.rider.models.RiderItem;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.currentTimeService.CurrentTimeService;
@@ -32,6 +35,7 @@ import com.github.curioustechizen.ago.RelativeTimeTextView;
 
 import org.joda.time.DateTime;
 
+import java.util.Date;
 import java.util.List;
 
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
@@ -47,11 +51,12 @@ public class Status extends Fragment {
     private ImageView ivCurrentTimeServiceConnected, ivCurrentTimeServiceDisconnected;
     private ImageView ivBatteryConnected, ivBatteryDisconnected;
     private TextView tvBluetoothStatus, tvCurrentTimeServiceStatus, tvBatteryStatus;
+    private FrameLayout flCheckCurrentTimeService;
     private RelativeTimeTextView tvLastRiderOrder;
 
     //Constants
-    public static final String BATTERY_SERVICE_UUID = "0000180f-0000-1000-8000-00805f9b34fb";
-    public static final String CUSTOM_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+    private static final String BATTERY_SERVICE_UUID = "0000180f-0000-1000-8000-00805f9b34fb";
+    private static final String CUSTOM_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
 
     //Lists
     private List<BluetoothGattCharacteristic> customServiceCharacteristics;
@@ -111,6 +116,9 @@ public class Status extends Fragment {
         tvBluetoothStatus = rootView.findViewById(R.id.tvBluetoothStatus);
         tvCurrentTimeServiceStatus = rootView.findViewById(R.id.tvCurrentTimeServiceStatus);
         tvBatteryStatus = rootView.findViewById(R.id.tvBatteryStatus);
+
+        flCheckCurrentTimeService = rootView.findViewById(R.id.flCheckCurrentTimeService);
+        flCheckCurrentTimeService.setOnClickListener(view -> startActivity(new Intent(getActivity(), CurrentTimeServiceStatus.class)));
     }
 
     private void checkStatuses() {
@@ -257,6 +265,7 @@ public class Status extends Fragment {
 
         if (customService != null) {
             customServiceCharacteristics = customService.getCharacteristics();
+            writeDeviceTime(customServiceCharacteristics.get(0));
             readDeviceTime(customServiceCharacteristics.get(0));
         }
     }
@@ -274,6 +283,28 @@ public class Status extends Fragment {
                     //No-op
                 }
             });
+        }
+    }
+
+    private void writeDeviceTime(BluetoothGattCharacteristic characteristic) {
+        if (characteristic != null) {
+            bleManager.write(
+                    bleDevice,
+                    characteristic.getService().getUuid().toString(),
+                    characteristic.getUuid().toString(),
+                    new byte[]{84},
+                    new BleWriteCallback() {
+
+                        @Override
+                        public void onWriteSuccess(final int current, final int total, final byte[] justWrite) {
+                            //No-op
+                        }
+
+                        @Override
+                        public void onWriteFailure(final BleException exception) {
+                            //No-op
+                        }
+                    });
         }
     }
 
@@ -320,8 +351,19 @@ public class Status extends Fragment {
 
                         @Override
                         public void onCharacteristicChanged(byte[] data) {
-                            DateTime time = new DateTime(convertPacketToDecimal(reverseArray(HexUtil.formatHexString(data, true).split(" "))));
-                            tvCurrentTimeServiceStatus.setText(String.format("Time: %s", time.toString()));
+                            long epochTime = convertPacketToDecimal(reverseArray(HexUtil.formatHexString(data, true).split(" ")));
+                            Date time = new Date(epochTime * 1000);
+                            DateTime currentTime = new DateTime(time);
+
+                            if (currentTime.isBefore(new DateTime().minusDays(1))) {
+                                ivCurrentTimeServiceConnected.setVisibility(View.GONE);
+                                ivCurrentTimeServiceDisconnected.setVisibility(View.VISIBLE);
+                                tvCurrentTimeServiceStatus.setText(String.format("Unavailable: %s", currentTime.toString()));
+                            } else {
+                                ivCurrentTimeServiceConnected.setVisibility(View.VISIBLE);
+                                ivCurrentTimeServiceDisconnected.setVisibility(View.GONE);
+                                tvCurrentTimeServiceStatus.setText(String.format("Time: %s", currentTime.toString()));
+                            }
                         }
                     });
         }

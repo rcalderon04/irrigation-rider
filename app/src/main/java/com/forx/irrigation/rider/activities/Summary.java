@@ -6,7 +6,6 @@ import android.bluetooth.BluetoothGattService;
 import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
-import android.util.Log;
 import android.view.MenuItem;
 import android.widget.Button;
 import android.widget.EditText;
@@ -331,10 +330,6 @@ public class Summary extends AppCompatActivity {
 
     private void requestTimeseriesFromHardware() {
         if (characteristic != null) {
-            Log.d("YAYA", "Summary Service: " + characteristic.getService().getUuid().toString());
-            Log.d("YAYA", "SummaryCharacteristic: " + characteristic.getUuid().toString());
-            Log.d("YAYA", "Summary BLE: " + bleDevice.getMac());
-
             bleManager.write(
                     bleDevice,
                     characteristic.getService().getUuid().toString(),
