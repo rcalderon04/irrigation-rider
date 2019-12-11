@@ -84,5 +84,6 @@
     <string name="text_scan_ble_fail">No bluetooth device found.</string>
     <string name="text_recheck">Recheck</string>
     <string name="text_checking">Checking...</string>
+    <string name="text_refresh_to_update">Refresh to view</string>
 
 </resources>

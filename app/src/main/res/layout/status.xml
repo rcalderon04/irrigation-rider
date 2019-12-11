@@ -60,7 +60,7 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="start"
                         android:gravity="start"
-                        android:text="@string/text_placeholder"
+                        android:text="@string/text_checking"
                         android:textColor="@color/colorSecondaryText"
                         android:textSize="14sp" />
                 </LinearLayout>

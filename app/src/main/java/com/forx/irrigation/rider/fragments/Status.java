@@ -408,6 +408,17 @@ public class Status extends Fragment {
     @Override
     public void onPause() {
         super.onPause();
-        checkBluetoothStatus();
+        ivBluetoothConnected.setVisibility(View.GONE);
+        ivBluetoothDisconnected.setVisibility(View.GONE);
+
+        ivCurrentTimeServiceConnected.setVisibility(View.GONE);
+        ivCurrentTimeServiceDisconnected.setVisibility(View.GONE);
+
+        ivBatteryConnected.setVisibility(View.GONE);
+        ivBatteryDisconnected.setVisibility(View.GONE);
+
+        tvBluetoothStatus.setText(R.string.text_refresh_to_update);
+        tvCurrentTimeServiceStatus.setText(R.string.text_refresh_to_update);
+        tvBatteryStatus.setText(R.string.text_refresh_to_update);
     }
 }
