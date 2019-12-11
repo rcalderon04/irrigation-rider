@@ -75,7 +75,6 @@ public class Status extends Fragment {
 
         setUpToolBar();
         setUp();
-        checkStatuses();
 
         return rootView;
     }
