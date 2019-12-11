@@ -1,5 +1,7 @@
 package com.forx.irrigation.rider.activities;
 
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothGatt;
 import android.bluetooth.BluetoothGattCharacteristic;
 import android.bluetooth.BluetoothGattService;
@@ -13,16 +15,15 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.clj.fastble.BleManager;
 import com.clj.fastble.callback.BleGattCallback;
-import com.clj.fastble.callback.BleScanAndConnectCallback;
 import com.clj.fastble.callback.BleWriteCallback;
 import com.clj.fastble.data.BleDevice;
 import com.clj.fastble.exception.BleException;
-import com.clj.fastble.scan.BleScanRuleConfig;
 import com.forx.irrigation.rider.R;
 import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 
 import java.util.List;
+import java.util.Set;
 
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
@@ -85,8 +86,7 @@ public class CurrentTimeServiceStatus extends AppCompatActivity {
 
             // Check whether a device is saved
             if (preferences.getBluetoothMacAddress() == null) {
-                setUpScanRuleConfig();
-                scanBluetoothDevices();
+                findBondedBluetoothDevices();
             } else {
                 connectToBluetoothDeviceWithMac(preferences.getBluetoothMacAddress());
             }
@@ -95,56 +95,21 @@ public class CurrentTimeServiceStatus extends AppCompatActivity {
         }
     }
 
-    private void setUpScanRuleConfig() {
-        BleScanRuleConfig scanRuleConfig = new BleScanRuleConfig.Builder()
-                .setDeviceName(true, "H2")
-                .setAutoConnect(true)
-                .setScanTimeOut(10000)
-                .build();
-        bleManager.initScanRule(scanRuleConfig);
-    }
-
-    private void scanBluetoothDevices() {
-        bleManager.scanAndConnect(new BleScanAndConnectCallback() {
-            @Override
-            public void onScanFinished(BleDevice scanResult) {
-                //No-op
+    private void findBondedBluetoothDevices() {
+        BluetoothAdapter btAdapter = BluetoothAdapter.getDefaultAdapter();
+        BluetoothDevice bluetoothDevice = null;
+        if (btAdapter != null) {
+            Set<BluetoothDevice> pairedDevices = btAdapter.getBondedDevices();
+            if (pairedDevices.size() > 0) {
+                for (BluetoothDevice device : pairedDevices) {
+                    bluetoothDevice = device;
+                }
             }
+        }
 
-            @Override
-            public void onStartConnect() {
-                //No-op
-            }
-
-            @Override
-            public void onConnectFail(BleDevice bleDevice, BleException exception) {
-                finish();
-            }
-
-            @Override
-            public void onConnectSuccess(BleDevice bleDeviceItem, BluetoothGatt gatt, int status) {
-                showMessage(getApplicationContext(), R.string.text_bluetooth_success);
-                bleDevice = bleDeviceItem;
-                preferences.setBluetoothMacAddress(bleDevice.getMac());
-                selectCharacteristic(PROPERTY_WRITE);
-            }
-
-            @Override
-            public void onDisConnected(boolean isActiveDisConnected, BleDevice device, BluetoothGatt gatt, int status) {
-                loadingDialog.dismiss();
-                finish();
-            }
-
-            @Override
-            public void onScanStarted(boolean success) {
-                //No-op
-            }
-
-            @Override
-            public void onScanning(BleDevice bleDevice) {
-                //No-op
-            }
-        });
+        if (bluetoothDevice != null) {
+            connectToBluetoothDeviceWithMac(bluetoothDevice.getAddress());
+        }
     }
 
     private void connectToBluetoothDeviceWithMac(String macAddress) {
