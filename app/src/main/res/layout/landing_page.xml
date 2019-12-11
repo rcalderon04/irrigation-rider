@@ -56,7 +56,7 @@
 
         <Button
             android:id="@+id/bLogIn"
-            style="@style/roundButtonStyleOutline"
+            style="@style/roundButtonStyle"
             android:layout_gravity="center"
             android:layout_marginTop="16dp"
             android:text="@string/text_log_in" />
