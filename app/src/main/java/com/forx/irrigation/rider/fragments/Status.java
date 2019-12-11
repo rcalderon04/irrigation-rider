@@ -11,7 +11,6 @@ import android.os.Handler;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -53,7 +52,6 @@ public class Status extends Fragment {
     private ImageView ivCurrentTimeServiceConnected, ivCurrentTimeServiceDisconnected;
     private ImageView ivBatteryConnected, ivBatteryDisconnected;
     private TextView tvBluetoothStatus, tvCurrentTimeServiceStatus, tvBatteryStatus;
-    private FrameLayout flCheckCurrentTimeService;
 
     //Constants
     private static final String BATTERY_SERVICE_UUID = "0000180f-0000-1000-8000-00805f9b34fb";
@@ -172,9 +170,7 @@ public class Status extends Fragment {
 
             @Override
             public void onConnectFail(BleDevice bleDevice, BleException exception) {
-                ivBluetoothConnected.setVisibility(View.GONE);
-                ivBluetoothDisconnected.setVisibility(View.VISIBLE);
-                tvBluetoothStatus.setText(R.string.text_scan_ble_fail);
+                setBluetoothStatus(false);
             }
 
             @Override
@@ -182,9 +178,7 @@ public class Status extends Fragment {
                 showMessage(getActivity(), R.string.text_bluetooth_success);
                 bleDevice = bleDeviceItem;
                 preferences.setBluetoothMacAddress(bleDevice.getMac());
-                ivBluetoothConnected.setVisibility(View.VISIBLE);
-                ivBluetoothDisconnected.setVisibility(View.GONE);
-                tvBluetoothStatus.setText("Bluetooth connected to " + bleDeviceItem.getName());
+                setBluetoothStatus(true);
                 selectCharacteristic();
             }
 
@@ -193,6 +187,20 @@ public class Status extends Fragment {
                 //No-op
             }
         });
+    }
+
+    private void setBluetoothStatus(boolean isConnected) {
+        if (isConnected) {
+            ivBluetoothConnected.setVisibility(View.VISIBLE);
+            ivBluetoothDisconnected.setVisibility(View.GONE);
+            tvBluetoothStatus.setText("Bluetooth connected to " + bleDevice.getName());
+        } else {
+            ivBluetoothConnected.setVisibility(View.GONE);
+            ivBluetoothDisconnected.setVisibility(View.VISIBLE);
+            tvBluetoothStatus.setText(R.string.text_scan_ble_fail);
+            setCurrentTimeStatus(true);
+            setBatteryStatus(0);
+        }
     }
 
     private void selectCharacteristic() {
@@ -331,18 +339,33 @@ public class Status extends Fragment {
 
                             DateTimeFormatter dateTimeFormatter = DateTimeFormat.forPattern("MM/dd/yyyy HH:mm:ss");
                             String currentTimeFormatted = dateTimeFormatter.print(currentTime) + " GMT";
+                            boolean isBefore = currentTime.isBefore(new DateTime().minusDays(1));
 
-                            if (currentTime.isBefore(new DateTime().minusDays(1))) {
-                                ivCurrentTimeServiceConnected.setVisibility(View.GONE);
-                                ivCurrentTimeServiceDisconnected.setVisibility(View.VISIBLE);
+                            if (isBefore) {
                                 tvCurrentTimeServiceStatus.setText(String.format("Unavailable: %s", currentTimeFormatted));
                             } else {
-                                ivCurrentTimeServiceConnected.setVisibility(View.VISIBLE);
-                                ivCurrentTimeServiceDisconnected.setVisibility(View.GONE);
                                 tvCurrentTimeServiceStatus.setText(String.format("Time: %s", currentTimeFormatted));
                             }
+
+                            setCurrentTimeStatus(isBefore);
                         }
                     });
+        }
+    }
+
+    private void setCurrentTimeStatus(boolean isBefore) {
+        if (bleDevice != null) {
+            if (isBefore) {
+                ivCurrentTimeServiceConnected.setVisibility(View.GONE);
+                ivCurrentTimeServiceDisconnected.setVisibility(View.VISIBLE);
+            } else {
+                ivCurrentTimeServiceConnected.setVisibility(View.VISIBLE);
+                ivCurrentTimeServiceDisconnected.setVisibility(View.GONE);
+            }
+        } else {
+            ivCurrentTimeServiceConnected.setVisibility(View.GONE);
+            ivCurrentTimeServiceDisconnected.setVisibility(View.VISIBLE);
+            tvCurrentTimeServiceStatus.setText(R.string.text_scan_ble_fail);
         }
     }
 
@@ -366,6 +389,10 @@ public class Status extends Fragment {
             ivBatteryConnected.setVisibility(View.GONE);
         }
 
-        tvBatteryStatus.setText(String.format("Battery level at %d%%", batteryLevel));
+        if (bleDevice != null) {
+            tvBatteryStatus.setText(String.format("Battery level at %d%%", batteryLevel));
+        } else {
+            tvBatteryStatus.setText(R.string.text_scan_ble_fail);
+        }
     }
 }

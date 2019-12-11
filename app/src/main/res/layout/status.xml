@@ -137,7 +137,7 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="start"
                         android:gravity="start"
-                        android:text="Refresh to check"
+                        android:text="Checking..."
                         android:textColor="@color/colorSecondaryText"
                         android:textSize="14sp" />
                 </LinearLayout>
@@ -215,7 +215,7 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="start"
                         android:gravity="start"
-                        android:text="@string/text_placeholder"
+                        android:text="Checking..."
                         android:textColor="@color/colorSecondaryText"
                         android:textSize="14sp" />
                 </LinearLayout>
