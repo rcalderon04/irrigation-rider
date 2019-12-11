@@ -199,6 +199,7 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
         tintSelectedCard(soilMoisture);
         bStartIrrigation.setVisibility(View.VISIBLE);
         job.setSoilDepletion(soilMoisture);
+        jobKey = job.getKey();
         firebase.updateJob(job.getKey(), job);
     }
 

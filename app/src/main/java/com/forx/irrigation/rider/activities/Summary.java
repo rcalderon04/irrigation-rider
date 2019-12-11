@@ -481,6 +481,7 @@ public class Summary extends AppCompatActivity {
 
         transaction = new TransactionItem(job);
         transaction.setHardwareTimeSeries(finalTimeSeries);
+        firebase.updateJob(job.getKey(), job);
         firebase.updateTransaction(transaction.getKey(), transaction);
     }
 

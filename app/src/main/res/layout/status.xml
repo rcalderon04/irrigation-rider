@@ -137,7 +137,7 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="start"
                         android:gravity="start"
-                        android:text="Tap to check"
+                        android:text="Refresh to check"
                         android:textColor="@color/colorSecondaryText"
                         android:textSize="14sp" />
                 </LinearLayout>

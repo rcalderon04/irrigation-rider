@@ -195,24 +195,26 @@ public class Status extends Fragment {
 
     private void selectCharacteristic() {
         gatt = bleManager.getBluetoothGatt(bleDevice);
-        for (BluetoothGattService serviceItem : gatt.getServices()) {
-            if (serviceItem.getUuid().toString().equals(BATTERY_SERVICE_UUID)) {
-                batteryService = serviceItem;
+        if (gatt != null) {
+            for (BluetoothGattService serviceItem : gatt.getServices()) {
+                if (serviceItem.getUuid().toString().equals(BATTERY_SERVICE_UUID)) {
+                    batteryService = serviceItem;
+                }
+
+                if (serviceItem.getUuid().toString().equals(CUSTOM_SERVICE_UUID)) {
+                    customService = serviceItem;
+                }
             }
 
-            if (serviceItem.getUuid().toString().equals(CUSTOM_SERVICE_UUID)) {
-                customService = serviceItem;
+            if (batteryService != null) {
+                List<BluetoothGattCharacteristic> characteristics = batteryService.getCharacteristics();
+                requestForBatteryStatus(characteristics.get(0));
             }
-        }
 
-        if (batteryService != null) {
-            List<BluetoothGattCharacteristic> characteristics = batteryService.getCharacteristics();
-            requestForBatteryStatus(characteristics.get(0));
-        }
-
-        if (customService != null) {
-            customServiceCharacteristics = customService.getCharacteristics();
-            syncServerServices(customServiceCharacteristics.get(0));
+            if (customService != null) {
+                customServiceCharacteristics = customService.getCharacteristics();
+                syncServerServices(customServiceCharacteristics.get(0));
+            }
         }
     }
 

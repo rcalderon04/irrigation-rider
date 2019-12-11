@@ -24,6 +24,8 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.forx.irrigation.rider.utils.Utils.generateRandomId;
+
 @SuppressWarnings({"FieldCanBeLocal", "unused"})
 public class FirebaseUtils extends FirebaseBase {
 
@@ -62,8 +64,10 @@ public class FirebaseUtils extends FirebaseBase {
     }
 
     private void addJob(final JobItem job, TransactionItem transaction) {
+        job.setKey(generateRandomId());
         addDataToCollection(COLLECTION_JOBS, job).addOnCompleteListener(task -> {
             String jobKey = task.getResult().getId();
+
             transaction.setJobKey(jobKey);
             job.setKey(jobKey);
 
