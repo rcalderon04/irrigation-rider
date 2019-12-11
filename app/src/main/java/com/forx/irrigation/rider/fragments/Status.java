@@ -120,7 +120,16 @@ public class Status extends Fragment {
     private void checkBluetoothStatus() {
         ivBluetoothConnected.setVisibility(View.GONE);
         ivBluetoothDisconnected.setVisibility(View.GONE);
+
+        ivCurrentTimeServiceConnected.setVisibility(View.GONE);
+        ivCurrentTimeServiceDisconnected.setVisibility(View.GONE);
+
+        ivBatteryConnected.setVisibility(View.GONE);
+        ivBatteryDisconnected.setVisibility(View.GONE);
+
         tvBluetoothStatus.setText(R.string.text_checking);
+        tvCurrentTimeServiceStatus.setText(R.string.text_checking);
+        tvBatteryStatus.setText(R.string.text_checking);
 
         bleManager = BleManager.getInstance();
         bleManager.init(getActivity().getApplication());
@@ -394,5 +403,11 @@ public class Status extends Fragment {
         } else {
             tvBatteryStatus.setText(R.string.text_scan_ble_fail);
         }
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        checkBluetoothStatus();
     }
 }
