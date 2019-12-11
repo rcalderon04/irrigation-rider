@@ -12,6 +12,14 @@ repositories {
 }
 
 android {
+    signingConfigs {
+        release {
+            storeFile file('/Users/ian/Library/Mobile Documents/com~apple~CloudDocs/Workspace/PublishedProjects/Irrigation/Irrigation Rider/irrigation_key')
+            storePassword 'irrigation123x'
+            keyPassword 'irrigation123x'
+            keyAlias = 'irrigation'
+        }
+    }
     compileSdkVersion 28
     buildToolsVersion '28.0.3'
 
@@ -23,6 +31,7 @@ android {
         versionName "0.25.24"
         vectorDrawables.useSupportLibrary = true
         multiDexEnabled true
+        signingConfig signingConfigs.debug
     }
 
     buildTypes {
@@ -30,6 +39,10 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
+    }
+
+    lintOptions {
+        checkReleaseBuilds false
     }
 
     dexOptions {

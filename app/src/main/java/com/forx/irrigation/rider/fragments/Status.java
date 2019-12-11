@@ -5,7 +5,6 @@ import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothGatt;
 import android.bluetooth.BluetoothGattCharacteristic;
 import android.bluetooth.BluetoothGattService;
-import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.LayoutInflater;
@@ -27,7 +26,6 @@ import com.clj.fastble.data.BleDevice;
 import com.clj.fastble.exception.BleException;
 import com.clj.fastble.utils.HexUtil;
 import com.forx.irrigation.rider.R;
-import com.forx.irrigation.rider.activities.CurrentTimeServiceStatus;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.currentTimeService.CurrentTimeService;
 
@@ -76,6 +74,7 @@ public class Status extends Fragment {
 
         setUpToolBar();
         setUp();
+        connectToDevice(false);
 
         return rootView;
     }
@@ -90,7 +89,6 @@ public class Status extends Fragment {
     private void processToolBarMenu() {
         toolbar.getMenu().findItem(R.id.mRecheck).setOnMenuItemClickListener(menuItem -> {
             checkStatuses();
-            startActivity(new Intent(getActivity(), CurrentTimeServiceStatus.class));
             return false;
         });
     }
@@ -131,6 +129,10 @@ public class Status extends Fragment {
         tvCurrentTimeServiceStatus.setText(R.string.text_checking);
         tvBatteryStatus.setText(R.string.text_checking);
 
+        connectToDevice(true);
+    }
+
+    private void connectToDevice(boolean sendCommands) {
         bleManager = BleManager.getInstance();
         bleManager.init(getActivity().getApplication());
 
@@ -146,7 +148,11 @@ public class Status extends Fragment {
             if (preferences.getBluetoothMacAddress() == null) {
                 findBondedBluetoothDevices();
             } else {
-                connectToBluetoothDeviceWithMac(preferences.getBluetoothMacAddress());
+                if (sendCommands) {
+                    connectToBluetoothDeviceWithMac(preferences.getBluetoothMacAddress());
+                } else {
+                    connectToBluetoothDeviceWithMacWithoutCommands(preferences.getBluetoothMacAddress());
+                }
             }
         } else {
             showMessage(getActivity(), R.string.text_ble_error);
@@ -163,11 +169,42 @@ public class Status extends Fragment {
                     bluetoothDevice = device;
                 }
             }
+        } else {
+            setBluetoothStatus(false);
         }
 
         if (bluetoothDevice != null) {
-            connectToBluetoothDeviceWithMac(bluetoothDevice.getAddress());
+            connectToBluetoothDeviceWithMacWithoutCommands(bluetoothDevice.getAddress());
+        } else {
+            setBluetoothStatus(false);
         }
+    }
+
+    private void connectToBluetoothDeviceWithMacWithoutCommands(String macAddress) {
+        bleManager.connect(macAddress, new BleGattCallback() {
+            @Override
+            public void onStartConnect() {
+                //No-op
+            }
+
+            @Override
+            public void onConnectFail(BleDevice bleDevice, BleException exception) {
+                setBluetoothStatus(false);
+            }
+
+            @Override
+            public void onConnectSuccess(BleDevice bleDeviceItem, BluetoothGatt gatt, int status) {
+                showMessage(getActivity(), R.string.text_bluetooth_success);
+                bleDevice = bleDeviceItem;
+                preferences.setBluetoothMacAddress(bleDevice.getMac());
+                setBluetoothStatus(true);
+            }
+
+            @Override
+            public void onDisConnected(boolean isActiveDisConnected, BleDevice bleDevice, BluetoothGatt gatt, int status) {
+                setBluetoothStatus(false);
+            }
+        });
     }
 
     private void connectToBluetoothDeviceWithMac(String macAddress) {
@@ -193,7 +230,7 @@ public class Status extends Fragment {
 
             @Override
             public void onDisConnected(boolean isActiveDisConnected, BleDevice bleDevice, BluetoothGatt gatt, int status) {
-                //No-op
+                setBluetoothStatus(false);
             }
         });
     }
