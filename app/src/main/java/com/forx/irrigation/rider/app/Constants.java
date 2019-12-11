@@ -12,6 +12,9 @@ public class Constants {
     public static int JOB_STATUS_PAID = 5;
     public static int JOB_STATUS_CLOSED = 6;
 
+    //BLE Delay
+    public static int BLE_DELAY = 500;
+
     //Bundle Keys
     public static String KEY_JOB = "jobKey";
     public static String KEY_RECOMMENDED_SERVICE_TIME = "recommendedServiceTimeKey";

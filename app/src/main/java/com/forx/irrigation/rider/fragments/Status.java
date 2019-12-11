@@ -39,6 +39,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
+import static com.forx.irrigation.rider.app.Constants.BLE_DELAY;
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
 import static com.forx.irrigation.rider.utils.calculation.ComputeUtils.convertPacketToDecimal;
 
@@ -264,7 +265,7 @@ public class Status extends Fragment {
                         @Override
                         public void onWriteSuccess(final int current, final int total, final byte[] justWrite) {
                             Handler handler = new Handler();
-                            handler.postDelayed(() -> writeDeviceTime(customServiceCharacteristics.get(0)), 2000);
+                            handler.postDelayed(() -> writeDeviceTime(customServiceCharacteristics.get(0)), BLE_DELAY);
                         }
 
                         @Override
@@ -287,7 +288,7 @@ public class Status extends Fragment {
                         @Override
                         public void onWriteSuccess(final int current, final int total, final byte[] justWrite) {
                             Handler handler = new Handler();
-                            handler.postDelayed(() -> readDeviceTime(customServiceCharacteristics.get(0)), 2000);
+                            handler.postDelayed(() -> readDeviceTime(customServiceCharacteristics.get(0)), BLE_DELAY);
                         }
 
                         @Override

@@ -81,6 +81,7 @@ public class Summary extends AppCompatActivity {
     private double actualServiceTime;
 
     //Boolean
+    private boolean isLoadingTransaction = false;
     private boolean isConnecting = false;
 
     //BLE
@@ -333,6 +334,7 @@ public class Summary extends AppCompatActivity {
 
                         @Override
                         public void onNotifySuccess() {
+                            isLoadingTransaction = true;
                             showView(llLoading);
                             hideView(llSummary);
                         }
@@ -400,6 +402,7 @@ public class Summary extends AppCompatActivity {
 
     private void setIrrigationCost() {
         if (priceModel != null && job != null && farmer != null) {
+            isLoadingTransaction = false;
             hideView(llLoading);
             showView(llSummary);
 
@@ -490,5 +493,14 @@ public class Summary extends AppCompatActivity {
     @Override
     protected void attachBaseContext(Context newBase) {
         super.attachBaseContext(CalligraphyContextWrapper.wrap(newBase));
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (isLoadingTransaction) {
+            //No-op
+        } else {
+            super.onBackPressed();
+        }
     }
 }

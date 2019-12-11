@@ -8,7 +8,6 @@ import android.bluetooth.BluetoothGattService;
 import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
-import android.view.MenuItem;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -27,6 +26,7 @@ import java.util.Set;
 
 import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
+import static com.forx.irrigation.rider.app.Constants.BLE_DELAY;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
 
@@ -71,6 +71,7 @@ public class CurrentTimeServiceStatus extends AppCompatActivity {
 
     private void setUpBluetooth() {
         loadingDialog = showLoading(this);
+        loadingDialog.setCancelable(false);
         preferences = new PreferenceUtils(this);
 
         bleManager = BleManager.getInstance();
@@ -180,7 +181,7 @@ public class CurrentTimeServiceStatus extends AppCompatActivity {
                         @Override
                         public void onWriteSuccess(final int current, final int total, final byte[] justWrite) {
                             Handler handler = new Handler();
-                            handler.postDelayed(() -> readDeviceTime(), 2000);
+                            handler.postDelayed(() -> readDeviceTime(), BLE_DELAY);
                         }
 
                         @Override
@@ -217,14 +218,6 @@ public class CurrentTimeServiceStatus extends AppCompatActivity {
     }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            finish();
-        }
-        return super.onOptionsItemSelected(item);
-    }
-
-    @Override
     protected void onDestroy() {
         super.onDestroy();
         if (characteristic != null) {
@@ -242,5 +235,10 @@ public class CurrentTimeServiceStatus extends AppCompatActivity {
     @Override
     protected void attachBaseContext(Context newBase) {
         super.attachBaseContext(CalligraphyContextWrapper.wrap(newBase));
+    }
+
+    @Override
+    public void onBackPressed() {
+        //No-op
     }
 }
