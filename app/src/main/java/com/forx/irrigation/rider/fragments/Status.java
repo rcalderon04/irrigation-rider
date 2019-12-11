@@ -390,7 +390,7 @@ public class Status extends Fragment {
     }
 
     private void setBatteryStatus(int batteryLevel) {
-        if (batteryLevel > 80) {
+        if (batteryLevel >= 80) {
             ivBatteryConnected.setVisibility(View.VISIBLE);
             ivBatteryDisconnected.setVisibility(View.GONE);
         } else {
