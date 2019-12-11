@@ -33,6 +33,8 @@ import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.currentTimeService.CurrentTimeService;
 
 import org.joda.time.DateTime;
+import org.joda.time.format.DateTimeFormat;
+import org.joda.time.format.DateTimeFormatter;
 
 import java.util.Date;
 import java.util.List;
@@ -327,14 +329,17 @@ public class Status extends Fragment {
                             Date time = new Date(epochTime * 1000);
                             DateTime currentTime = new DateTime(time);
 
+                            DateTimeFormatter dateTimeFormatter = DateTimeFormat.forPattern("MM/dd/yyyy HH:mm:ss");
+                            String currentTimeFormatted = dateTimeFormatter.print(currentTime) + " GMT";
+
                             if (currentTime.isBefore(new DateTime().minusDays(1))) {
                                 ivCurrentTimeServiceConnected.setVisibility(View.GONE);
                                 ivCurrentTimeServiceDisconnected.setVisibility(View.VISIBLE);
-                                tvCurrentTimeServiceStatus.setText(String.format("Unavailable: %s", currentTime.toString()));
+                                tvCurrentTimeServiceStatus.setText(String.format("Unavailable: %s", currentTimeFormatted));
                             } else {
                                 ivCurrentTimeServiceConnected.setVisibility(View.VISIBLE);
                                 ivCurrentTimeServiceDisconnected.setVisibility(View.GONE);
-                                tvCurrentTimeServiceStatus.setText(String.format("Time: %s", currentTime.toString()));
+                                tvCurrentTimeServiceStatus.setText(String.format("Time: %s", currentTimeFormatted));
                             }
                         }
                     });
@@ -353,7 +358,7 @@ public class Status extends Fragment {
     }
 
     private void setBatteryStatus(int batteryLevel) {
-        if (batteryLevel > 20) {
+        if (batteryLevel > 80) {
             ivBatteryConnected.setVisibility(View.VISIBLE);
             ivBatteryDisconnected.setVisibility(View.GONE);
         } else {
