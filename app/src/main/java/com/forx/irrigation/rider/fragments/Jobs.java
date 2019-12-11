@@ -30,6 +30,8 @@ import com.google.firebase.auth.FirebaseAuth;
 import java.util.ArrayList;
 
 import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_ACTIVE;
+import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_ASSIGNED;
+import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_CALCULATION;
 import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_COMPLETED;
 import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
 import static com.forx.irrigation.rider.utils.Utils.showLoading;
@@ -64,7 +66,7 @@ public class Jobs extends Fragment {
 
         setUpToolBar();
         setUp();
-        getJobs();
+        getJobsInProgress();
 
         return rootView;
     }
@@ -136,7 +138,6 @@ public class Jobs extends Fragment {
         }));
 
         fabScanFarmer.setOnClickListener(view -> startActivity(new Intent(getActivity(), ScanFarmer.class)));
-
         tvNothingFound.setText(R.string.text_no_jobs);
     }
 
@@ -152,7 +153,7 @@ public class Jobs extends Fragment {
         firebase.getJobsByRider(preferences.getRiderKey(), jobsList -> {
             jobs.clear();
             for (JobItem job : jobsList) {
-                if (job.getStatus() == JOB_STATUS_ACTIVE) {
+                if (job.getStatus() == JOB_STATUS_ASSIGNED || job.getStatus() == JOB_STATUS_ACTIVE || job.getStatus() == JOB_STATUS_CALCULATION) {
                     jobs.add(job);
                 }
             }
