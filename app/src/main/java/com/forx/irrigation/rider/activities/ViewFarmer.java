@@ -3,7 +3,6 @@ package com.forx.irrigation.rider.activities;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -206,9 +205,6 @@ public class ViewFarmer extends AppCompatActivity implements View.OnClickListene
 
     private void calculateRecommendedServiceTime(int selectedMoisture) {
         double waterRequired = 0;
-
-        Log.d("YAYA", "Land: " + selectedMoisture + " vs " + farmer.getSoilType());
-
         switch (selectedMoisture) {
             case SOIL_VERY_DRY:
                 switch (farmer.getSoilType().toLowerCase()) {

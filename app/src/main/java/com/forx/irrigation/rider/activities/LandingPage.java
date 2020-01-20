@@ -13,6 +13,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.forx.irrigation.rider.R;
+import com.forx.irrigation.rider.dialogs.LoadingDialog;
 import com.forx.irrigation.rider.utils.PermissionUtils;
 import com.forx.irrigation.rider.utils.PreferenceUtils;
 import com.forx.irrigation.rider.utils.firebase.FirebaseUtils;
@@ -21,6 +22,7 @@ import uk.co.chrisjenx.calligraphy.CalligraphyContextWrapper;
 
 import static com.forx.irrigation.rider.utils.PermissionUtils.REQUEST_CODE_PERMISSIONS;
 import static com.forx.irrigation.rider.utils.PermissionUtils.permissionsGranted;
+import static com.forx.irrigation.rider.utils.Utils.showLoading;
 
 @SuppressWarnings("FieldCanBeLocal")
 public class LandingPage extends AppCompatActivity implements View.OnClickListener {
@@ -31,6 +33,7 @@ public class LandingPage extends AppCompatActivity implements View.OnClickListen
     //Others
     private FirebaseUtils firebase;
     private PreferenceUtils preferences;
+    private LoadingDialog loadingDialog;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -50,15 +53,13 @@ public class LandingPage extends AppCompatActivity implements View.OnClickListen
     private void setUp() {
         firebase = new FirebaseUtils();
         preferences = new PreferenceUtils(getApplicationContext());
+        loadingDialog = showLoading(this);
         bLogIn = findViewById(R.id.bLogIn);
         bLogIn.setOnClickListener(this);
     }
 
     private void fetchDatabase() {
-        firebase.getFarmers(null);
-        firebase.getRiders(null);
-        firebase.getJobs(null);
-        firebase.getPriceModel(null);
+        firebase.getFarmers(farmers -> firebase.getRiders(riders -> firebase.getJobs(jobs -> firebase.getPriceModel(priceModel -> loadingDialog.dismiss()))));
     }
 
     private void authenticateUser() {
