@@ -47,6 +47,7 @@ import static com.forx.irrigation.rider.app.Constants.JOB_STATUS_COMPLETED;
 import static com.forx.irrigation.rider.app.Constants.KEY_ACTUAL_SERVICE_TIME;
 import static com.forx.irrigation.rider.app.Constants.KEY_JOB;
 import static com.forx.irrigation.rider.utils.Utils.formatNumber;
+import static com.forx.irrigation.rider.utils.Utils.generateTimestamp;
 import static com.forx.irrigation.rider.utils.Utils.hideView;
 import static com.forx.irrigation.rider.utils.Utils.setUpToolbar;
 import static com.forx.irrigation.rider.utils.Utils.showMessage;
@@ -424,6 +425,7 @@ public class Summary extends AppCompatActivity {
             if (negotiatedPrice >= totalCost * 0.85) {
                 setJobCompleted();
                 updateRiderData();
+                updateFarmerData();
                 finish();
             } else {
                 showMessageFromString(getApplicationContext(), getString(R.string.text_error_negotiated_price_amount) + " " + formatNumber((float) (totalCost * 0.85)));
@@ -464,6 +466,11 @@ public class Summary extends AppCompatActivity {
         transaction.setHardwareTimeSeries(finalTimeSeries);
         firebase.updateTransaction(transaction.getKey(), transaction);
         firebase.updateRider(job.getRiderKey(), rider);
+    }
+
+    private void updateFarmerData() {
+        farmer.setLastService(generateTimestamp());
+        firebase.updateFarmer(farmer.getKey(), farmer);
     }
 
     @Override

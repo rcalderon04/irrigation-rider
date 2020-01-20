@@ -122,7 +122,7 @@ public class FirebaseUtils extends FirebaseBase {
         mergeDataToDocument(COLLECTION_RIDERS, riderKey, rider);
     }
 
-    private void updateFarmer(String farmerKey, FarmerItem farmer) {
+    public void updateFarmer(String farmerKey, FarmerItem farmer) {
         mergeDataToDocument(COLLECTION_FARMERS, farmerKey, farmer);
     }
 

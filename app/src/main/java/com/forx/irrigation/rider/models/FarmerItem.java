@@ -23,6 +23,7 @@ public class FarmerItem {
     private String farmerBarCode;
     private long riderId;
     private String riderName;
+    private String lastService;
 
     public FarmerItem() {
         //No-op
@@ -186,5 +187,13 @@ public class FarmerItem {
 
     public void setRiderName(String riderName) {
         this.riderName = riderName;
+    }
+
+    public String getLastService() {
+        return lastService;
+    }
+
+    public void setLastService(String lastService) {
+        this.lastService = lastService;
     }
 }
