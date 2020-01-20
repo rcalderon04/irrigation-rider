@@ -127,6 +127,7 @@ public class ComputeUtils {
                 calculateDefaultPrice();
             }
         } else {
+            transaction.setDefaultPricing(true);
             calculateDefaultPrice();
         }
 
@@ -165,7 +166,6 @@ public class ComputeUtils {
     }
 
     private void calculateDefaultPrice() {
-        transaction.setDefaultPricing(true);
                    /* Create default timeseries
                 [timeStart, 3000],
                 [timeStop, 3000]
