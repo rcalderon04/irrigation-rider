@@ -27,8 +27,8 @@ android {
         applicationId "com.forx.irrigation.rider"
         minSdkVersion 19
         targetSdkVersion 28
-        versionCode 3
-        versionName "0.25.29"
+        versionCode 4
+        versionName "0.25.31"
         vectorDrawables.useSupportLibrary = true
         multiDexEnabled true
         signingConfig signingConfigs.debug

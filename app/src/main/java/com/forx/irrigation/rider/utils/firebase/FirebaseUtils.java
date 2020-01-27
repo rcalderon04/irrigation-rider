@@ -30,22 +30,22 @@ import static com.forx.irrigation.rider.utils.Utils.generateRandomId;
 public class FirebaseUtils extends FirebaseBase {
 
     //Production Collections
-//    private static String COLLECTION_MANAGERS = "managers";
-//    private static String COLLECTION_TRANSACTIONS = "transactions";
-//    private static String COLLECTION_JOBS = "jobs";
-//    private static String COLLECTION_RIDERS = "riders";
-//    private static String COLLECTION_FARMERS = "farmers";
-//    private static String COLLECTION_INVENTORY = "inventory";
-//    private static String COLLECTION_PRICE_MODEL = "priceModel";
-
-    //Testing Collections
     private static String COLLECTION_MANAGERS = "managers";
-    private static String COLLECTION_TRANSACTIONS = "transactionsTest";
-    private static String COLLECTION_JOBS = "jobsTest";
+    private static String COLLECTION_TRANSACTIONS = "transactions";
+    private static String COLLECTION_JOBS = "jobs";
     private static String COLLECTION_RIDERS = "riders";
     private static String COLLECTION_FARMERS = "farmers";
     private static String COLLECTION_INVENTORY = "inventory";
     private static String COLLECTION_PRICE_MODEL = "priceModel";
+
+    //Testing Collections
+//    private static String COLLECTION_MANAGERS = "managers";
+//    private static String COLLECTION_TRANSACTIONS = "transactionsTest";
+//    private static String COLLECTION_JOBS = "jobsTest";
+//    private static String COLLECTION_RIDERS = "riders";
+//    private static String COLLECTION_FARMERS = "farmers";
+//    private static String COLLECTION_INVENTORY = "inventory";
+//    private static String COLLECTION_PRICE_MODEL = "priceModel";
 
     public FirebaseUtils() {
         //No-op
