@@ -375,16 +375,17 @@ public class Summary extends AppCompatActivity {
     }
 
     private void getJob() {
-        firebase.getJob(jobKey, jobItem -> {
+        firebase.getJobOnce(jobKey, jobItem -> {
             job = jobItem;
 
             if (job != null) {
-                if (job.getTransactionKey() == null) {
-                    firebase.addTransaction(new TransactionItem(job));
-                }
-
                 if (bleDevice != null) {
                     job.setHardwareId(bleDevice.getName());
+                }
+
+                if (job.getTransactionKey() == null) {
+                    transaction = new TransactionItem(job);
+                    firebase.addTransaction(transaction);
                 }
 
                 getRider();
@@ -407,7 +408,6 @@ public class Summary extends AppCompatActivity {
             hideView(llLoading);
             showView(llSummary);
 
-            transaction = new TransactionItem(job);
             totalCost = new ComputeUtils(priceModel, transaction, farmer, pumpTimeSeries, actualServiceTime).calculateIrrigationCost();
             finalTimeSeries = transaction.getHardwareTimeSeries();
             firebase.updateTransaction(transaction.getKey(), transaction);
@@ -419,19 +419,23 @@ public class Summary extends AppCompatActivity {
     }
 
     private void processJob() {
-        String negotiatedPriceString = etNegotiatedPrice.getText().toString().trim();
-        if (negotiatedPriceString.length() > 0) {
-            int negotiatedPrice = Integer.parseInt(negotiatedPriceString);
-            if (negotiatedPrice >= totalCost * 0.85) {
-                setJobCompleted();
-                updateRiderData();
-                updateFarmerData();
-                finish();
+        if (transaction != null) {
+            String negotiatedPriceString = etNegotiatedPrice.getText().toString().trim();
+            if (negotiatedPriceString.length() > 0) {
+                int negotiatedPrice = Integer.parseInt(negotiatedPriceString);
+                if (negotiatedPrice >= totalCost * 0.85) {
+                    setJobCompleted();
+                    updateRiderData();
+                    updateFarmerData();
+                    finish();
+                } else {
+                    showMessageFromString(getApplicationContext(), getString(R.string.text_error_negotiated_price_amount) + " " + formatNumber((float) (totalCost * 0.85)));
+                }
             } else {
-                showMessageFromString(getApplicationContext(), getString(R.string.text_error_negotiated_price_amount) + " " + formatNumber((float) (totalCost * 0.85)));
+                showMessage(getApplicationContext(), R.string.text_error_negotiated_price);
             }
         } else {
-            showMessage(getApplicationContext(), R.string.text_error_negotiated_price);
+            showMessage(getApplicationContext(), R.string.text_generic_form_error);
         }
     }
 
@@ -440,13 +444,17 @@ public class Summary extends AppCompatActivity {
         job.setAdditionalServicesPrice(0);
         job.setStatus(JOB_STATUS_COMPLETED);
 
+        transaction.setTotalPrice(totalCost);
+        transaction.setAdditionalServicesPrice(0);
+        transaction.setStatus(JOB_STATUS_COMPLETED);
+
         String negotiatedPriceString = etNegotiatedPrice.getText().toString().trim();
         if (negotiatedPriceString.length() > 0) {
             int negotiatedPrice = Integer.parseInt(negotiatedPriceString);
             job.setAgreedUponPrice(negotiatedPrice);
+            transaction.setAgreedUponPrice(negotiatedPrice);
         }
 
-        transaction = new TransactionItem(job);
         transaction.setHardwareTimeSeries(finalTimeSeries);
         firebase.updateJob(job.getKey(), job);
         firebase.updateTransaction(transaction.getKey(), transaction);
@@ -455,6 +463,7 @@ public class Summary extends AppCompatActivity {
     private void updateRiderData() {
         double amountOwed = job.getAgreedUponPrice() - job.getCostBranch();
         job.setMoneyOwedToRider((int) amountOwed);
+        transaction.setMoneyOwedToRider((int) amountOwed);
 
         double totalAmountOwed = rider.getAmountOwed() + amountOwed;
         rider.setAmountOwed((int) totalAmountOwed);
@@ -462,7 +471,6 @@ public class Summary extends AppCompatActivity {
         int numberOfJobsCompleted = rider.getJobsCompleted() + 1;
         rider.setJobsCompleted(numberOfJobsCompleted);
 
-        transaction = new TransactionItem(job);
         transaction.setHardwareTimeSeries(finalTimeSeries);
         firebase.updateTransaction(transaction.getKey(), transaction);
         firebase.updateRider(job.getRiderKey(), rider);
