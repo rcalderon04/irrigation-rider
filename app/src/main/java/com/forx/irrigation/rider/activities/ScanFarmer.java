@@ -84,7 +84,7 @@ public class ScanFarmer extends AppCompatActivity implements ZXingScannerView.Re
     }
 
     private void getFarmer(String farmerBarCode) {
-        firebase.getFarmerByBarCode(farmerBarCode, farmer -> {
+        firebase.getFarmerByBarCodeOnce(farmerBarCode, farmer -> {
             isSearching = false;
             if (farmer != null) {
                 createJob(farmer);

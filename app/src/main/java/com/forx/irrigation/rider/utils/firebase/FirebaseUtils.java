@@ -29,9 +29,19 @@ import static com.forx.irrigation.rider.utils.Utils.generateRandomId;
 @SuppressWarnings({"FieldCanBeLocal", "unused"})
 public class FirebaseUtils extends FirebaseBase {
 
+    //Production Collections
+//    private static String COLLECTION_MANAGERS = "managers";
+//    private static String COLLECTION_TRANSACTIONS = "transactions";
+//    private static String COLLECTION_JOBS = "jobs";
+//    private static String COLLECTION_RIDERS = "riders";
+//    private static String COLLECTION_FARMERS = "farmers";
+//    private static String COLLECTION_INVENTORY = "inventory";
+//    private static String COLLECTION_PRICE_MODEL = "priceModel";
+
+    //Testing Collections
     private static String COLLECTION_MANAGERS = "managers";
-    private static String COLLECTION_TRANSACTIONS = "transactions";
-    private static String COLLECTION_JOBS = "jobs";
+    private static String COLLECTION_TRANSACTIONS = "transactionsTest";
+    private static String COLLECTION_JOBS = "jobsTest";
     private static String COLLECTION_RIDERS = "riders";
     private static String COLLECTION_FARMERS = "farmers";
     private static String COLLECTION_INVENTORY = "inventory";
@@ -381,12 +391,12 @@ public class FirebaseUtils extends FirebaseBase {
         });
     }
 
-    public void getFarmerByBarCode(String barcode, final FarmerQueryListener listener) {
-        queryCollection(COLLECTION_FARMERS, "farmerBarCode", barcode, (queryDocumentSnapshots, e) -> {
+    public void getFarmerByBarCodeOnce(String barcode, final FarmerQueryListener listener) {
+        queryCollectionOnce(COLLECTION_FARMERS, "farmerBarCode", barcode, task -> {
             FarmerItem farmer = null;
 
-            if (queryDocumentSnapshots != null) {
-                List<DocumentSnapshot> documents = queryDocumentSnapshots.getDocuments();
+            if (task.getResult() != null) {
+                List<DocumentSnapshot> documents = task.getResult().getDocuments();
                 for (DocumentSnapshot snapshot : documents) {
                     farmer = snapshot.toObject(FarmerItem.class);
                     farmer.setKey(snapshot.getId());
